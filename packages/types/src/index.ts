@@ -1,0 +1,282 @@
+// API contract types shared between web, cms and api.
+
+import type {
+  CampaignStatus,
+  ContentStatus,
+  DonationStatus,
+  NewsStatus,
+  PartnerType,
+  UserRole,
+} from "./enums";
+
+export interface ApiError {
+  success: false;
+  message: string;
+  code: string;
+  details?: Record<string, unknown>;
+}
+
+export interface ApiSuccess<T> {
+  success: true;
+  data: T;
+}
+
+export type ApiResponse<T> = ApiSuccess<T> | ApiError;
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface PaginationQuery {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  sort?: string;
+  order?: "asc" | "desc";
+}
+
+// ─── Entities (DTO shapes returned by the API) ───────────────────────────────
+
+export interface UserDto {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl?: string | null;
+  roles: UserRole[];
+  isActive: boolean;
+  lastLoginAt?: string | null;
+  createdAt: string;
+}
+
+export interface StoryDto {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string | null;
+  body: string;
+  featuredImageId: string | null;
+  featuredImageUrl?: string | null;
+  authorId: string | null;
+  authorName?: string | null;
+  categoryId: string | null;
+  tags: string[];
+  status: ContentStatus;
+  isFeatured: boolean;
+  publishedAt: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  socialImageId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NewsDto {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string | null;
+  body: string;
+  featuredImageId: string | null;
+  featuredImageUrl?: string | null;
+  authorId: string | null;
+  authorName?: string | null;
+  categoryId: string | null;
+  tags: string[];
+  status: NewsStatus;
+  isFeatured: boolean;
+  publishedAt: string | null;
+  scheduledAt: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  socialImageId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProgramDto {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription: string | null;
+  description: string | null;
+  imageId: string | null;
+  imageUrl?: string | null;
+  category: string | null;
+  isActive: boolean;
+  displayOrder: number;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunityDto {
+  id: string;
+  name: string;
+  district: string;
+  description: string | null;
+  imageId: string | null;
+  imageUrl?: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  programIds: string[];
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PartnerDto {
+  id: string;
+  name: string;
+  logoId: string | null;
+  logoUrl?: string | null;
+  website: string | null;
+  description: string | null;
+  partnershipType: PartnerType | null;
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CampaignUpdateDto {
+  id: string;
+  campaignId: string;
+  title: string;
+  body: string;
+  publishedAt: string;
+  createdAt: string;
+}
+
+export interface CampaignDto {
+  id: string;
+  name: string;
+  slug: string;
+  shortDescription: string | null;
+  description: string | null;
+  featuredImageId: string | null;
+  featuredImageUrl?: string | null;
+  goalAmount: string;
+  currency: string;
+  raisedAmount: string;
+  supporterCount: number;
+  suggestedAmounts: number[];
+  status: CampaignStatus;
+  isFeatured: boolean;
+  startDate: string | null;
+  endDate: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  socialImageId: string | null;
+  updates?: CampaignUpdateDto[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DonationDto {
+  id: string;
+  reference: string;
+  campaignId: string | null;
+  campaignName?: string | null;
+  donorName: string | null;
+  donorEmail: string | null;
+  donorPhone: string | null;
+  isAnonymous: boolean;
+  amount: string;
+  currency: string;
+  status: DonationStatus;
+  message: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaymentDto {
+  id: string;
+  donationId: string;
+  provider: string;
+  providerReference: string | null;
+  amount: string;
+  currency: string;
+  status: DonationStatus;
+  method: string | null;
+  failureReason: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MediaDto {
+  id: string;
+  folderId: string | null;
+  filename: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
+  altText: string | null;
+  caption: string | null;
+  uploadedById: string | null;
+  createdAt: string;
+}
+
+export interface ContactMessageDto {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  subject: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface ImpactMetricDto {
+  id: string;
+  label: string;
+  value: string;
+  description: string | null;
+  icon: string | null;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SiteSettingsDto {
+  id: string;
+  organisationName: string;
+  tagline: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  logoMediaId: string | null;
+  faviconMediaId: string | null;
+  socialLinks: Record<string, string>;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  donationSuggestedAmounts: number[];
+  donationCurrencies: string[];
+  updatedAt: string;
+}
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface LoginResponse {
+  user: UserDto;
+  tokens: AuthTokens;
+}
+
+export interface DonationCheckoutResponse {
+  donationId: string;
+  paymentId: string;
+  checkoutUrl: string;
+  reference: string;
+}

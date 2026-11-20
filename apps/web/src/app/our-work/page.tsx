@@ -1,0 +1,156 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { api } from "@/lib/api";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { ArrowRight } from "lucide-react";
+import type { ProgramDto } from "@dbc/types";
+
+export const metadata: Metadata = {
+  title: "What We Do",
+  description:
+    "Dream Big for Children's programmes: education, child protection, health & well-being, and empowerment in Bo District, Sierra Leone.",
+};
+
+const PROGRAM_INFO: Record<string, { title: string; summary: string; points: string[] }> = {
+  education: {
+    title: "Education",
+    summary:
+      "Helping children stay in school with the materials, uniforms and support they need to learn and remain enrolled.",
+    points: [
+      "School materials and learning supplies",
+      "Uniforms and essential learning resources",
+      "Supporting school participation and retention",
+      "Helping children continue their education",
+    ],
+  },
+  "child-protection": {
+    title: "Child Protection",
+    summary:
+      "Keeping children safe through prevention, counselling and family strengthening.",
+    points: [
+      "Child protection prevention",
+      "Counselling and psychosocial support",
+      "Family strengthening",
+      "Child safety and wellbeing",
+    ],
+  },
+  "health-and-well-being": {
+    title: "Health & Well-being",
+    summary:
+      "Supporting children's health through nutrition, basic healthcare and hygiene education.",
+    points: [
+      "Nutrition support",
+      "Basic healthcare access",
+      "Hygiene education",
+      "Health and wellbeing for children and families",
+    ],
+  },
+  health: {
+    title: "Health & Well-being",
+    summary:
+      "Supporting children's health through nutrition, basic healthcare and hygiene education.",
+    points: [
+      "Nutrition support",
+      "Basic healthcare access",
+      "Hygiene education",
+      "Health and wellbeing for children and families",
+    ],
+  },
+  empowerment: {
+    title: "Empowerment",
+    summary:
+      "Building skills and livelihoods that strengthen parents, families and young people.",
+    points: [
+      "Skills training",
+      "Livelihood support",
+      "Supporting parents and families",
+      "Pathways to economic resilience",
+    ],
+  },
+};
+
+const DEFAULT_PROGRAMS = [
+  { slug: "education", href: "/our-work/education", title: "Education" },
+  { slug: "child-protection", href: "/our-work/child-protection", title: "Child Protection" },
+  { slug: "health-and-well-being", href: "/our-work/health", title: "Health & Well-being" },
+  { slug: "empowerment", href: "/our-work/empowerment", title: "Empowerment" },
+];
+
+async function safePrograms(): Promise<ProgramDto[]> {
+  try {
+    const res = await api.programs.list();
+    return res.items;
+  } catch {
+    return [];
+  }
+}
+
+export default async function OurWorkPage() {
+  const programs = await safePrograms();
+  const display =
+    programs.length > 0
+      ? programs.map((p) => ({
+          slug: p.slug,
+          href: PROGRAM_INFO[p.slug]?.href ?? `/our-work/${p.slug}`,
+          title: p.title,
+          summary: PROGRAM_INFO[p.slug]?.summary ?? p.shortDescription ?? "",
+          points: PROGRAM_INFO[p.slug]?.points ?? [],
+        }))
+      : DEFAULT_PROGRAMS.map((p) => ({ ...p, summary: PROGRAM_INFO[p.slug]?.summary ?? "", points: PROGRAM_INFO[p.slug]?.points ?? [] }));
+
+  return (
+    <>
+      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <h1 className="font-serif text-4xl font-bold sm:text-5xl">What We Do</h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
+            Four interconnected pillars that help children in Bo District learn, stay
+            safe, stay healthy and build better futures.
+          </p>
+        </div>
+      </section>
+
+      <section className="bg-white py-20">
+        <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">
+          {display.map((p, i) => (
+            <div
+              key={p.slug}
+              className={`grid items-center gap-10 lg:grid-cols-2 ${i % 2 === 1 ? "lg:[&>*:first-child]:order-2" : ""}`}
+            >
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-widest text-dbc-green-600">
+                  Programme {String(i + 1).padStart(2, "0")}
+                </p>
+                <h2 className="mt-2 font-serif text-3xl font-bold text-dbc-green-950">
+                  {p.title}
+                </h2>
+                <p className="mt-4 text-lg leading-relaxed text-stone-600">{p.summary}</p>
+                {p.points.length > 0 && (
+                  <ul className="mt-6 space-y-2.5">
+                    {p.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-3 text-stone-700">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-dbc-gold-500" />
+                        {pt}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link
+                  href={p.href}
+                  className="mt-8 inline-flex items-center gap-2 rounded-md bg-dbc-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-dbc-green-800"
+                >
+                  Explore {p.title} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+              <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-dbc-green-800 to-dbc-green-600 p-10 flex items-center justify-center">
+                <span className="font-serif text-6xl font-bold text-white/20">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { api } from "@/lib/api";
+import { SectionHeading } from "@/components/ui/section-heading";
+import type { ImpactMetricDto } from "@dbc/types";
+
+export const metadata: Metadata = {
+  title: "Our Impact",
+  description:
+    "Verified impact of Dream Big for Children's work with children and communities in Bo District, Sierra Leone.",
+};
+
+async function getMetrics(): Promise<ImpactMetricDto[]> {
+  try {
+    return await api.impact.list();
+  } catch {
+    return [];
+  }
+}
+
+export default async function ImpactPage() {
+  const metrics = await getMetrics();
+
+  return (
+    <>
+      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Our Impact</h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
+            We measure what matters — children reached, families supported and
+            communities strengthened.
+          </p>
+        </div>
+      </section>
+
+      <section className="bg-dbc-earth-50 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {metrics.length > 0 ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {metrics.map((m) => (
+                <div key={m.id} className="rounded-lg bg-white p-8 text-center shadow-sm">
+                  <p className="font-serif text-4xl font-bold text-dbc-green-800">{m.value}</p>
+                  <p className="mt-2 text-sm font-semibold text-stone-800">{m.label}</p>
+                  {m.description && (
+                    <p className="mt-2 text-xs leading-relaxed text-stone-500">{m.description}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mx-auto max-w-2xl text-center">
+              <SectionHeading
+                title="Impact figures coming soon"
+                description="We're working to publish verified impact metrics from our programmes in Bo District. Check back soon or contact us to learn more."
+              />
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="bg-white py-20">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <h2 className="font-serif text-3xl font-bold text-dbc-green-950">Beyond the numbers</h2>
+          <p className="mt-4 text-lg leading-relaxed text-stone-600">
+            Impact isn't just statistics — it's a child who stays in school, a family
+            that can afford healthcare, a young person who learns a trade. Our stories
+            share what that looks like in real life.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Link href="/stories" className="rounded-md bg-dbc-green-700 px-6 py-3 text-sm font-semibold text-white hover:bg-dbc-green-800">
+              Read Our Stories
+            </Link>
+            <Link href="/donate" className="rounded-md border border-dbc-green-700 px-6 py-3 text-sm font-semibold text-dbc-green-700 hover:bg-dbc-green-50">
+              Support Our Work
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

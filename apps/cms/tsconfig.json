@@ -1,0 +1,16 @@
+{
+  "extends": "../../packages/config/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@dbc/types": ["../../packages/types/src/index.ts"],
+      "@dbc/validation": ["../../packages/validation/src/index.ts"],
+      "@dbc/ui": ["../../packages/ui/src/index.ts"],
+      "@dbc/ui/*": ["../../packages/ui/src/*"]
+    },
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

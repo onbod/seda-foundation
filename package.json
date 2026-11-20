@@ -1,0 +1,24 @@
+{
+  "name": "dream-big-for-children",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dream Big for Children — digital platform (web, api, cms)",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @dbc/database generate",
+    "db:migrate": "pnpm --filter @dbc/database migrate",
+    "db:studio": "pnpm --filter @dbc/database studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}

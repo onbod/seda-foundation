@@ -1,0 +1,22 @@
+import { createHash, randomBytes } from "crypto";
+
+export function generateReference(prefix = "DBC"): string {
+  const ts = Date.now().toString(36).toUpperCase();
+  const rand = randomBytes(4).toString("hex").toUpperCase();
+  return `${prefix}-${ts}-${rand}`;
+}
+
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/[\s_]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 200);
+}
+
+export function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}

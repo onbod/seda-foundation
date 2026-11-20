@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Heart, Users, GraduationCap, ArrowRight } from "lucide-react";
+import { SectionHeading } from "@/components/ui/section-heading";
+
+export const metadata: Metadata = {
+  title: "Get Involved",
+  description:
+    "Ways to support Dream Big for Children: donate, partner as an organisation, or support skills training.",
+};
+
+const WAYS = [
+  {
+    icon: Heart,
+    title: "Give a donation",
+    description:
+      "Support our work directly — every gift helps children learn, stay safe and thrive.",
+    href: "/donate",
+    cta: "Donate Now",
+  },
+  {
+    icon: Users,
+    title: "Organisations & institutions",
+    description:
+      "Partner with us to support school-year programmes, child protection work, or livelihood cohorts.",
+    href: "/contact",
+    cta: "Contact Us",
+  },
+  {
+    icon: GraduationCap,
+    title: "Skills training partners",
+    description:
+      "Help bring vocational and skills training opportunities to parents and young people in our communities.",
+    href: "/contact",
+    cta: "Partner With Us",
+  },
+];
+
+export default function GetInvolvedPage() {
+  return (
+    <>
+      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Get Involved</h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
+            There are many ways to stand with children and communities in Bo District.
+          </p>
+        </div>
+      </section>
+
+      <section className="bg-white py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            align="center"
+            eyebrow="Ways to help"
+            title="Choose how you want to make a difference"
+          />
+          <div className="mt-12 grid gap-8 md:grid-cols-3">
+            {WAYS.map((w) => (
+              <div key={w.title} className="flex flex-col rounded-lg border border-stone-200 bg-white p-8">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-dbc-green-100 text-dbc-green-700">
+                  <w.icon className="h-6 w-6" />
+                </div>
+                <h2 className="mt-6 font-serif text-xl font-semibold text-dbc-green-950">{w.title}</h2>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-stone-600">{w.description}</p>
+                <Link
+                  href={w.href}
+                  className="mt-6 inline-flex items-center gap-2 font-semibold text-dbc-green-700 hover:text-dbc-green-900"
+                >
+                  {w.cta} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-dbc-earth-50 py-16">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <h2 className="font-serif text-2xl font-bold text-dbc-green-950">Spread the word</h2>
+          <p className="mt-4 text-stone-600">
+            Follow our stories and share them — awareness helps communities grow and
+            supporters find us.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-4">
+            <Link href="/stories" className="rounded-md border border-dbc-green-700 px-6 py-3 text-sm font-semibold text-dbc-green-700 hover:bg-dbc-green-50">
+              Read Stories
+            </Link>
+            <Link href="/news" className="rounded-md border border-dbc-green-700 px-6 py-3 text-sm font-semibold text-dbc-green-700 hover:bg-dbc-green-50">
+              Latest News
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

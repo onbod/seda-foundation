@@ -1,0 +1,11 @@
+{
+  "name": "@dbc/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig/nextjs": "./tsconfig/nextjs.json",
+    "./tsconfig/nestjs": "./tsconfig/nestjs.json",
+    "./tsconfig/base": "./tsconfig/base.json"
+  }
+}

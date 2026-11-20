@@ -1,0 +1,512 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  varchar,
+  timestamp,
+  boolean,
+  integer,
+  jsonb,
+  pgEnum,
+  index,
+  uniqueIndex,
+  numeric,
+  primaryKey,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { users } from "./auth";
+import { media } from "./media";
+
+export const contentStatusEnum = pgEnum("content_status", [
+  "DRAFT",
+  "REVIEW",
+  "PUBLISHED",
+  "ARCHIVED",
+]);
+
+export const newsStatusEnum = pgEnum("news_status", [
+  "DRAFT",
+  "REVIEW",
+  "PUBLISHED",
+  "SCHEDULED",
+  "ARCHIVED",
+]);
+
+export const partnerTypeEnum = pgEnum("partner_type", [
+  "NGO",
+  "CLINIC",
+  "SCHOOL",
+  "COMMUNITY",
+  "CORPORATE",
+  "OTHER",
+]);
+
+// ─── Categories & tags ───────────────────────────────────────────────────────
+
+export const storyCategories = pgTable("story_categories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 200 }).notNull(),
+  slug: varchar("slug", { length: 220 }).notNull().unique(),
+  description: text("description"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const storyTags = pgTable("story_tags", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 100 }).notNull().unique(),
+  slug: varchar("slug", { length: 120 }).notNull().unique(),
+});
+
+export const newsCategories = pgTable("news_categories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 200 }).notNull(),
+  slug: varchar("slug", { length: 220 }).notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const storyTagAssignments = pgTable(
+  "story_tag_assignments",
+  {
+    storyId: uuid("story_id")
+      .notNull()
+      .references(() => stories.id, { onDelete: "cascade" }),
+    tagId: uuid("tag_id")
+      .notNull()
+      .references(() => storyTags.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.storyId, t.tagId] })],
+);
+
+// ─── Stories ─────────────────────────────────────────────────────────────────
+
+export const stories = pgTable(
+  "stories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: varchar("title", { length: 300 }).notNull(),
+    slug: varchar("slug", { length: 320 }).notNull().unique(),
+    summary: text("summary"),
+    body: text("body").notNull(),
+    featuredImageId: uuid("featured_image_id").references(() => media.id, { onDelete: "set null" }),
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+    categoryId: uuid("category_id").references(() => storyCategories.id, { onDelete: "set null" }),
+    status: contentStatusEnum("status").notNull().default("DRAFT"),
+    isFeatured: boolean("is_featured").notNull().default(false),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    seoTitle: varchar("seo_title", { length: 200 }),
+    seoDescription: varchar("seo_description", { length: 500 }),
+    socialImageId: uuid("social_image_id").references(() => media.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("stories_status_idx").on(t.status),
+    index("stories_slug_idx").on(t.slug),
+    index("stories_published_idx").on(t.publishedAt),
+    index("stories_category_idx").on(t.categoryId),
+    index("stories_featured_idx").on(t.isFeatured),
+  ],
+);
+
+// ─── News ────────────────────────────────────────────────────────────────────
+
+export const news = pgTable(
+  "news",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: varchar("title", { length: 300 }).notNull(),
+    slug: varchar("slug", { length: 320 }).notNull().unique(),
+    summary: text("summary"),
+    body: text("body").notNull(),
+    featuredImageId: uuid("featured_image_id").references(() => media.id, { onDelete: "set null" }),
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+    categoryId: uuid("category_id").references(() => newsCategories.id, { onDelete: "set null" }),
+    tags: jsonb("tags").$type<string[]>().notNull().default([]),
+    status: newsStatusEnum("status").notNull().default("DRAFT"),
+    isFeatured: boolean("is_featured").notNull().default(false),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+    seoTitle: varchar("seo_title", { length: 200 }),
+    seoDescription: varchar("seo_description", { length: 500 }),
+    socialImageId: uuid("social_image_id").references(() => media.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("news_status_idx").on(t.status),
+    index("news_slug_idx").on(t.slug),
+    index("news_published_idx").on(t.publishedAt),
+    index("news_category_idx").on(t.categoryId),
+    index("news_featured_idx").on(t.isFeatured),
+  ],
+);
+
+// ─── Programs ────────────────────────────────────────────────────────────────
+
+export const programs = pgTable(
+  "programs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: varchar("title", { length: 200 }).notNull(),
+    slug: varchar("slug", { length: 220 }).notNull().unique(),
+    shortDescription: varchar("short_description", { length: 500 }),
+    description: text("description"),
+    imageId: uuid("image_id").references(() => media.id, { onDelete: "set null" }),
+    category: varchar("category", { length: 100 }),
+    isActive: boolean("is_active").notNull().default(true),
+    displayOrder: integer("display_order").notNull().default(0),
+    seoTitle: varchar("seo_title", { length: 200 }),
+    seoDescription: varchar("seo_description", { length: 500 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("programs_active_idx").on(t.isActive)],
+);
+
+// ─── Communities ─────────────────────────────────────────────────────────────
+
+export const communities = pgTable(
+  "communities",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 200 }).notNull(),
+    district: varchar("district", { length: 200 }).notNull(),
+    description: text("description"),
+    imageId: uuid("image_id").references(() => media.id, { onDelete: "set null" }),
+    latitude: numeric("latitude", { precision: 10, scale: 7 }),
+    longitude: numeric("longitude", { precision: 10, scale: 7 }),
+    isActive: boolean("is_active").notNull().default(true),
+    displayOrder: integer("display_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("communities_district_idx").on(t.district)],
+);
+
+export const communityPrograms = pgTable(
+  "community_programs",
+  {
+    communityId: uuid("community_id")
+      .notNull()
+      .references(() => communities.id, { onDelete: "cascade" }),
+    programId: uuid("program_id")
+      .notNull()
+      .references(() => programs.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.communityId, t.programId] })],
+);
+
+// ─── Partners ────────────────────────────────────────────────────────────────
+
+export const partners = pgTable(
+  "partners",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 200 }).notNull(),
+    logoId: uuid("logo_id").references(() => media.id, { onDelete: "set null" }),
+    website: varchar("website", { length: 500 }),
+    description: text("description"),
+    partnershipType: partnerTypeEnum("partnership_type"),
+    isActive: boolean("is_active").notNull().default(true),
+    displayOrder: integer("display_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("partners_active_idx").on(t.isActive)],
+);
+
+// ─── Campaigns ───────────────────────────────────────────────────────────────
+
+export const campaignStatusEnum = pgEnum("campaign_status", [
+  "DRAFT",
+  "ACTIVE",
+  "PAUSED",
+  "COMPLETED",
+  "ARCHIVED",
+]);
+
+export const campaigns = pgTable(
+  "campaigns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 200 }).notNull(),
+    slug: varchar("slug", { length: 220 }).notNull().unique(),
+    shortDescription: varchar("short_description", { length: 500 }),
+    description: text("description"),
+    featuredImageId: uuid("featured_image_id").references(() => media.id, { onDelete: "set null" }),
+    goalAmount: varchar("goal_amount", { length: 30 }).notNull().default("0"), // decimal as string
+    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    suggestedAmounts: jsonb("suggested_amounts").$type<number[]>().notNull().default([]),
+    status: campaignStatusEnum("status").notNull().default("DRAFT"),
+    isFeatured: boolean("is_featured").notNull().default(false),
+    startDate: timestamp("start_date", { withTimezone: true }),
+    endDate: timestamp("end_date", { withTimezone: true }),
+    seoTitle: varchar("seo_title", { length: 200 }),
+    seoDescription: varchar("seo_description", { length: 500 }),
+    socialImageId: uuid("social_image_id").references(() => media.id, { onDelete: "set null" }),
+    createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("campaigns_status_idx").on(t.status),
+    index("campaigns_slug_idx").on(t.slug),
+    index("campaigns_featured_idx").on(t.isFeatured),
+  ],
+);
+
+export const campaignUpdates = pgTable(
+  "campaign_updates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campaigns.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 300 }).notNull(),
+    body: text("body").notNull(),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("campaign_updates_campaign_idx").on(t.campaignId)],
+);
+
+// ─── Donations & payments ────────────────────────────────────────────────────
+
+export const donationStatusEnum = pgEnum("donation_status", [
+  "PENDING",
+  "PROCESSING",
+  "SUCCESSFUL",
+  "FAILED",
+  "CANCELLED",
+  "REFUNDED",
+]);
+
+export const donations = pgTable(
+  "donations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reference: varchar("reference", { length: 64 }).notNull().unique(),
+    campaignId: uuid("campaign_id").references(() => campaigns.id, { onDelete: "set null" }),
+    donorName: varchar("donor_name", { length: 200 }),
+    donorEmail: varchar("donor_email", { length: 320 }),
+    donorPhone: varchar("donor_phone", { length: 50 }),
+    isAnonymous: boolean("is_anonymous").notNull().default(false),
+    amount: varchar("amount", { length: 30 }).notNull(),
+    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    status: donationStatusEnum("status").notNull().default("PENDING"),
+    message: text("message"),
+    receiptSentAt: timestamp("receipt_sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("donations_status_idx").on(t.status),
+    index("donations_campaign_idx").on(t.campaignId),
+    index("donations_created_idx").on(t.createdAt),
+    index("donations_email_idx").on(t.donorEmail),
+    uniqueIndex("donations_reference_idx").on(t.reference),
+  ],
+);
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    donationId: uuid("donation_id")
+      .notNull()
+      .references(() => donations.id, { onDelete: "cascade" }),
+    provider: varchar("provider", { length: 50 }).notNull().default("monime"),
+    providerReference: varchar("provider_reference", { length: 200 }),
+    checkoutId: varchar("checkout_id", { length: 200 }),
+    amount: varchar("amount", { length: 30 }).notNull(),
+    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    status: donationStatusEnum("status").notNull().default("PENDING"),
+    method: varchar("method", { length: 50 }),
+    failureReason: text("failure_reason"),
+    metadata: jsonb("metadata"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("payments_donation_idx").on(t.donationId),
+    index("payments_provider_ref_idx").on(t.provider, t.providerReference),
+    index("payments_status_idx").on(t.status),
+  ],
+);
+
+export const paymentEvents = pgTable(
+  "payment_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    paymentId: uuid("payment_id")
+      .notNull()
+      .references(() => payments.id, { onDelete: "cascade" }),
+    eventType: varchar("event_type", { length: 100 }).notNull(),
+    payload: jsonb("payload"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("payment_events_payment_idx").on(t.paymentId)],
+);
+
+export const paymentWebhooks = pgTable(
+  "payment_webhooks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    provider: varchar("provider", { length: 50 }).notNull().default("monime"),
+    eventId: varchar("event_id", { length: 200 }).notNull(),
+    eventType: varchar("event_type", { length: 100 }),
+    payload: jsonb("payload").notNull(),
+    signature: text("signature"),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    processingError: text("processing_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("payment_webhooks_event_idx").on(t.provider, t.eventId),
+    index("payment_webhooks_created_idx").on(t.createdAt),
+  ],
+);
+
+// ─── Contact, newsletter, misc ───────────────────────────────────────────────
+
+export const contactMessages = pgTable(
+  "contact_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 200 }).notNull(),
+    email: varchar("email", { length: 320 }).notNull(),
+    phone: varchar("phone", { length: 50 }),
+    subject: varchar("subject", { length: 300 }).notNull(),
+    message: text("message").notNull(),
+    isRead: boolean("is_read").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("contact_messages_created_idx").on(t.createdAt)],
+);
+
+export const newsletterSubscribers = pgTable(
+  "newsletter_subscribers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: varchar("email", { length: 320 }).notNull().unique(),
+    name: varchar("name", { length: 200 }),
+    source: varchar("source", { length: 100 }),
+    consentAt: timestamp("consent_at", { withTimezone: true }),
+    unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+);
+
+export const impactMetrics = pgTable("impact_metrics", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  label: varchar("label", { length: 200 }).notNull(),
+  value: varchar("value", { length: 100 }).notNull(),
+  description: text("description"),
+  icon: varchar("icon", { length: 100 }),
+  displayOrder: integer("display_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const siteSettings = pgTable("site_settings", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organisationName: varchar("organisation_name", { length: 200 }).notNull().default("Dream Big for Children"),
+  tagline: varchar("tagline", { length: 300 }),
+  email: varchar("email", { length: 320 }),
+  phone: varchar("phone", { length: 50 }),
+  address: varchar("address", { length: 500 }),
+  logoMediaId: uuid("logo_media_id").references(() => media.id, { onDelete: "set null" }),
+  faviconMediaId: uuid("favicon_media_id").references(() => media.id, { onDelete: "set null" }),
+  socialLinks: jsonb("social_links").$type<Record<string, string>>().notNull().default({}),
+  seoTitle: varchar("seo_title", { length: 200 }),
+  seoDescription: varchar("seo_description", { length: 500 }),
+  donationSuggestedAmounts: jsonb("donation_suggested_amounts")
+    .$type<number[]>()
+    .notNull()
+    .default([]),
+  donationCurrencies: jsonb("donation_currencies")
+    .$type<string[]>()
+    .notNull()
+    .default(["USD"]),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const auditLogs = pgTable(
+  "audit_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    action: varchar("action", { length: 100 }).notNull(),
+    resource: varchar("resource", { length: 100 }).notNull(),
+    resourceId: varchar("resource_id", { length: 100 }),
+    oldValue: jsonb("old_value"),
+    newValue: jsonb("new_value"),
+    ipAddress: varchar("ip_address", { length: 100 }),
+    userAgent: varchar("user_agent", { length: 500 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("audit_logs_user_idx").on(t.userId),
+    index("audit_logs_resource_idx").on(t.resource, t.resourceId),
+    index("audit_logs_created_idx").on(t.createdAt),
+  ],
+);
+
+// ─── Relations ───────────────────────────────────────────────────────────────
+
+export const storiesRelations = relations(stories, ({ one, many }) => ({
+  author: one(users, { fields: [stories.authorId], references: [users.id] }),
+  category: one(storyCategories, { fields: [stories.categoryId], references: [storyCategories.id] }),
+  featuredImage: one(media, { fields: [stories.featuredImageId], references: [media.id] }),
+  tags: many(storyTagAssignments),
+}));
+
+export const storyTagAssignmentsRelations = relations(storyTagAssignments, ({ one }) => ({
+  story: one(stories, { fields: [storyTagAssignments.storyId], references: [stories.id] }),
+  tag: one(storyTags, { fields: [storyTagAssignments.tagId], references: [storyTags.id] }),
+}));
+
+export const newsRelations = relations(news, ({ one }) => ({
+  author: one(users, { fields: [news.authorId], references: [users.id] }),
+  category: one(newsCategories, { fields: [news.categoryId], references: [newsCategories.id] }),
+  featuredImage: one(media, { fields: [news.featuredImageId], references: [media.id] }),
+}));
+
+export const programsRelations = relations(programs, ({ many }) => ({
+  communities: many(communityPrograms),
+}));
+
+export const communitiesRelations = relations(communities, ({ many, one }) => ({
+  image: one(media, { fields: [communities.imageId], references: [media.id] }),
+  programs: many(communityPrograms),
+}));
+
+export const communityProgramsRelations = relations(communityPrograms, ({ one }) => ({
+  community: one(communities, { fields: [communityPrograms.communityId], references: [communities.id] }),
+  program: one(programs, { fields: [communityPrograms.programId], references: [programs.id] }),
+}));
+
+export const campaignsRelations = relations(campaigns, ({ one, many }) => ({
+  featuredImage: one(media, { fields: [campaigns.featuredImageId], references: [media.id] }),
+  updates: many(campaignUpdates),
+  donations: many(donations),
+}));
+
+export const campaignUpdatesRelations = relations(campaignUpdates, ({ one }) => ({
+  campaign: one(campaigns, { fields: [campaignUpdates.campaignId], references: [campaigns.id] }),
+}));
+
+export const donationsRelations = relations(donations, ({ one, many }) => ({
+  campaign: one(campaigns, { fields: [donations.campaignId], references: [campaigns.id] }),
+  payments: many(payments),
+}));
+
+export const paymentsRelations = relations(payments, ({ one, many }) => ({
+  donation: one(donations, { fields: [payments.donationId], references: [donations.id] }),
+  events: many(paymentEvents),
+}));
+
+export const paymentEventsRelations = relations(paymentEvents, ({ one }) => ({
+  payment: one(payments, { fields: [paymentEvents.paymentId], references: [payments.id] }),
+}));
