@@ -21,7 +21,7 @@ packages/
 
 - **Public site** → `apps/web` server components fetch `NEXT_PUBLIC_API_URL/api/v1/*`.
 - **CMS** → `apps/cms` client components call the same API with `credentials: "include"`; auth is via httpOnly cookies set by the API.
-- **API** → NestJS modules under `apps/api/src` enforce JWT auth + role guards globally; `@Public()` opts out.
+- **API** → NestJS modules under `apps/backend/src` enforce JWT auth + role guards globally; `@Public()` opts out.
 
 ## Key flows
 
