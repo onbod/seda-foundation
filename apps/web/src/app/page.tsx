@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { formatCurrency, campaignProgress } from "@/lib/format";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { StoryCard, NewsCard } from "@/components/ui/story-card";
+import { HeroBackground } from "@/components/hero-background";
 import type { ProgramDto, StoryDto, NewsDto, CampaignDto, ImpactMetricDto } from "@dbc/types";
 
 const PROGRAM_META: Record<string, { href: string; focus: string }> = {
@@ -60,12 +61,7 @@ export default async function HomePage() {
     <>
       {/* ─── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-dbc-green-950">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-35"
-          style={{ backgroundImage: `url(${FALLBACK_IMG})` }}
-          aria-hidden="true"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-dbc-green-950 via-dbc-green-950/70 to-dbc-green-950/30" aria-hidden="true" />
+        <HeroBackground />
         <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 sm:pb-32 sm:pt-40 lg:px-8">
           <div className="max-w-3xl">
             <h1 className="mt-8 font-serif text-5xl font-bold leading-[1.05] text-white sm:text-6xl lg:text-7xl">
@@ -432,8 +428,8 @@ export default async function HomePage() {
       {/* ─── CTA ──────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-dbc-green-950 py-24 text-white sm:py-32">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-20"
-          style={{ backgroundImage: `url(${FALLBACK_IMG})` }}
+          className="absolute inset-0 bg-cover bg-center opacity-25"
+          style={{ backgroundImage: "url(/images/HeaderImage2.jpg)" }}
           aria-hidden="true"
         />
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
