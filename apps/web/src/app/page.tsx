@@ -68,12 +68,6 @@ export default async function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-t from-dbc-green-950 via-dbc-green-950/70 to-dbc-green-950/30" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 sm:pb-32 sm:pt-40 lg:px-8">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-4">
-              <span className="h-px w-12 bg-dbc-gold-400" />
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-dbc-gold-300">
-                Bo District · Sierra Leone · Est. 2022
-              </p>
-            </div>
             <h1 className="mt-8 font-serif text-5xl font-bold leading-[1.05] text-white sm:text-6xl lg:text-7xl">
               Every child deserves the chance to{" "}
               <em className="font-normal italic text-dbc-gold-300">thrive.</em>
