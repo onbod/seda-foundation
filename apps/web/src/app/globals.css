@@ -36,6 +36,10 @@
     @apply bg-background text-foreground antialiased;
   }
 
+  ::selection {
+    @apply bg-dbc-gold-300 text-dbc-green-950;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -72,5 +76,16 @@
   }
   .prose-dbc img {
     @apply my-6 rounded-lg;
+  }
+
+  /* Editorial helpers */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.25em];
+  }
+  .hairline {
+    @apply border-t border-stone-300;
+  }
+  .pull-quote {
+    @apply font-serif text-2xl font-medium italic leading-snug text-dbc-green-900;
   }
 }

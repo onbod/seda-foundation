@@ -11,9 +11,10 @@ export const metadata: Metadata = {
     "Dream Big for Children's programmes: education, child protection, health & well-being, and empowerment in Bo District, Sierra Leone.",
 };
 
-const PROGRAM_INFO: Record<string, { title: string; summary: string; points: string[] }> = {
+const PROGRAM_INFO: Record<string, { title: string; summary: string; points: string[]; href: string }> = {
   education: {
     title: "Education",
+    href: "/our-work/education",
     summary:
       "Helping children stay in school with the materials, uniforms and support they need to learn and remain enrolled.",
     points: [
@@ -25,6 +26,7 @@ const PROGRAM_INFO: Record<string, { title: string; summary: string; points: str
   },
   "child-protection": {
     title: "Child Protection",
+    href: "/our-work/child-protection",
     summary:
       "Keeping children safe through prevention, counselling and family strengthening.",
     points: [
@@ -36,6 +38,7 @@ const PROGRAM_INFO: Record<string, { title: string; summary: string; points: str
   },
   "health-and-well-being": {
     title: "Health & Well-being",
+    href: "/our-work/health",
     summary:
       "Supporting children's health through nutrition, basic healthcare and hygiene education.",
     points: [
@@ -47,6 +50,7 @@ const PROGRAM_INFO: Record<string, { title: string; summary: string; points: str
   },
   health: {
     title: "Health & Well-being",
+    href: "/our-work/health",
     summary:
       "Supporting children's health through nutrition, basic healthcare and hygiene education.",
     points: [
@@ -58,6 +62,7 @@ const PROGRAM_INFO: Record<string, { title: string; summary: string; points: str
   },
   empowerment: {
     title: "Empowerment",
+    href: "/our-work/empowerment",
     summary:
       "Building skills and livelihoods that strengthen parents, families and young people.",
     points: [

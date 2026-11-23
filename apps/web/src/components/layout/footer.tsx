@@ -46,17 +46,19 @@ export function Footer() {
               Explore
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {[
-                ["What We Do", "/our-work"],
-                ["Who We Are", "/about"],
-                ["Our Impact", "/impact"],
-                ["Where We Work", "/where-we-work"],
-                ["Stories", "/stories"],
-                ["News", "/news"],
-                ["Partners", "/partners"],
-                ["Get Involved", "/get-involved"],
-                ["Contact", "/contact"],
-              ].map(([label, href]) => (
+              {(
+                [
+                  ["What We Do", "/our-work"],
+                  ["Who We Are", "/about"],
+                  ["Our Impact", "/impact"],
+                  ["Where We Work", "/where-we-work"],
+                  ["Stories", "/stories"],
+                  ["News", "/news"],
+                  ["Partners", "/partners"],
+                  ["Get Involved", "/get-involved"],
+                  ["Contact", "/contact"],
+                ] as [string, string][]
+              ).map(([label, href]) => (
                 <li key={href}>
                   <Link href={href} className="text-dbc-earth-200 transition-colors hover:text-white">
                     {label}

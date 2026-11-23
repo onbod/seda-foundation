@@ -86,8 +86,8 @@ export function ThankYouStatus() {
               Your payment is being confirmed. This page will update automatically.
             </p>
           )}
-        }
-      </>
+        </>
+      )}
     </div>
   );
 }
