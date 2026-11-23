@@ -66,7 +66,10 @@ export default async function HomePage() {
           <div className="max-w-3xl">
             <h1 className="mt-8 font-serif text-5xl font-bold leading-[1.05] text-white sm:text-6xl lg:text-7xl">
               Every child deserves the chance to{" "}
-              <em className="font-normal italic text-dbc-gold-300">thrive.</em>
+              <span className="relative inline-block bg-dbc-gold-400 px-2 text-dbc-green-950">
+                thrive.
+                <span className="absolute -bottom-1 left-0 h-1.5 w-full bg-dbc-gold-500/60" aria-hidden />
+              </span>
             </h1>
             <p className="mt-8 max-w-xl text-lg leading-relaxed text-dbc-earth-100">
               Dream Big for Children works with children, families and communities
