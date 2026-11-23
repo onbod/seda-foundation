@@ -74,7 +74,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        serif: ["var(--font-serif)", "Georgia", "serif"],
+        serif: ["var(--font-display)", "Impact", "Arial Narrow", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",
