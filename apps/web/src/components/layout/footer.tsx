@@ -29,7 +29,7 @@ export function Footer() {
           <div>
             <Link href="/">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/logo.jpeg" alt="Dream Big for Children" className="h-12 w-auto rounded-md bg-white/90 p-1" />
+              <img src="/images/logo.jpeg" alt="Dream Big for Children" className="h-20 w-auto rounded-md bg-white/90 p-1" />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-dbc-earth-200">
               A community-based nonprofit protecting, educating and empowering children
