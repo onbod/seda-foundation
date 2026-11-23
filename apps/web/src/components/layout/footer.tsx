@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Heart, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { api } from "@/lib/api";
 
 export function Footer() {
@@ -27,14 +27,10 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-dbc-gold-500/20 text-dbc-gold-300">
-                <Heart className="h-4 w-4" fill="currentColor" />
-              </span>
-              <span className="font-serif text-lg font-bold text-white">
-                Dream Big <span className="text-dbc-green-300">for Children</span>
-              </span>
-            </div>
+            <Link href="/">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/logo.jpeg" alt="Dream Big for Children" className="h-12 w-auto rounded-md bg-white/90 p-1" />
+            </Link>
             <p className="mt-4 text-sm leading-relaxed text-dbc-earth-200">
               A community-based nonprofit protecting, educating and empowering children
               and communities in Bo District, Sierra Leone.

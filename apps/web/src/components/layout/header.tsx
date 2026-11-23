@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Heart } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const nav = [
   { href: "/our-work", label: "What We Do" },
@@ -19,12 +19,8 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-dbc-earth-100 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2" aria-label="Dream Big for Children home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-dbc-green-800 text-dbc-gold-300">
-            <Heart className="h-4 w-4" fill="currentColor" />
-          </span>
-          <span className="font-serif text-lg font-bold text-dbc-green-950">
-            Dream Big <span className="text-dbc-green-600">for Children</span>
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/logo.jpeg" alt="Dream Big for Children" className="h-10 w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">

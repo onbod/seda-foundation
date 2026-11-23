@@ -12,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     const settings = await api.settings.public();
     return {
+      icons: { icon: "/images/logo.jpeg" },
       title: {
         default: settings.seoTitle ?? "Dream Big for Children",
         template: "%s | Dream Big for Children",
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     };
   } catch {
     return {
+      icons: { icon: "/images/logo.jpeg" },
       title: "Dream Big for Children",
       description:
         "Dream Big for Children protects, educates and empowers children and communities in Bo District, Sierra Leone.",

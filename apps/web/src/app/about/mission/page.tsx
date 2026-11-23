@@ -15,7 +15,7 @@ export default function MissionPage() {
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <SectionHeading eyebrow="Mission" title="What drives us every day" />
           <p className="mt-8 text-xl leading-relaxed text-stone-700">
-            To protect, educate and empower children and communities in Sierra Leone —
+            To protect, educate and empower children and communities in Sierra Leone 
             so that every child can learn, stay safe, stay healthy, and build a better
             future for themselves and their community.
           </p>
