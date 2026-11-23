@@ -364,23 +364,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ─── Mailing list ─────────────────────────────────────────────── */}
-      <section className="bg-dbc-green-950 py-24 text-white sm:py-32">
-        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <div className="mx-auto flex justify-center">
-            <span className="h-px w-12 bg-dbc-gold-400" />
-          </div>
-          <h2 className="mt-8 font-serif text-4xl font-bold leading-tight sm:text-5xl">
-            Sign up for our mailing list.
-          </h2>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-dbc-earth-100">
-            Stories, campaign updates and ways to help, sent straight to your inbox.
-          </p>
-          <div className="mx-auto mt-10 max-w-xl text-left">
-            <NewsletterForm dark />
-          </div>
-        </div>
-      </section>
     </>
   );
 }
