@@ -22,12 +22,12 @@ export function HeroBackground() {
         <div
           key={src}
           className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
-            i === index ? "opacity-40" : "opacity-0"
+            i === index ? "opacity-85" : "opacity-0"
           }`}
           style={{ backgroundImage: `url(${src})` }}
         />
       ))}
-      <div className="absolute inset-0 bg-gradient-to-t from-dbc-green-950 via-dbc-green-950/70 to-dbc-green-950/30" />
+      <div className="absolute inset-0 bg-gradient-to-t from-dbc-green-950 via-dbc-green-950/40 to-dbc-green-900/10" />
     </div>
   );
 }
