@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 import type { ImpactMetricDto } from "@dbc/types";
 
 export const metadata: Metadata = {
@@ -23,15 +24,10 @@ export default async function ImpactPage() {
 
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Our Impact</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            We measure what matters: children reached, families supported and
-            communities strengthened.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Our Impact"
+        description="We measure what matters: children reached, families supported and communities strengthened."
+      />
 
       <section className="bg-dbc-earth-50 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

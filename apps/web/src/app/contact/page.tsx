@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 import { ContactForm } from "@/components/contact-form";
 
 export const metadata: Metadata = {
@@ -12,15 +13,10 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Contact Us</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            Questions, partnership enquiries or just want to say hello? We'd love
-            to hear from you.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Contact Us"
+        description="Questions, partnership enquiries or just want to say hello? We'd love to hear from you."
+      />
 
       <section className="bg-white py-20">
         <div className="mx-auto grid max-w-7xl gap-16 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 import { StoryCard } from "@/components/ui/story-card";
 import type { StoryDto } from "@dbc/types";
 
@@ -33,15 +34,10 @@ export default async function StoriesPage({
 
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Stories</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            Real stories from the children, families and communities we serve in
-            Bo District.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Stories"
+        description="Real stories from the children, families and communities we serve in Bo District."
+      />
 
       <section className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

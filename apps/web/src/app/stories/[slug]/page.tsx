@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { StoryCard } from "@/components/ui/story-card";
+import { PageHero } from "@/components/ui/page-hero";
 import type { StoryDto } from "@dbc/types";
 import { ArrowLeft, Share2 } from "lucide-react";
 
@@ -55,20 +56,16 @@ export default async function StoryDetailPage({
   return (
     <>
       <article>
-        <header className="bg-dbc-green-950 py-20 text-white">
-          <div className="mx-auto max-w-3xl px-4 sm:px-6">
-            <Link href="/stories" className="inline-flex items-center gap-2 text-sm text-dbc-earth-200 hover:text-white">
-              <ArrowLeft className="h-4 w-4" /> All stories
-            </Link>
-            <h1 className="mt-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">
-              {story.title}
-            </h1>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-dbc-earth-200">
-              {story.publishedAt && <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time>}
-              {story.authorName && <span>By {story.authorName}</span>}
-            </div>
+        <PageHero
+          backHref="/stories"
+          backLabel="All stories"
+          title={story.title}
+        >
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-dbc-earth-200">
+            {story.publishedAt && <time dateTime={story.publishedAt}>{formatDate(story.publishedAt)}</time>}
+            {story.authorName && <span>By {story.authorName}</span>}
           </div>
-        </header>
+        </PageHero>
 
         {story.featuredImageUrl && (
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
@@ -116,7 +113,7 @@ export default async function StoryDetailPage({
             href="/donate"
             className="mt-6 inline-flex rounded-md bg-dbc-gold-500 px-8 py-3.5 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
           >
-            Give Today
+            Donate Here!
           </Link>
         </div>
       </section>

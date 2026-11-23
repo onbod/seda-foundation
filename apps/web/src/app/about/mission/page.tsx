@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = { title: "Our Mission" };
 
 export default function MissionPage() {
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white">
-        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold">Our Mission</h1>
-        </div>
-      </section>
+      <PageHero title="Our Mission" />
       <section className="bg-white py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <SectionHeading eyebrow="Mission" title="What drives us every day" />

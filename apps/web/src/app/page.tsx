@@ -62,7 +62,7 @@ export default async function HomePage() {
       {/* ─── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-dbc-green-950">
         <HeroBackground />
-        <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 sm:pb-32 sm:pt-40 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-32 sm:px-6 sm:pb-36 sm:pt-44 lg:px-8">
           <div className="max-w-3xl">
             <h1 className="mt-8 font-serif text-5xl font-bold leading-[1.05] text-white sm:text-6xl lg:text-7xl">
               Every child deserves the chance to{" "}
@@ -78,7 +78,7 @@ export default async function HomePage() {
                 href="/donate"
                 className="inline-flex items-center gap-2 bg-dbc-gold-500 px-8 py-4 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
               >
-                Give Today
+                Donate Here!
               </Link>
               <Link
                 href="/our-work"
@@ -448,7 +448,7 @@ export default async function HomePage() {
               href="/donate"
               className="bg-dbc-gold-500 px-9 py-4 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
             >
-              Give Today
+              Donate Here!
             </Link>
             <Link
               href="/get-involved"

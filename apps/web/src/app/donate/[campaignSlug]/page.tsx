@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatCurrency, formatDate, campaignProgress } from "@/lib/format";
 import { DonationForm } from "@/components/donation-form";
+import { PageHero } from "@/components/ui/page-hero";
 import type { CampaignDto } from "@dbc/types";
 
 async function getCampaign(slug: string): Promise<CampaignDto | null> {
@@ -50,17 +50,12 @@ export default async function CampaignPage({
 
   return (
     <>
-      <section className="bg-dbc-green-950 py-16 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Link href="/donate" className="inline-flex items-center gap-2 text-sm text-dbc-earth-200 hover:text-white">
-            <ArrowLeft className="h-4 w-4" /> All campaigns
-          </Link>
-          <h1 className="mt-4 font-serif text-4xl font-bold sm:text-5xl">{campaign.name}</h1>
-          {campaign.shortDescription && (
-            <p className="mt-4 max-w-2xl text-lg text-dbc-earth-100">{campaign.shortDescription}</p>
-          )}
-        </div>
-      </section>
+      <PageHero
+        backHref="/donate"
+        backLabel="All campaigns"
+        title={campaign.name}
+        description={campaign.shortDescription ?? undefined}
+      />
 
       {campaign.featuredImageUrl && (
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

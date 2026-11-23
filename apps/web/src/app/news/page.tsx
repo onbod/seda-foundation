@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 import { NewsCard } from "@/components/ui/story-card";
 import type { NewsDto } from "@dbc/types";
 
@@ -32,14 +33,10 @@ export default async function NewsPage({
 
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">News</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            Updates, announcements and milestones from Dream Big for Children.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="News"
+        description="Updates, announcements and milestones from Dream Big for Children."
+      />
 
       <section className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 
 export function ProgrammePage({
   title,
@@ -16,15 +16,12 @@ export function ProgrammePage({
 }) {
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <Link href="/our-work" className="inline-flex items-center gap-2 text-sm text-dbc-earth-200 hover:text-white">
-            <ArrowLeft className="h-4 w-4" /> All programmes
-          </Link>
-          <h1 className="mt-4 font-serif text-4xl font-bold sm:text-5xl">{title}</h1>
-          <p className="mt-6 max-w-2xl text-lg text-dbc-earth-100">{intro}</p>
-        </div>
-      </section>
+      <PageHero
+        backHref="/our-work"
+        backLabel="All programmes"
+        title={title}
+        description={intro}
+      />
 
       <section className="bg-white py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">

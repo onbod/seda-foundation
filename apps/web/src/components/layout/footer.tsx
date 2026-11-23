@@ -88,7 +88,7 @@ export function Footer() {
               href="/donate"
               className="mt-6 inline-flex items-center rounded-md bg-dbc-gold-500 px-5 py-2.5 text-sm font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
             >
-              Give Today
+              Donate Here!
             </Link>
           </div>
 

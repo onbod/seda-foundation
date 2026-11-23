@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 import { MapPin } from "lucide-react";
 import type { CommunityDto } from "@dbc/types";
 
@@ -24,15 +25,10 @@ export default async function WhereWeWorkPage() {
 
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Where We Work</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            Our work is rooted in Bo District, Sierra Leone, alongside the
-            communities who call it home.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Where We Work"
+        description="Our work is rooted in Bo District, Sierra Leone, alongside the communities who call it home."
+      />
 
       <section className="bg-dbc-earth-50 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

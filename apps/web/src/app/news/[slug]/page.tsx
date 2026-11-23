@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { NewsCard } from "@/components/ui/story-card";
+import { PageHero } from "@/components/ui/page-hero";
 import type { NewsDto } from "@dbc/types";
-import { ArrowLeft, Share2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 
 async function getArticle(slug: string): Promise<NewsDto | null> {
   try {
@@ -55,20 +55,16 @@ export default async function NewsDetailPage({
   return (
     <>
       <article>
-        <header className="bg-dbc-green-950 py-20 text-white">
-          <div className="mx-auto max-w-3xl px-4 sm:px-6">
-            <Link href="/news" className="inline-flex items-center gap-2 text-sm text-dbc-earth-200 hover:text-white">
-              <ArrowLeft className="h-4 w-4" /> All news
-            </Link>
-            <h1 className="mt-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">
-              {article.title}
-            </h1>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-dbc-earth-200">
-              {article.publishedAt && <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>}
-              {article.authorName && <span>By {article.authorName}</span>}
-            </div>
+        <PageHero
+          backHref="/news"
+          backLabel="All news"
+          title={article.title}
+        >
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-dbc-earth-200">
+            {article.publishedAt && <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>}
+            {article.authorName && <span>By {article.authorName}</span>}
           </div>
-        </header>
+        </PageHero>
 
         {article.featuredImageUrl && (
           <div className="mx-auto max-w-5xl px-4 sm:px-6">

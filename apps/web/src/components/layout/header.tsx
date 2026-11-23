@@ -156,7 +156,7 @@ export function Header() {
               href="/donate"
               className="hidden items-center gap-2 rounded-md bg-dbc-green-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-dbc-green-800 sm:inline-flex"
             >
-              Give Today
+              Donate Here!
             </Link>
             <button
               className="inline-flex h-10 w-10 items-center justify-center rounded-md text-stone-700 lg:hidden"
@@ -278,7 +278,7 @@ export function Header() {
                 className="mt-2 flex items-center justify-center gap-2 rounded-md bg-dbc-green-700 px-5 py-3 text-base font-semibold text-white"
                 onClick={() => setOpen(false)}
               >
-                Give Today
+                Donate Here!
               </Link>
             </li>
           </ul>

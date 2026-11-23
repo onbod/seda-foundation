@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 import { ArrowRight } from "lucide-react";
 import type { ProgramDto } from "@dbc/types";
 
@@ -105,15 +106,10 @@ export default async function OurWorkPage() {
 
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">What We Do</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            Four interconnected pillars that help children in Bo District learn, stay
-            safe, stay healthy and build better futures.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="What We Do"
+        description="Four interconnected pillars that help children in Bo District learn, stay safe, stay healthy and build better futures."
+      />
 
       <section className="bg-white py-20">
         <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">

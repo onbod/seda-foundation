@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 import { DonationForm } from "@/components/donation-form";
 import { ShieldCheck, Heart, Clock } from "lucide-react";
 import type { SiteSettingsDto } from "@dbc/types";
@@ -28,15 +29,10 @@ export default async function DonatePage() {
 
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Give Today</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            Your donation helps children in Bo District learn, stay safe and build
-            better futures. Every amount makes a difference.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Donate Here!"
+        description="Your donation helps children in Bo District learn, stay safe and build better futures. Every amount makes a difference."
+      />
 
       <section className="bg-dbc-earth-50 py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

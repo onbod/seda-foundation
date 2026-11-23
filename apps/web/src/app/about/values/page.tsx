@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = { title: "Our Values" };
 
@@ -34,11 +35,7 @@ const VALUES = [
 export default function ValuesPage() {
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white">
-        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold">Our Values</h1>
-        </div>
-      </section>
+      <PageHero title="Our Values" />
       <section className="bg-dbc-earth-50 py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <SectionHeading

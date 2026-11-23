@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Heart, Users, GraduationCap, ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = {
   title: "Get Involved",
@@ -39,14 +40,10 @@ const WAYS = [
 export default function GetInvolvedPage() {
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Get Involved</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            There are many ways to support children and communities in Bo District.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Get Involved"
+        description="There are many ways to support children and communities in Bo District."
+      />
 
       <section className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

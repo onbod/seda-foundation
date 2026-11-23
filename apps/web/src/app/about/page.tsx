@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -12,15 +13,10 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h1 className="font-serif text-4xl font-bold sm:text-5xl">Who We Are</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            A community-based nonprofit working to protect, educate and empower
-            children in Sierra Leone.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        title="Who We Are"
+        description="A community-based nonprofit working to protect, educate and empower children in Sierra Leone."
+      />
 
       <section className="bg-white py-20">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
@@ -115,7 +111,7 @@ export default function AboutPage() {
               Get Involved
             </Link>
             <Link href="/donate" className="rounded-md border border-dbc-green-700 px-6 py-3 text-sm font-semibold text-dbc-green-700 hover:bg-dbc-green-50">
-              Give Today
+              Donate Here!
             </Link>
           </div>
         </div>
