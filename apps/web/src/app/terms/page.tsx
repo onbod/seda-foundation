@@ -27,7 +27,7 @@ export default function TermsPage() {
           </p>
           <h2>Intellectual property</h2>
           <p>
-            All content on this website — including text, images and logos — is
+            All content on this website, including text, images and logos, is
             owned by or licensed to Dream Big for Children unless otherwise noted.
             You may not reproduce it without permission.
           </p>

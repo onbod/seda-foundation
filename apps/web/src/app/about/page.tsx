@@ -30,8 +30,8 @@ export default function AboutPage() {
               <p>
                 Dream Big for Children was established in Sierra Leone in 2022 by
                 Mohamed Gbenga. The organisation grew from a simple conviction:
-                children in Bo District deserve more than survival — they deserve
-                the chance to learn, to be safe, and to imagine a future.
+                children in Bo District deserve more than survival. They deserve
+                the chance to learn, to be safe, and to build a future.
               </p>
               <p>
                 We work <em>with</em> communities rather than simply doing things
@@ -40,7 +40,7 @@ export default function AboutPage() {
               </p>
               <p>
                 Today our focus spans education, child protection, health and
-                well-being, and empowerment — always centred on what children and
+                well-being, and empowerment, always centred on what children and
                 their families tell us they need.
               </p>
             </div>
@@ -52,7 +52,7 @@ export default function AboutPage() {
                 survival. That’s why we exist.”
               </p>
               <footer className="mt-4 text-sm font-semibold text-stone-600">
-                — Mohamed Gbenga, Founder & Executive Director
+                Mohamed Gbenga, Founder & Executive Director
               </footer>
             </blockquote>
             <div className="mt-8 space-y-3 text-sm text-stone-600">
@@ -108,8 +108,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <h2 className="font-serif text-3xl font-bold text-dbc-green-950">Join us</h2>
           <p className="mt-4 text-lg text-stone-600">
-            Whether you give, volunteer, partner or simply share our stories — there is a
-            place for you in this work.
+            Whether you give, volunteer, partner or share our stories, you can help.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href="/get-involved" className="rounded-md bg-dbc-green-700 px-6 py-3 text-sm font-semibold text-white hover:bg-dbc-green-800">

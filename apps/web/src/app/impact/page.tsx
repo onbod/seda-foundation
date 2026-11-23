@@ -27,7 +27,7 @@ export default async function ImpactPage() {
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">Our Impact</h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            We measure what matters — children reached, families supported and
+            We measure what matters: children reached, families supported and
             communities strengthened.
           </p>
         </div>
@@ -62,7 +62,7 @@ export default async function ImpactPage() {
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <h2 className="font-serif text-3xl font-bold text-dbc-green-950">Beyond the numbers</h2>
           <p className="mt-4 text-lg leading-relaxed text-stone-600">
-            Impact isn't just statistics — it's a child who stays in school, a family
+            Impact isn't just statistics. It's a child who stays in school, a family
             that can afford healthcare, a young person who learns a trade. Our stories
             share what that looks like in real life.
           </p>

@@ -18,7 +18,7 @@ export default function ChildProtectionPage() {
           body: (
             <>
               <p>
-                Child protection is about more than responding to harm — it's about
+                Child protection is about more than responding to harm. It's about
                 building the conditions where children are safe in the first place.
               </p>
               <p>

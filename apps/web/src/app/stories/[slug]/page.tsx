@@ -108,7 +108,7 @@ export default async function StoryDetailPage({
 
       <section className="bg-dbc-green-900 py-16 text-white">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <h2 className="font-serif text-2xl font-bold">Stand with children like those in this story</h2>
+          <h2 className="font-serif text-2xl font-bold">Help children like those in this story</h2>
           <p className="mt-3 text-dbc-earth-100">
             Your gift helps Dream Big for Children reach more children across Bo District.
           </p>

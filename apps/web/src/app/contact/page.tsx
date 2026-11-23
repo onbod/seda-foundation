@@ -6,7 +6,7 @@ import { ContactForm } from "@/components/contact-form";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with Dream Big for Children — Simbaru-2, Hanci Road, Bo, Sierra Leone.",
+    "Get in touch with Dream Big for Children. Simbaru-2, Hanci Road, Bo, Sierra Leone.",
 };
 
 export default function ContactPage() {
@@ -16,7 +16,7 @@ export default function ContactPage() {
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">Contact Us</h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            Questions, partnership enquiries or just want to say hello — we'd love
+            Questions, partnership enquiries or just want to say hello? We'd love
             to hear from you.
           </p>
         </div>

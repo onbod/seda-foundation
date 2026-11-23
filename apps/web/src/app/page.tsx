@@ -70,8 +70,8 @@ export default async function HomePage() {
             </h1>
             <p className="mt-8 max-w-xl text-lg leading-relaxed text-dbc-earth-100">
               Dream Big for Children works with children, families and communities
-              across Bo District — protecting, educating and empowering the next
-              generation where it matters most.
+              across Bo District, protecting, educating and empowering the next
+              generation.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-6">
               <Link
@@ -105,7 +105,7 @@ export default async function HomePage() {
             </h2>
             <p className="mt-8 text-lg leading-relaxed text-stone-600">
               Established in Sierra Leone in 2022, Dream Big for Children works
-              alongside families and communities in Bo District — not for them, but
+              alongside families and communities in Bo District, not for them, but
               with them.
             </p>
             <p className="mt-4 text-lg leading-relaxed text-stone-600">
@@ -267,11 +267,11 @@ export default async function HomePage() {
             <div className="md:border-l md:border-dbc-green-800 md:pl-8">
               <p className="eyebrow text-dbc-gold-300">Values</p>
               <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-dbc-earth-100">
-                <li className="flex gap-3"><span className="text-dbc-gold-400">—</span>Child-centred care</li>
-                <li className="flex gap-3"><span className="text-dbc-gold-400">—</span>Accountability & transparency</li>
-                <li className="flex gap-3"><span className="text-dbc-gold-400">—</span>Community participation</li>
-                <li className="flex gap-3"><span className="text-dbc-gold-400">—</span>Equity & inclusion</li>
-                <li className="flex gap-3"><span className="text-dbc-gold-400">—</span>Sustainability</li>
+                <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-dbc-gold-400" />Child-centred care</li>
+                <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-dbc-gold-400" />Accountability & transparency</li>
+                <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-dbc-gold-400" />Community participation</li>
+                <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-dbc-gold-400" />Equity & inclusion</li>
+                <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-dbc-gold-400" />Sustainability</li>
               </ul>
             </div>
           </div>
@@ -437,7 +437,7 @@ export default async function HomePage() {
             <span className="h-px w-12 bg-dbc-gold-400" />
           </div>
           <h2 className="mt-8 font-serif text-4xl font-bold leading-tight sm:text-5xl">
-            Stand with children in Bo District.
+            Support children in Bo District.
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-dbc-earth-100">
             Your gift helps children learn, stay safe and build futures rooted in

@@ -21,8 +21,8 @@ export default function MissionPage() {
           </p>
           <p className="mt-6 leading-relaxed text-stone-600">
             We focus on children and communities in Bo District, working alongside
-            families and local leaders to strengthen the systems — schools, clinics,
-            households and skills pathways — that help children thrive.
+            families and local leaders to strengthen the systems (schools, clinics,
+            households and skills pathways) that help children thrive.
           </p>
         </div>
       </section>

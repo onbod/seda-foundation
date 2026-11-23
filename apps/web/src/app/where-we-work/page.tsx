@@ -28,7 +28,7 @@ export default async function WhereWeWorkPage() {
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">Where We Work</h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            Our work is rooted in Bo District, Sierra Leone — alongside the
+            Our work is rooted in Bo District, Sierra Leone, alongside the
             communities who call it home.
           </p>
         </div>

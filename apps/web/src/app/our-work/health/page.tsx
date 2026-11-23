@@ -18,7 +18,7 @@ export default function HealthPage() {
           body: (
             <>
               <p>
-                Health challenges — from nutrition gaps to preventable illness — can
+                Health challenges, from nutrition gaps to preventable illness, can
                 keep children out of school and limit their futures.
               </p>
               <p>
@@ -43,7 +43,7 @@ export default function HealthPage() {
           heading: "Why it matters",
           body: (
             <p>
-              Well-being is not a luxury — it's the foundation of learning, growth
+              Well-being is not a luxury. It's the foundation of learning, growth
               and the ability to reach a child's full potential.
             </p>
           ),

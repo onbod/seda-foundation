@@ -20,7 +20,7 @@ export default function ThankYouPage() {
           Thank you for standing with children
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-stone-600">
-          Thank you for standing with children and communities through Dream Big
+          Thank you for supporting children and communities through Dream Big
           for Children. Your generosity helps children in Bo District learn, stay
           safe and thrive.
         </p>

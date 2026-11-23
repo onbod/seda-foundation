@@ -14,7 +14,7 @@ const WAYS = [
     icon: Heart,
     title: "Give a donation",
     description:
-      "Support our work directly — every gift helps children learn, stay safe and thrive.",
+      "Support our work directly. Your gift helps children learn, stay safe and thrive.",
     href: "/donate",
     cta: "Donate Now",
   },
@@ -43,7 +43,7 @@ export default function GetInvolvedPage() {
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <h1 className="font-serif text-4xl font-bold sm:text-5xl">Get Involved</h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-dbc-earth-100">
-            There are many ways to stand with children and communities in Bo District.
+            There are many ways to support children and communities in Bo District.
           </p>
         </div>
       </section>
@@ -79,7 +79,7 @@ export default function GetInvolvedPage() {
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <h2 className="font-serif text-2xl font-bold text-dbc-green-950">Spread the word</h2>
           <p className="mt-4 text-stone-600">
-            Follow our stories and share them — awareness helps communities grow and
+            Follow our stories and share them. Awareness helps communities grow and
             supporters find us.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">

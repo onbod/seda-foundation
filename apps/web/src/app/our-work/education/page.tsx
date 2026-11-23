@@ -18,8 +18,8 @@ export default function EducationPage() {
           body: (
             <>
               <p>
-                Many children in Bo District face barriers to staying in school —
-                the cost of materials, uniforms and supplies can force families to
+                Many children in Bo District face barriers to staying in school.
+                The cost of materials, uniforms and supplies can force families to
                 choose between education and other necessities.
               </p>
               <p>

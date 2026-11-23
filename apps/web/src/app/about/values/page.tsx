@@ -17,7 +17,7 @@ const VALUES = [
   {
     title: "Community participation",
     description:
-      "Communities lead. We listen, co-design and walk alongside — never impose.",
+      "Communities lead. We listen, co-design and walk alongside, never impose.",
   },
   {
     title: "Equity & inclusion",
