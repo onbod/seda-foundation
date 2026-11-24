@@ -247,6 +247,7 @@ export default function HealthPage() {
         },
         {
           heading: "How you can help",
+          hideAccent: true,
           body: (
             <>
               <p>

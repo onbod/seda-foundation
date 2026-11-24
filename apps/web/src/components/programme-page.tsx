@@ -8,6 +8,7 @@ export interface ProgrammeSection {
   body: ReactNode;
   image?: { src: string; alt: string };
   wide?: boolean;
+  hideAccent?: boolean;
 }
 
 export function ProgrammePage({
@@ -40,7 +41,7 @@ export function ProgrammePage({
               const side = hasImage ? imageCount++ % 2 : 0;
               const text = (
                 <div>
-                  {!s.wide && (
+                  {!s.wide && !s.hideAccent && (
                     <div className="flex items-center gap-3">
                       <span className="h-px w-8 bg-dbc-green-600" />
                     </div>
