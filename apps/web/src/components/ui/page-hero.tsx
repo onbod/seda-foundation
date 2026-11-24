@@ -28,12 +28,9 @@ export function PageHero({
           </Link>
         )}
         {eyebrow && (
-          <div className={`flex items-center gap-3${backHref ? " mt-6" : ""}`}>
-            <span className="h-px w-8 bg-dbc-gold-400" />
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-dbc-gold-300">
-              {eyebrow}
-            </p>
-          </div>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-dbc-gold-300">
+            {eyebrow}
+          </p>
         )}
         <h1 className="mt-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">
           {title}

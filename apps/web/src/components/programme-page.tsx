@@ -42,11 +42,6 @@ export function ProgrammePage({
               const side = hasImage ? imageCount++ % 2 : 0;
               const text = (
                 <div>
-                  {!s.wide && !s.hideAccent && (
-                    <div className="flex items-center gap-3">
-                      <span className="h-px w-8 bg-dbc-green-600" />
-                    </div>
-                  )}
                   <h2
                     className={`font-serif text-3xl font-bold leading-tight text-dbc-green-950 sm:text-4xl ${
                       s.wide || s.center ? "mt-0 text-center" : "mt-4"
