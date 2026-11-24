@@ -75,7 +75,7 @@ export default async function DonatePage() {
               <img
                 src="/images/Donation101.jpg"
                 alt="Children your gift supports"
-                className="mt-10 aspect-[3/2] w-full rounded-xl object-cover"
+                className="mt-10 w-full rounded-xl bg-dbc-earth-50 object-contain"
               />
             </div>
             <div className="lg:col-span-3">
