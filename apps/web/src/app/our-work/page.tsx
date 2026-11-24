@@ -121,10 +121,7 @@ export default async function OurWorkPage() {
               className={`grid items-center gap-10 lg:grid-cols-2 ${i % 2 === 1 ? "lg:[&>*:first-child]:order-2" : ""}`}
             >
               <div>
-                <p className="text-sm font-semibold uppercase tracking-widest text-dbc-green-600">
-                  Programme {String(i + 1).padStart(2, "0")}
-                </p>
-                <h2 className="mt-2 font-serif text-3xl font-bold text-dbc-green-950">
+                <h2 className="font-serif text-3xl font-bold text-dbc-green-950">
                   {p.title}
                 </h2>
                 <p className="mt-4 text-lg leading-relaxed text-stone-600">{p.summary}</p>
