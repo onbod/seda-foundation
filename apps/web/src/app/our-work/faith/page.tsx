@@ -102,6 +102,8 @@ export default function FaithPage() {
         },
         {
           heading: "A story of unity",
+          hideAccent: true,
+          center: true,
           body: (
             <>
               <p>
