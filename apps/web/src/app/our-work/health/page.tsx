@@ -20,10 +20,10 @@ export default function HealthPage() {
     <ProgrammePage
       title="Health & Well-being"
       intro="Community health is a natural extension of our mission: healthier children learn better, and healthier families build stronger communities."
-      image={{ src: "/images/Health101.jpg", alt: "Community health outreach" }}
       sections={[
         {
           heading: "Why we expanded into community health",
+          image: { src: "/images/Health101.jpg", alt: "Community health outreach" },
           body: (
             <>
               <p>
@@ -55,6 +55,7 @@ export default function HealthPage() {
         },
         {
           heading: "The distance to care",
+          image: { src: "/images/Health104.jpg", alt: "Families travelling to reach healthcare" },
           body: (
             <>
               <p>
@@ -91,6 +92,7 @@ export default function HealthPage() {
         },
         {
           heading: "Our approach",
+          image: { src: "/images/Health102.jpg", alt: "Healthcare professional with community members" },
           body: (
             <>
               <p>
@@ -116,17 +118,12 @@ export default function HealthPage() {
                 opportunities for every family to live healthier, safer, and more
                 hopeful lives.
               </p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/Health102.jpg"
-                alt="Healthcare professional with community members"
-                className="mt-8 aspect-[16/9] w-full rounded-xl object-cover"
-              />
             </>
           ),
         },
         {
           heading: "Why this matters",
+          image: { src: "/images/Health105.jpg", alt: "Children receiving care" },
           body: (
             <>
               <p>
@@ -168,6 +165,7 @@ export default function HealthPage() {
         },
         {
           heading: "What we focus on",
+          image: { src: "/images/Health106.jpg", alt: "Health education session" },
           body: (
             <>
               <p>Our programme focuses on:</p>
@@ -210,6 +208,7 @@ export default function HealthPage() {
         },
         {
           heading: "Our impact so far",
+          image: { src: "/images/Health103.jpg", alt: "Community medical outreach" },
           body: (
             <>
               <p>
@@ -220,11 +219,11 @@ export default function HealthPage() {
                 supporters, we have been able to bring essential healthcare
                 services closer to people who need them most.
               </p>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 {IMPACT_STATS.map((s) => (
                   <div
                     key={s.label}
-                    className="rounded-lg border border-stone-200 bg-dbc-earth-50 p-5 text-center"
+                    className="rounded-lg border border-stone-200 bg-dbc-earth-50 p-5"
                   >
                     <p className="font-serif text-3xl font-bold text-dbc-green-800">
                       {s.value}
@@ -242,12 +241,6 @@ export default function HealthPage() {
                 home with renewed hope. Every outreach strengthens our commitment
                 to serving communities with compassion, dignity, and respect.
               </p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/Health103.jpg"
-                alt="Community medical outreach"
-                className="mt-8 aspect-[16/9] w-full rounded-xl object-cover"
-              />
             </>
           ),
         },
