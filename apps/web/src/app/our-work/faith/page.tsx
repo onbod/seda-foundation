@@ -46,6 +46,8 @@ export default function FaithPage() {
         },
         {
           heading: "Why we began",
+          hideAccent: true,
+          center: true,
           body: (
             <>
               <p>
