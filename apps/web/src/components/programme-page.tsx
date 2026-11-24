@@ -54,14 +54,14 @@ export function ProgrammePage({
                 </div>
               );
 
-              const media = (
+              const media = s.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={s.image!.src}
-                  alt={s.image!.alt}
+                  src={s.image.src}
+                  alt={s.image.alt}
                   className="aspect-[4/3] w-full rounded-xl object-cover"
                 />
-              );
+              ) : null;
 
               if (hasImage) {
                 return (
