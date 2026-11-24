@@ -109,10 +109,7 @@ export default async function HomePage() {
       <section className="bg-white py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-dbc-green-600" />
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-dbc-green-700">Who we are</p>
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-dbc-green-700">Who we are</p>
             <h2 className="mt-6 font-serif text-4xl font-bold leading-tight text-dbc-green-950 sm:text-5xl">
               We are a community-based nonprofit working alongside the children and families of Bo District.
             </h2>
