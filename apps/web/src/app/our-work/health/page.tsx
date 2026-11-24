@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProgrammePage } from "@/components/programme-page";
+import { Accordion } from "@/components/ui/accordion";
 
 export const metadata: Metadata = {
   title: "Health & Well-being",
@@ -260,61 +261,71 @@ export default function HealthPage() {
                 of healthier communities where every child has the opportunity to
                 grow, learn, and reach their full potential.
               </p>
-              <div className="mt-6 space-y-6">
-                <div>
-                  <h3 className="font-serif text-lg font-semibold text-dbc-green-950">
-                    Become a volunteer
-                  </h3>
-                  <p className="mt-2 text-stone-600">
-                    We welcome doctors, nurses, pharmacists, laboratory
-                    technicians, community health workers, students, community
-                    organisers, and individuals who are passionate about serving
-                    others. Your knowledge, skills, and time can make a real
-                    difference in the lives of vulnerable families.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="font-serif text-lg font-semibold text-dbc-green-950">
-                    Make a donation
-                  </h3>
-                  <p className="mt-2 text-stone-600">
-                    Your financial support helps us purchase essential medicines,
-                    medical supplies, hygiene kits, medical equipment, and other
-                    resources needed to organise community health outreaches.
-                    Every contribution, regardless of its size, helps us reach more
-                    people with life-changing healthcare services.
-                  </p>
-                  <Link
-                    href="/donate"
-                    className="mt-3 inline-flex items-center gap-2 border-b border-dbc-green-700 pb-1 text-sm font-semibold text-dbc-green-800 hover:border-dbc-green-950"
-                  >
-                    Donate now
-                  </Link>
-                </div>
-                <div>
-                  <h3 className="font-serif text-lg font-semibold text-dbc-green-950">
-                    Become a partner
-                  </h3>
-                  <p className="mt-2 text-stone-600">
-                    We welcome partnerships with hospitals, clinics, pharmacies,
-                    businesses, non-governmental organisations, faith-based
-                    organisations, and development partners who are committed to
-                    improving community health. By working together, we can extend
-                    our reach and create a greater impact.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="font-serif text-lg font-semibold text-dbc-green-950">
-                    Help tell our story
-                  </h3>
-                  <p className="mt-2 text-stone-600">
-                    Not everyone can volunteer as a healthcare professional, but
-                    everyone has something valuable to contribute. If you have
-                    experience in photography, videography, journalism, graphic
-                    design, or social media, you can help document our work and
-                    share the stories of the communities we serve.
-                  </p>
-                </div>
+              <div className="mt-8">
+                <Accordion
+                  items={[
+                    {
+                      title: "Become a volunteer",
+                      body: (
+                        <p>
+                          We welcome doctors, nurses, pharmacists, laboratory
+                          technicians, community health workers, students,
+                          community organisers, and individuals who are passionate
+                          about serving others. Your knowledge, skills, and time
+                          can make a real difference in the lives of vulnerable
+                          families.
+                        </p>
+                      ),
+                    },
+                    {
+                      title: "Make a donation",
+                      body: (
+                        <>
+                          <p>
+                            Your financial support helps us purchase essential
+                            medicines, medical supplies, hygiene kits, medical
+                            equipment, and other resources needed to organise
+                            community health outreaches. Every contribution,
+                            regardless of its size, helps us reach more people with
+                            life-changing healthcare services.
+                          </p>
+                          <Link
+                            href="/donate"
+                            className="mt-3 inline-flex items-center gap-2 border-b border-dbc-green-700 pb-1 text-sm font-semibold text-dbc-green-800 hover:border-dbc-green-950"
+                          >
+                            Donate now
+                          </Link>
+                        </>
+                      ),
+                    },
+                    {
+                      title: "Become a partner",
+                      body: (
+                        <p>
+                          We welcome partnerships with hospitals, clinics,
+                          pharmacies, businesses, non-governmental organisations,
+                          faith-based organisations, and development partners who
+                          are committed to improving community health. By working
+                          together, we can extend our reach and create a greater
+                          impact.
+                        </p>
+                      ),
+                    },
+                    {
+                      title: "Help tell our story",
+                      body: (
+                        <p>
+                          Not everyone can volunteer as a healthcare professional,
+                          but everyone has something valuable to contribute. If you
+                          have experience in photography, videography, journalism,
+                          graphic design, or social media, you can help document
+                          our work and share the stories of the communities we
+                          serve.
+                        </p>
+                      ),
+                    },
+                  ]}
+                />
               </div>
               <p className="mt-6">
                 Together, we can continue bringing healthcare closer to families,
