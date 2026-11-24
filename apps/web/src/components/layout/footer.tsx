@@ -25,18 +25,7 @@ export function Footer() {
   return (
     <footer className="bg-dbc-green-950 text-dbc-earth-100">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <Link href="/">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/logo.jpeg" alt="Dream Big for Children" className="h-20 w-auto" />
-            </Link>
-            <p className="mt-4 text-sm leading-relaxed text-dbc-earth-200">
-              A community-based nonprofit protecting, educating and empowering children
-              and communities in Bo District, Sierra Leone.
-            </p>
-          </div>
-
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3">
           <nav aria-label="Footer">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-dbc-gold-300">
               Explore
