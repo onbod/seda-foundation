@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
+import { ImageFrame } from "@/components/ui/image-frame";
 import { ContactForm } from "@/components/contact-form";
 
 export const metadata: Metadata = {
@@ -21,6 +22,12 @@ export default function ContactPage() {
       <section className="bg-white py-20">
         <div className="mx-auto grid max-w-7xl gap-16 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div>
+            <ImageFrame
+              label="Our office in Bo"
+              hint="/images/contact-office.jpg"
+              aspect="aspect-[3/2]"
+              className="mb-10"
+            />
             <SectionHeading eyebrow="Reach us" title="Get in touch" />
             <div className="mt-8 space-y-6">
               <div className="flex items-start gap-4">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
+import { ImageFrame } from "@/components/ui/image-frame";
 
 export const metadata: Metadata = { title: "Our Values" };
 
@@ -51,6 +52,12 @@ export default function ValuesPage() {
               </div>
             ))}
           </div>
+          <ImageFrame
+            label="Community participation"
+            hint="/images/values-community.jpg"
+            aspect="aspect-[21/9]"
+            className="mt-14"
+          />
         </div>
       </section>
     </>

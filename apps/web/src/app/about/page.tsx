@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
+import { ImageFrame } from "@/components/ui/image-frame";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -21,6 +22,12 @@ export default function AboutPage() {
       <section className="bg-white py-20">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div>
+            <ImageFrame
+              label="Team and community photo"
+              hint="/images/about-team.jpg"
+              aspect="aspect-[3/2]"
+              className="mb-10 lg:hidden"
+            />
             <SectionHeading eyebrow="Our story" title="Why we exist" />
             <div className="mt-6 space-y-4 leading-relaxed text-stone-600">
               <p>
@@ -41,20 +48,28 @@ export default function AboutPage() {
               </p>
             </div>
           </div>
-          <div className="rounded-xl bg-dbc-earth-50 p-8">
-            <blockquote>
-              <p className="font-serif text-2xl font-medium italic leading-relaxed text-dbc-green-900">
-                “No child in Bo District should have to choose between school and
-                survival. That’s why we exist.”
-              </p>
-              <footer className="mt-4 text-sm font-semibold text-stone-600">
-                Mohamed Gbenga, Founder & Executive Director
-              </footer>
-            </blockquote>
-            <div className="mt-8 space-y-3 text-sm text-stone-600">
-              <p><strong className="text-stone-800">Founded:</strong> 2022</p>
-              <p><strong className="text-stone-800">Focus:</strong> Bo District, Sierra Leone</p>
-              <p><strong className="text-stone-800">Pillars:</strong> Education · Child Protection · Health & Well-being · Empowerment</p>
+          <div>
+            <ImageFrame
+              label="Team and community photo"
+              hint="/images/about-team.jpg"
+              aspect="aspect-[3/2]"
+              className="hidden lg:block"
+            />
+            <div className="mt-8 rounded-xl bg-dbc-earth-50 p-8">
+              <blockquote>
+                <p className="font-serif text-2xl font-medium italic leading-relaxed text-dbc-green-900">
+                  “No child in Bo District should have to choose between school and
+                  survival. That’s why we exist.”
+                </p>
+                <footer className="mt-4 text-sm font-semibold text-stone-600">
+                  Mohamed Gbenga, Founder & Executive Director
+                </footer>
+              </blockquote>
+              <div className="mt-8 space-y-3 text-sm text-stone-600">
+                <p><strong className="text-stone-800">Founded:</strong> 2022</p>
+                <p><strong className="text-stone-800">Focus:</strong> Bo District, Sierra Leone</p>
+                <p><strong className="text-stone-800">Pillars:</strong> Education · Child Protection · Health & Well-being · Empowerment</p>
+              </div>
             </div>
           </div>
         </div>

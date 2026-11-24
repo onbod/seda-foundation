@@ -3,6 +3,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
+import { ImageFrame } from "@/components/ui/image-frame";
 import { ArrowRight } from "lucide-react";
 import type { ProgramDto } from "@dbc/types";
 
@@ -101,8 +102,9 @@ export default async function OurWorkPage() {
           title: p.title,
           summary: PROGRAM_INFO[p.slug]?.summary ?? p.shortDescription ?? "",
           points: PROGRAM_INFO[p.slug]?.points ?? [],
+          imageUrl: p.imageUrl ?? null,
         }))
-      : DEFAULT_PROGRAMS.map((p) => ({ ...p, summary: PROGRAM_INFO[p.slug]?.summary ?? "", points: PROGRAM_INFO[p.slug]?.points ?? [] }));
+      : DEFAULT_PROGRAMS.map((p) => ({ ...p, summary: PROGRAM_INFO[p.slug]?.summary ?? "", points: PROGRAM_INFO[p.slug]?.points ?? [], imageUrl: null }));
 
   return (
     <>
@@ -143,11 +145,21 @@ export default async function OurWorkPage() {
                   Explore {p.title} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-              <div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-dbc-green-800 to-dbc-green-600 p-10 flex items-center justify-center">
-                <span className="font-serif text-6xl font-bold text-white/20">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </div>
+              {p.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={p.imageUrl}
+                  alt={p.title}
+                  className="aspect-[4/3] w-full rounded-xl object-cover"
+                />
+              ) : (
+                <ImageFrame
+                  label={`${p.title} photo`}
+                  hint={`/images/programme-${p.slug}.jpg`}
+                  aspect="aspect-[4/3]"
+                  className="rounded-xl"
+                />
+              )}
             </div>
           ))}
         </div>

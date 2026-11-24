@@ -3,6 +3,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
+import { ImageFrame } from "@/components/ui/image-frame";
 import type { ImpactMetricDto } from "@dbc/types";
 
 export const metadata: Metadata = {
@@ -55,6 +56,16 @@ export default async function ImpactPage() {
       </section>
 
       <section className="bg-white py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <ImageFrame
+            label="Impact in the community"
+            hint="/images/impact-community.jpg"
+            aspect="aspect-[21/9]"
+          />
+        </div>
+      </section>
+
+      <section className="bg-white pb-20">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <h2 className="font-serif text-3xl font-bold text-dbc-green-950">Beyond the numbers</h2>
           <p className="mt-4 text-lg leading-relaxed text-stone-600">

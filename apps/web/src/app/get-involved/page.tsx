@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Heart, Users, GraduationCap, ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
+import { ImageFrame } from "@/components/ui/image-frame";
 
 export const metadata: Metadata = {
   title: "Get Involved",
@@ -72,7 +73,17 @@ export default function GetInvolvedPage() {
         </div>
       </section>
 
-      <section className="bg-dbc-earth-50 py-16">
+      <section className="bg-dbc-earth-50 py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <ImageFrame
+            label="Volunteers and supporters"
+            hint="/images/get-involved.jpg"
+            aspect="aspect-[21/9]"
+          />
+        </div>
+      </section>
+
+      <section className="bg-dbc-earth-50 pb-16">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <h2 className="font-serif text-2xl font-bold text-dbc-green-950">Spread the word</h2>
           <p className="mt-4 text-stone-600">

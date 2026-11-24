@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
+import { ImageFrame } from "@/components/ui/image-frame";
 
 export function ProgrammePage({
   title,
@@ -24,6 +25,16 @@ export function ProgrammePage({
       />
 
       <section className="bg-white py-20">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <ImageFrame
+            label={`${title} in action`}
+            hint={`/images/programme-${title.toLowerCase().replace(/[^a-z]+/g, "-")}.jpg`}
+            aspect="aspect-[21/9]"
+          />
+        </div>
+      </section>
+
+      <section className="bg-white pb-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="space-y-12">
             {sections.map((s) => (

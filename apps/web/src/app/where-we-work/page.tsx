@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
+import { ImageFrame } from "@/components/ui/image-frame";
 import { MapPin } from "lucide-react";
 import type { CommunityDto } from "@dbc/types";
 
@@ -36,6 +37,12 @@ export default async function WhereWeWorkPage() {
             eyebrow="Our focus"
             title="Bo District, Sierra Leone"
             description="We currently focus our programmes on children and communities in Bo District."
+          />
+          <ImageFrame
+            label="Map or landscape of Bo District"
+            hint="/images/bo-district.jpg"
+            aspect="aspect-[21/9]"
+            className="mt-12"
           />
 
           {communities.length > 0 ? (
