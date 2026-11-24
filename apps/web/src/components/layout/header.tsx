@@ -152,12 +152,6 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/donate"
-              className="hidden items-center gap-2 rounded-md bg-dbc-green-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-dbc-green-800 sm:inline-flex"
-            >
-              Donate Here!
-            </Link>
             <button
               className="inline-flex h-10 w-10 items-center justify-center rounded-md text-stone-700 lg:hidden"
               onClick={() => setOpen(!open)}
@@ -166,6 +160,12 @@ export function Header() {
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
+            <Link
+              href="/donate"
+              className="hidden items-center gap-2 rounded-md bg-dbc-green-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-dbc-green-800 sm:inline-flex"
+            >
+              Donate Here!
+            </Link>
           </div>
         </div>
       </div>
