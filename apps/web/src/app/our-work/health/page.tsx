@@ -165,7 +165,7 @@ export default function HealthPage() {
         },
         {
           heading: "What we focus on",
-          image: { src: "/images/Health106.jpg", alt: "Health education session" },
+          image: { src: "/images/Health103.jpg", alt: "UN Sustainable Development Goals" },
           body: (
             <>
               <p>Our programme focuses on:</p>
@@ -208,7 +208,7 @@ export default function HealthPage() {
         },
         {
           heading: "Our impact so far",
-          image: { src: "/images/Health103.jpg", alt: "Community medical outreach" },
+          wide: true,
           body: (
             <>
               <p>
@@ -219,7 +219,7 @@ export default function HealthPage() {
                 supporters, we have been able to bring essential healthcare
                 services closer to people who need them most.
               </p>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {IMPACT_STATS.map((s) => (
                   <div
                     key={s.label}

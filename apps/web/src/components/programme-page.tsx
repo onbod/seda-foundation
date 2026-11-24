@@ -7,6 +7,7 @@ export interface ProgrammeSection {
   heading: string;
   body: ReactNode;
   image?: { src: string; alt: string };
+  wide?: boolean;
 }
 
 export function ProgrammePage({
@@ -82,7 +83,7 @@ export function ProgrammePage({
               }
 
               return (
-                <div key={s.heading} className="mx-auto max-w-3xl">
+                <div key={s.heading} className={s.wide ? "" : "mx-auto max-w-3xl"}>
                   {text}
                 </div>
               );
