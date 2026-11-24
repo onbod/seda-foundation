@@ -9,6 +9,7 @@ export interface ProgrammeSection {
   image?: { src: string; alt: string };
   wide?: boolean;
   hideAccent?: boolean;
+  center?: boolean;
 }
 
 export function ProgrammePage({
@@ -48,7 +49,7 @@ export function ProgrammePage({
                   )}
                   <h2
                     className={`font-serif text-3xl font-bold leading-tight text-dbc-green-950 sm:text-4xl ${
-                      s.wide ? "mt-0 text-center" : "mt-4"
+                      s.wide || s.center ? "mt-0 text-center" : "mt-4"
                     }`}
                   >
                     {s.heading}
