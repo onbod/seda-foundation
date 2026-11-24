@@ -34,16 +34,13 @@ export function ProgrammePage({
       <section className="bg-white py-20 sm:py-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="space-y-24">
-            {sections.map((s, idx) => {
+            {sections.map((s) => {
               const hasImage = !!s.image;
               const side = hasImage ? imageCount++ % 2 : 0;
               const text = (
                 <div>
                   <div className="flex items-center gap-3">
                     <span className="h-px w-8 bg-dbc-green-600" />
-                    <p className="text-xs font-semibold uppercase tracking-[0.25em] text-dbc-green-700">
-                      {String(idx + 1).padStart(2, "0")}
-                    </p>
                   </div>
                   <h2 className="mt-4 font-serif text-3xl font-bold leading-tight text-dbc-green-950 sm:text-4xl">
                     {s.heading}
