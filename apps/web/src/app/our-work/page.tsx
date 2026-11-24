@@ -10,7 +10,7 @@ import type { ProgramDto } from "@dbc/types";
 export const metadata: Metadata = {
   title: "What We Do",
   description:
-    "Dream Big for Children's programmes: education, child protection, health & well-being, and empowerment in Bo District, Sierra Leone.",
+    "Dream Big for Children's programmes: education, child protection, health & well-being, empowerment and faith-based community development in Bo District, Sierra Leone.",
 };
 
 const PROGRAM_INFO: Record<string, { title: string; summary: string; points: string[]; href: string }> = {
@@ -74,6 +74,18 @@ const PROGRAM_INFO: Record<string, { title: string; summary: string; points: str
       "Pathways to economic resilience",
     ],
   },
+  faith: {
+    title: "Faith, Unity & Community Development",
+    href: "/our-work/faith",
+    summary:
+      "Nurturing spiritual growth, religious harmony and community development alongside our other programmes.",
+    points: [
+      "Faith-based community development",
+      "Promoting religious harmony and mutual respect",
+      "Church and ministry partnerships",
+      "Community leadership and youth engagement",
+    ],
+  },
 };
 
 const DEFAULT_PROGRAMS = [
@@ -81,6 +93,7 @@ const DEFAULT_PROGRAMS = [
   { slug: "child-protection", href: "/our-work/child-protection", title: "Child Protection" },
   { slug: "health-and-well-being", href: "/our-work/health", title: "Health & Well-being" },
   { slug: "empowerment", href: "/our-work/empowerment", title: "Empowerment" },
+  { slug: "faith", href: "/our-work/faith", title: "Faith, Unity & Community Development" },
 ];
 
 async function safePrograms(): Promise<ProgramDto[]> {
@@ -110,7 +123,7 @@ export default async function OurWorkPage() {
     <>
       <PageHero
         title="What We Do"
-        description="Four interconnected pillars that help children in Bo District learn, stay safe, stay healthy and build better futures."
+        description="Programmes that help children and communities in Bo District learn, stay safe, stay healthy and build stronger futures."
       />
 
       <section className="bg-white py-20">

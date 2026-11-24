@@ -34,6 +34,7 @@ const nav: NavItem[] = [
           { href: "/our-work/child-protection", label: "Child Protection" },
           { href: "/our-work/health", label: "Health & Well-being" },
           { href: "/our-work/empowerment", label: "Empowerment" },
+          { href: "/our-work/faith", label: "Faith & Unity" },
         ],
       },
       {
