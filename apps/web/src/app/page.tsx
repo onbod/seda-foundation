@@ -277,10 +277,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <div className="flex items-center gap-3">
-                <span className="h-px w-8 bg-dbc-green-600" />
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-dbc-green-700">Stories</p>
-              </div>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-dbc-green-700">Stories</p>
               <h2 className="mt-4 font-serif text-4xl font-bold text-dbc-green-950 sm:text-5xl">
                 Stories that matter
               </h2>
