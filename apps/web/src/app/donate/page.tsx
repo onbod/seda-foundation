@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
-import { ImageFrame } from "@/components/ui/image-frame";
 import { DonationForm } from "@/components/donation-form";
 import { ShieldCheck, Heart, Clock } from "lucide-react";
 import type { SiteSettingsDto } from "@dbc/types";
@@ -72,11 +71,11 @@ export default async function DonatePage() {
                   </div>
                 ))}
               </div>
-              <ImageFrame
-                label="Children your gift supports"
-                hint="/images/donate-impact.jpg"
-                aspect="aspect-[3/2]"
-                className="mt-10"
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/Donation101.jpg"
+                alt="Children your gift supports"
+                className="mt-10 aspect-[3/2] w-full rounded-xl object-cover"
               />
             </div>
             <div className="lg:col-span-3">
