@@ -8,11 +8,13 @@ export function ProgrammePage({
   title,
   intro,
   sections,
+  image,
   ctaLabel = "Support this work",
 }: {
   title: string;
   intro: string;
   sections: { heading: string; body: ReactNode }[];
+  image?: { src: string; alt: string };
   ctaLabel?: string;
 }) {
   return (
@@ -26,11 +28,20 @@ export function ProgrammePage({
 
       <section className="bg-white py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <ImageFrame
-            label={`${title} in action`}
-            hint={`/images/programme-${title.toLowerCase().replace(/[^a-z]+/g, "-")}.jpg`}
-            aspect="aspect-[21/9]"
-          />
+          {image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={image.src}
+              alt={image.alt}
+              className="aspect-[21/9] w-full rounded-xl object-cover"
+            />
+          ) : (
+            <ImageFrame
+              label={`${title} in action`}
+              hint={`/images/programme-${title.toLowerCase().replace(/[^a-z]+/g, "-")}.jpg`}
+              aspect="aspect-[21/9]"
+            />
+          )}
         </div>
       </section>
 
