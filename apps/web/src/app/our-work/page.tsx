@@ -114,12 +114,9 @@ export default async function OurWorkPage() {
       />
 
       <section className="bg-white py-20">
-        <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6 lg:px-8">
-          {display.map((p, i) => (
-            <div
-              key={p.slug}
-              className={`grid items-center gap-10 lg:grid-cols-2 ${i % 2 === 1 ? "lg:[&>*:first-child]:order-2" : ""}`}
-            >
+        <div className="mx-auto max-w-7xl space-y-24 px-4 sm:px-6 lg:px-8">
+          {display.map((p, i) => {
+            const text = (
               <div>
                 <h2 className="font-serif text-3xl font-bold text-dbc-green-950">
                   {p.title}
@@ -142,23 +139,72 @@ export default async function OurWorkPage() {
                   Explore {p.title} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-              {p.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.imageUrl}
-                  alt={p.title}
-                  className="aspect-[4/3] w-full rounded-xl object-cover"
-                />
-              ) : (
-                <ImageFrame
-                  label={`${p.title} photo`}
-                  hint={`/images/programme-${p.slug}.jpg`}
-                  aspect="aspect-[4/3]"
-                  className="rounded-xl"
-                />
-              )}
-            </div>
-          ))}
+            );
+
+            const media = p.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={p.imageUrl}
+                alt={p.title}
+                className="h-full w-full rounded-xl object-cover"
+              />
+            ) : (
+              <ImageFrame
+                label={`${p.title} photo`}
+                hint={`/images/programme-${p.slug}.jpg`}
+                fill
+                className="rounded-none border-0"
+              />
+            );
+
+            const variant = i % 4;
+
+            if (variant === 0) {
+              // Classic split: text left, image right
+              return (
+                <div key={p.slug} className="grid items-center gap-10 lg:grid-cols-2">
+                  {text}
+                  <div className="aspect-[4/3] overflow-hidden rounded-xl">{media}</div>
+                </div>
+              );
+            }
+
+            if (variant === 1) {
+              // Staggered: image pulled down, overlapping the text column edge
+              return (
+                <div key={p.slug} className="grid items-start gap-10 lg:grid-cols-12">
+                  <div className="lg:col-span-5 lg:pt-20">{text}</div>
+                  <div className="aspect-[16/10] overflow-hidden rounded-xl lg:col-span-7 lg:-mt-10">
+                    {media}
+                  </div>
+                </div>
+              );
+            }
+
+            if (variant === 2) {
+              // Banner: full-width image with text card overlapping the bottom
+              return (
+                <div key={p.slug} className="relative">
+                  <div className="aspect-[21/9] overflow-hidden rounded-xl">
+                    {media}
+                  </div>
+                  <div className="relative z-10 -mt-16 mx-4 rounded-xl border border-stone-200 bg-white p-8 shadow-sm sm:mx-8 lg:absolute lg:bottom-8 lg:left-8 lg:mx-0 lg:mt-0 lg:max-w-md">
+                    {text}
+                  </div>
+                </div>
+              );
+            }
+
+            // Asymmetric: narrow tall image beside wide text column
+            return (
+              <div key={p.slug} className="grid items-center gap-10 lg:grid-cols-12">
+                <div className="aspect-[3/4] overflow-hidden rounded-xl lg:col-span-4">
+                  {media}
+                </div>
+                <div className="lg:col-span-8 lg:pl-8">{text}</div>
+              </div>
+            );
+          })}
         </div>
       </section>
     </>
