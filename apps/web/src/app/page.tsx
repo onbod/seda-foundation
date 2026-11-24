@@ -279,7 +279,11 @@ export default async function HomePage() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.25em] text-dbc-green-700">Stories</p>
               <h2 className="mt-4 font-serif text-4xl font-bold text-dbc-green-950 sm:text-5xl">
-                Stories that matter
+                Stories that{" "}
+                <span className="relative inline-block bg-dbc-gold-400 px-2">
+                  matter
+                  <span className="absolute -bottom-1 left-0 h-1.5 w-full bg-dbc-gold-500/60" aria-hidden />
+                </span>
               </h2>
               <p className="mt-4 max-w-xl text-lg text-stone-600">
                 Read about our programmes, people and communities.
