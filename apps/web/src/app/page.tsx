@@ -188,7 +188,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-dbc-green-950 py-32 text-white sm:py-44">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url(/images/HeroImage3.jpg)" }}
+          style={{ backgroundImage: "url(/images/Homep101.jpg)" }}
           aria-hidden="true"
         />
         <div className="absolute inset-0 bg-dbc-green-950/70" aria-hidden="true" />
