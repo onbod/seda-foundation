@@ -7,29 +7,39 @@ export const metadata: Metadata = { title: "Our Values" };
 
 const VALUES = [
   {
-    title: "Child-centred care",
+    title: "Compassion",
     description:
-      "Every decision starts with the child's wellbeing, dignity and best interests.",
+      "We approach our work with empathy and care, recognising the unique needs of each child.",
   },
   {
-    title: "Accountability & transparency",
+    title: "Equity",
     description:
-      "We are open about what we do, how resources are used, and the results we achieve.",
+      "We believe in equal opportunities for all children, regardless of their background or abilities.",
   },
   {
-    title: "Community participation",
+    title: "Empowerment",
     description:
-      "Communities lead. We listen, co-design and walk alongside, never impose.",
+      "We empower children to dream big, supporting their growth and development.",
   },
   {
-    title: "Equity & inclusion",
+    title: "Collaboration",
     description:
-      "Every child deserves support regardless of background, gender or circumstance.",
+      "We collaborate with partners, government agencies, and NGOs to maximise our impact.",
   },
   {
-    title: "Sustainability",
+    title: "Resilience",
     description:
-      "We build systems and skills that last beyond any single project or donor.",
+      "We remain steadfast in our commitment to creating a brighter future for Sierra Leone's youth.",
+  },
+  {
+    title: "Independence",
+    description:
+      "We are independent of any religious and political affiliation and other groups that exist on discrimination against others.",
+  },
+  {
+    title: "Accountability",
+    description:
+      "We are committed to using resources effectively and being accountable to our beneficiaries and donors.",
   },
 ];
 
@@ -44,7 +54,7 @@ export default function ValuesPage() {
             eyebrow="Values"
             title="The principles behind our work"
           />
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {VALUES.map((v) => (
               <div key={v.title} className="rounded-lg border border-stone-200 bg-white p-6">
                 <h3 className="font-serif text-lg font-semibold text-dbc-green-900">{v.title}</h3>
