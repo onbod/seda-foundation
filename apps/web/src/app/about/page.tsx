@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
 import { ImageFrame } from "@/components/ui/image-frame";
@@ -76,46 +75,6 @@ export default function AboutPage() {
                 <p><strong className="text-stone-800">Pillars:</strong> Education · Child Protection · Health & Well-being · Empowerment</p>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-dbc-earth-50 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            align="center"
-            eyebrow="Our foundations"
-            title="Mission, vision and values"
-            description="The principles that guide every programme and every decision."
-          />
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            <Link href="/about/mission" className="group rounded-lg border border-stone-200 bg-white p-8 transition-shadow hover:shadow-lg">
-              <h3 className="font-serif text-xl font-semibold text-dbc-green-900">Mission</h3>
-              <p className="mt-3 text-sm leading-relaxed text-stone-600">
-                Provide hope, material support, and confidence to disadvantaged children through education, child protection, and sustainable development.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-dbc-green-700">
-                Read more <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
-            <Link href="/about/vision" className="group rounded-lg border border-stone-200 bg-white p-8 transition-shadow hover:shadow-lg">
-              <h3 className="font-serif text-xl font-semibold text-dbc-green-900">Vision</h3>
-              <p className="mt-3 text-sm leading-relaxed text-stone-600">
-                A Sierra Leone where every child, regardless of background, has the opportunity to thrive, dream big, and reach their fullest potential.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-dbc-green-700">
-                Read more <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
-            <Link href="/about/values" className="group rounded-lg border border-stone-200 bg-white p-8 transition-shadow hover:shadow-lg">
-              <h3 className="font-serif text-xl font-semibold text-dbc-green-900">Values</h3>
-              <p className="mt-3 text-sm leading-relaxed text-stone-600">
-                Compassion, equity, empowerment, collaboration, resilience, independence, and accountability.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-dbc-green-700">
-                Read more <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
           </div>
         </div>
       </section>
