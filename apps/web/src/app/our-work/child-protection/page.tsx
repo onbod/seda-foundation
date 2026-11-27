@@ -15,6 +15,7 @@ export default function ChildProtectionPage() {
       sections={[
         {
           heading: "What we do",
+          image: { src: "/images/child102.jpeg", alt: "Children playing safely" },
           body: (
             <>
               <p>
@@ -30,6 +31,7 @@ export default function ChildProtectionPage() {
         },
         {
           heading: "How it helps",
+          image: { src: "/images/child103.jpeg", alt: "Community support for children" },
           body: (
             <ul className="list-disc space-y-2 pl-6">
               <li>Child protection prevention and awareness</li>
@@ -41,14 +43,46 @@ export default function ChildProtectionPage() {
         },
         {
           heading: "Why it matters",
+          image: { src: "/images/child104.jpeg", alt: "Safe environment for children" },
           body: (
-            <p>
-              A child who feels safe can learn, play and dream. Protection is the
-              foundation everything else stands on.
-            </p>
+            <>
+              <p>
+                A child who feels safe can learn, play and dream. Protection is the
+                foundation everything else stands on.
+              </p>
+              <p>
+                When children are protected from harm, they can focus on their education,
+                build healthy relationships, and develop the confidence they need to
+                reach their full potential.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "Our approach",
+          image: { src: "/images/child105.jpeg", alt: "Working with families" },
+          body: (
+            <>
+              <p>
+                We take a community-based approach to child protection, recognizing
+                that families, schools, and local leaders all play critical roles in
+                keeping children safe.
+              </p>
+              <p>
+                Through awareness campaigns, training sessions, and direct support
+                services, we help communities identify risks, respond to concerns,
+                and create protective environments where every child can thrive.
+              </p>
+            </>
           ),
         },
       ]}
+      cta={{
+        title: "Help us do more",
+        description: "Your support helps us reach more children and families across Bo District.",
+        linkText: "Donate Here!",
+        linkHref: "/donate",
+      }}
     />
   );
 }
