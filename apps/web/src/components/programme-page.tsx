@@ -12,24 +12,35 @@ export interface ProgrammeSection {
   center?: boolean;
 }
 
+export interface ProgrammeCta {
+  title: string;
+  description: string;
+  linkText: string;
+  linkHref: string;
+}
+
 export function ProgrammePage({
   title,
   intro,
   sections,
-  ctaLabel = "Support this work",
+  cta,
+  backHref,
+  backLabel,
 }: {
   title: string;
   intro: string;
   sections: ProgrammeSection[];
-  ctaLabel?: string;
+  cta?: ProgrammeCta;
+  backHref?: string;
+  backLabel?: string;
 }) {
   let imageCount = 0;
 
   return (
     <>
       <PageHero
-        backHref="/our-work"
-        backLabel="All programmes"
+        backHref={backHref}
+        backLabel={backLabel}
         title={title}
         description={intro}
       />
@@ -93,25 +104,27 @@ export function ProgrammePage({
             })}
           </div>
 
-          <div className="relative mt-24 overflow-hidden rounded-2xl bg-dbc-green-950 px-8 py-14 text-center text-white sm:px-14">
-            <div
-              className="absolute inset-0 bg-cover bg-center opacity-20"
-              style={{ backgroundImage: "url(/images/HeaderImage2.jpg)" }}
-              aria-hidden="true"
-            />
-            <div className="relative">
-              <h2 className="font-serif text-3xl font-bold sm:text-4xl">Help us do more</h2>
-              <p className="mx-auto mt-4 max-w-xl text-dbc-earth-100">
-                Your support helps us reach more children and families across Bo District.
-              </p>
-              <Link
-                href="/donate"
-                className="mt-8 inline-flex items-center gap-2 bg-dbc-gold-500 px-8 py-4 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
-              >
-                {ctaLabel} <ArrowRight className="h-4 w-4" />
-              </Link>
+          {cta && (
+            <div className="relative mt-24 overflow-hidden rounded-2xl bg-dbc-green-950 px-8 py-14 text-center text-white sm:px-14">
+              <div
+                className="absolute inset-0 bg-cover bg-center opacity-20"
+                style={{ backgroundImage: "url(/images/HeaderImage2.jpg)" }}
+                aria-hidden="true"
+              />
+              <div className="relative">
+                <h2 className="font-serif text-3xl font-bold sm:text-4xl">{cta.title}</h2>
+                <p className="mx-auto mt-4 max-w-xl text-dbc-earth-100">
+                  {cta.description}
+                </p>
+                <Link
+                  href={cta.linkHref}
+                  className="mt-8 inline-flex items-center gap-2 bg-dbc-gold-500 px-8 py-4 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
+                >
+                  {cta.linkText} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </>

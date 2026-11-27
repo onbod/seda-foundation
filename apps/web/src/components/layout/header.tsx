@@ -98,6 +98,7 @@ const nav: NavItem[] = [
         heading: "Ways to help",
         links: [
           { href: "/donate", label: "Donate" },
+          { href: "/child-sponsorship", label: "Child Sponsorship" },
           { href: "/get-involved", label: "Partner With Us" },
           { href: "/contact", label: "Contact Us" },
         ],

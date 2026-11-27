@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Heart, Users, GraduationCap, ArrowRight } from "lucide-react";
+import { Heart, Users, GraduationCap, Baby, ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/ui/page-hero";
 import { ImageFrame } from "@/components/ui/image-frame";
@@ -19,6 +19,14 @@ const WAYS = [
       "Support our work directly. Your gift helps children learn, stay safe and thrive.",
     href: "/donate",
     cta: "Donate Now",
+  },
+  {
+    icon: Baby,
+    title: "Child Sponsorship",
+    description:
+      "Sponsor a child's education, healthcare, and development through our family-centred programme.",
+    href: "/child-sponsorship",
+    cta: "Sponsor a Child",
   },
   {
     icon: Users,
@@ -53,7 +61,7 @@ export default function GetInvolvedPage() {
             eyebrow="Ways to help"
             title="Choose how you want to make a difference"
           />
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
+          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {WAYS.map((w) => (
               <div key={w.title} className="flex flex-col rounded-lg border border-stone-200 bg-white p-8">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-dbc-green-100 text-dbc-green-700">

@@ -349,7 +349,12 @@ export default function HealthPage() {
           ),
         },
       ]}
-      ctaLabel="Support community health"
+      cta={{
+        title: "Help us do more",
+        description: "Your support helps us reach more children and families across Bo District.",
+        linkText: "Donate Here!",
+        linkHref: "/donate",
+      }}
     />
   );
 }

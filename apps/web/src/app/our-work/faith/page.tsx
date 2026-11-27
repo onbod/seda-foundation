@@ -167,7 +167,12 @@ export default function FaithPage() {
           ),
         },
       ]}
-      ctaLabel="Support this work"
+      cta={{
+        title: "Help us do more",
+        description: "Your support helps us reach more children and families across Bo District.",
+        linkText: "Donate Here!",
+        linkHref: "/donate",
+      }}
     />
   );
 }
