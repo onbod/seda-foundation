@@ -69,11 +69,6 @@ export default function AboutPage() {
                   Mohamed Gbenga, Founder & Executive Director
                 </footer>
               </blockquote>
-              <div className="mt-8 space-y-3 text-sm text-stone-600">
-                <p><strong className="text-stone-800">Founded:</strong> 2022</p>
-                <p><strong className="text-stone-800">Focus:</strong> Bo District, Sierra Leone</p>
-                <p><strong className="text-stone-800">Pillars:</strong> Education · Child Protection · Health & Well-being · Empowerment</p>
-              </div>
             </div>
           </div>
         </div>
