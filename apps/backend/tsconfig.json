@@ -1,11 +1,18 @@
 {
   "extends": "../../packages/config/tsconfig/nestjs.json",
   "compilerOptions": {
+    // Webpack bundles the backend (see webpack.config.js), so use bundler
+    // resolution: it understands package "exports" and isn't deprecated.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "outDir": "dist",
     "rootDir": "src",
-    "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] },
-    "strictPropertyInitialization": false
+    "paths": { "@/*": ["./src/*"] },
+    "strictPropertyInitialization": false,
+    // The services use Drizzle's `const [row] = await db...returning()`
+    // pattern throughout, where the row is always present. With this flag
+    // on, every such row is typed `T | undefined`.
+    "noUncheckedIndexedAccess": false
   },
   "include": ["src"]
 }

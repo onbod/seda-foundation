@@ -28,7 +28,9 @@ import { HealthModule } from "./health/health.module";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    // Reads apps/backend/.env if present, else the repo-root .env
+    // (paths are relative to the working directory).
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: [".env", "../../.env"] }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     DatabaseModule,
     AuthModule,

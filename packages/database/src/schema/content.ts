@@ -235,7 +235,7 @@ export const campaigns = pgTable(
     description: text("description"),
     featuredImageId: uuid("featured_image_id").references(() => media.id, { onDelete: "set null" }),
     goalAmount: varchar("goal_amount", { length: 30 }).notNull().default("0"), // decimal as string
-    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    currency: varchar("currency", { length: 3 }).notNull().default("SLE"),
     suggestedAmounts: jsonb("suggested_amounts").$type<number[]>().notNull().default([]),
     status: campaignStatusEnum("status").notNull().default("DRAFT"),
     isFeatured: boolean("is_featured").notNull().default(false),
@@ -292,8 +292,12 @@ export const donations = pgTable(
     donorPhone: varchar("donor_phone", { length: 50 }),
     isAnonymous: boolean("is_anonymous").notNull().default(false),
     amount: varchar("amount", { length: 30 }).notNull(),
-    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    currency: varchar("currency", { length: 3 }).notNull().default("SLE"),
     status: donationStatusEnum("status").notNull().default("PENDING"),
+    /** GENERAL | SPONSOR_CHILD | SUPPORT_FAMILY | SPECIFIC_NEED (see @dbc/types DonationType). */
+    donationType: varchar("donation_type", { length: 40 }).notNull().default("GENERAL"),
+    /** Programme area for SPECIFIC_NEED donations (see @dbc/types SupportArea). */
+    supportArea: varchar("support_area", { length: 40 }),
     message: text("message"),
     receiptSentAt: timestamp("receipt_sent_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -319,7 +323,7 @@ export const payments = pgTable(
     providerReference: varchar("provider_reference", { length: 200 }),
     checkoutId: varchar("checkout_id", { length: 200 }),
     amount: varchar("amount", { length: 30 }).notNull(),
-    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    currency: varchar("currency", { length: 3 }).notNull().default("SLE"),
     status: donationStatusEnum("status").notNull().default("PENDING"),
     method: varchar("method", { length: 50 }),
     failureReason: text("failure_reason"),
@@ -428,7 +432,7 @@ export const siteSettings = pgTable("site_settings", {
   donationCurrencies: jsonb("donation_currencies")
     .$type<string[]>()
     .notNull()
-    .default(["USD"]),
+    .default(["SLE"]),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

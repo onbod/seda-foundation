@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -7,11 +8,12 @@ import { ImageFrame } from "@/components/ui/image-frame";
 import { ArrowRight } from "lucide-react";
 import type { ProgramDto } from "@dbc/types";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "What We Do",
   description:
     "Dream Big for Children's programmes: education, child protection, health & well-being, empowerment and faith-based community development in Bo District, Sierra Leone.",
-};
+  path: "/our-work",
+});
 
 const PROGRAM_INFO: Record<string, { title: string; summary: string; points: string[]; href: string }> = {
   education: {
@@ -88,6 +90,16 @@ const PROGRAM_INFO: Record<string, { title: string; summary: string; points: str
   },
 };
 
+/** Programme photos used when the CMS has no image for a programme. */
+const FALLBACK_IMAGES: Record<string, { src: string; alt: string; position?: string }> = {
+  education: { src: "/images/Edu104.jpg", alt: "Schoolchildren in uniform gathered outdoors" },
+  "child-protection": { src: "/images/child104.jpeg", alt: "Children supported by our child protection work" },
+  "health-and-well-being": { src: "/images/Health101.jpg", alt: "Community health outreach" },
+  health: { src: "/images/Health101.jpg", alt: "Community health outreach" },
+  empowerment: { src: "/images/Emp001.jpg", alt: "Skills training for parents and young people", position: "object-[50%_35%]" },
+  faith: { src: "/images/Devp101.jpg", alt: "Community gathering" },
+};
+
 const DEFAULT_PROGRAMS = [
   { slug: "education", href: "/our-work/education", title: "Education" },
   { slug: "child-protection", href: "/our-work/child-protection", title: "Child Protection" },
@@ -124,6 +136,7 @@ export default async function OurWorkPage() {
       <PageHero
         title="What We Do"
         description="Programmes that help children and communities in Bo District learn, stay safe, stay healthy and build stronger futures."
+        image={{ src: "/images/Agri105.jpeg", position: "object-[50%_55%]" }}
       />
 
       <section className="bg-white py-20">
@@ -131,7 +144,7 @@ export default async function OurWorkPage() {
           {display.map((p, i) => {
             const text = (
               <div>
-                <h2 className="font-serif text-3xl font-bold text-dbc-green-950">
+                <h2 className="text-balance font-serif text-3xl/[1.1] text-dbc-green-950 sm:text-4xl/[1.1]">
                   {p.title}
                 </h2>
                 <p className="mt-4 text-lg leading-relaxed text-stone-600">{p.summary}</p>
@@ -154,18 +167,16 @@ export default async function OurWorkPage() {
               </div>
             );
 
-            const media = p.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={p.imageUrl}
-                alt={p.title}
-                className="h-full w-full rounded-xl object-cover"
-              />
-            ) : (
+            const fallback = FALLBACK_IMAGES[p.slug];
+            const media = (
               <ImageFrame
+                src={p.imageUrl ?? fallback?.src}
+                alt={p.imageUrl ? p.title : fallback?.alt ?? p.title}
                 label={`${p.title} photo`}
                 hint={`/images/programme-${p.slug}.jpg`}
+                position={p.imageUrl ? undefined : fallback?.position}
                 fill
+                sizes="(min-width: 1024px) 60vw, 100vw"
                 className="rounded-none border-0"
               />
             );
@@ -198,10 +209,10 @@ export default async function OurWorkPage() {
               // Banner: full-width image with text card overlapping the bottom
               return (
                 <div key={p.slug} className="relative">
-                  <div className="aspect-[21/9] overflow-hidden rounded-xl">
+                  <div className="aspect-[4/3] overflow-hidden rounded-xl sm:aspect-[16/9] xl:aspect-[21/9]">
                     {media}
                   </div>
-                  <div className="relative z-10 -mt-16 mx-4 rounded-xl border border-stone-200 bg-white p-8 shadow-sm sm:mx-8 lg:absolute lg:bottom-8 lg:left-8 lg:mx-0 lg:mt-0 lg:max-w-md">
+                  <div className="relative z-10 mx-4 -mt-16 rounded-xl border border-stone-200 bg-white p-6 shadow-sm sm:mx-8 sm:p-8 lg:mx-auto lg:max-w-2xl xl:absolute xl:bottom-8 xl:left-8 xl:mx-0 xl:mt-0 xl:max-w-md">
                     {text}
                   </div>
                 </div>
@@ -211,7 +222,7 @@ export default async function OurWorkPage() {
             // Asymmetric: narrow tall image beside wide text column
             return (
               <div key={p.slug} className="grid items-center gap-10 lg:grid-cols-12">
-                <div className="aspect-[3/4] overflow-hidden rounded-xl lg:col-span-4">
+                <div className="aspect-[4/3] overflow-hidden rounded-xl sm:aspect-[16/10] lg:col-span-4 lg:aspect-[3/4]">
                   {media}
                 </div>
                 <div className="lg:col-span-8 lg:pl-8">{text}</div>

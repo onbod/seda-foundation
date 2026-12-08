@@ -40,6 +40,7 @@ const config: Config = {
             400: "#e6bd55",
             500: "#d9a03a",
             600: "#b9852e",
+            700: "#8f6420",
           },
         },
         border: "hsl(var(--border))",

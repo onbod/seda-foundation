@@ -9,7 +9,7 @@ const FIELDS: FieldDef[] = [
   { name: "shortDescription", label: "Short description", type: "textarea", rows: 2 },
   { name: "description", label: "Full description", type: "textarea", rows: 8 },
   { name: "goalAmount", label: "Fundraising goal", required: true, hint: "e.g. 5000" },
-  { name: "currency", label: "Currency", required: true, hint: "ISO code, e.g. USD" },
+  { name: "currency", label: "Currency", required: true, hint: "ISO code, e.g. SLE" },
   { name: "suggestedAmounts", label: "Suggested amounts", hint: "Comma-separated, e.g. 10, 25, 50" },
   { name: "status", label: "Status", type: "select", options: [
     { value: "DRAFT", label: "Draft" }, { value: "ACTIVE", label: "Active" },

@@ -1,9 +1,12 @@
 // API contract types shared between web, cms and api.
 
+export * from "./enums";
+
 import type {
   CampaignStatus,
   ContentStatus,
   DonationStatus,
+  DonationType,
   NewsStatus,
   PartnerType,
   UserRole,
@@ -52,7 +55,29 @@ export interface UserDto {
   createdAt: string;
 }
 
-export interface StoryDto {
+/** Fields the public API adds to every story and news article it returns. */
+export interface EditorialFields {
+  featuredImageAlt?: string | null;
+  featuredImageCaption?: string | null;
+  featuredImageWidth?: number | null;
+  featuredImageHeight?: number | null;
+  socialImageUrl?: string | null;
+  categoryName?: string | null;
+  categorySlug?: string | null;
+  /** Neighbouring published items, returned only by the public by-slug endpoint. */
+  newer?: { title: string; slug: string } | null;
+  older?: { title: string; slug: string } | null;
+}
+
+export interface CategoryDto {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  createdAt: string;
+}
+
+export interface StoryDto extends EditorialFields {
   id: string;
   title: string;
   slug: string;
@@ -74,7 +99,7 @@ export interface StoryDto {
   updatedAt: string;
 }
 
-export interface NewsDto {
+export interface NewsDto extends EditorialFields {
   id: string;
   title: string;
   slug: string;
@@ -190,6 +215,8 @@ export interface DonationDto {
   amount: string;
   currency: string;
   status: DonationStatus;
+  donationType: DonationType;
+  supportArea: string | null;
   message: string | null;
   createdAt: string;
   updatedAt: string;

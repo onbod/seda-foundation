@@ -28,12 +28,14 @@ NestJS + Fastify. Base: `/api/v1`. Swagger: `/api/docs`.
 - `GET /donations/status/:reference` — public status for thank-you page
 - `GET /donations` + `GET /donations/:id` — admin (FINANCE/ADMIN/SUPER_ADMIN)
 - `/campaigns` — public list/by-slug; admin CRUD + `POST /:id/status`, `POST /:id/updates`, `DELETE /updates/:updateId`
+- `POST /donations/dash` — start a donation from the Dash dot → `{ reference, orderName, currency, amountMinor }`
+- `POST /payments/dash/:reference/confirm` — verify a Dash payment with Monime → `{ reference, status }`
 - `POST /payments/webhooks/monime` — Monime webhook (signature-verified, idempotent)
 - `/reports/donations/summary` + `/reports/donations/timeseries?days=` — finance reports
 
 ### Platform
 - `/settings/public` — public site settings; `/settings` GET/PUT (admin)
-- `/media` — list/folders/presign/register/update/delete (auth)
+- `/media` — list/folders/update/delete (auth)
 - `/contact` POST (public, throttled) + `GET /contact/messages`, `PATCH /messages/:id/read` (admin)
 - `/newsletter/subscribe`, `/newsletter/unsubscribe` (public)
 - `/users` CRUD (admin), `/audit-logs` (admin), `/health`

@@ -28,7 +28,9 @@ export function Accordion({ items, dark = false }: { items: AccordionItem[]; dar
               type="button"
               onClick={() => setOpen(isOpen ? null : i)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+              id={`acc-btn-${i}`}
+              aria-controls={`acc-panel-${i}`}
+              className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
             >
               <span className="flex items-center gap-4">
                 <span
@@ -59,8 +61,14 @@ export function Accordion({ items, dark = false }: { items: AccordionItem[]; dar
                 isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               }`}
             >
-              <div className="overflow-hidden">
-                <div className={`px-6 pb-6 pl-[4.25rem] text-sm leading-relaxed ${dark ? "text-dbc-earth-100" : "text-stone-600"}`}>
+              <div
+                id={`acc-panel-${i}`}
+                role="region"
+                aria-labelledby={`acc-btn-${i}`}
+                hidden={!isOpen}
+                className="overflow-hidden"
+              >
+                <div className={`px-5 pb-6 sm:px-6 sm:pl-[4.25rem] text-sm leading-relaxed ${dark ? "text-dbc-earth-100" : "text-stone-600"}`}>
                   {item.body}
                 </div>
               </div>

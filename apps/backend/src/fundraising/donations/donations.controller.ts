@@ -10,8 +10,16 @@ import {
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import { donationCheckoutSchema, donationQuerySchema } from "@dbc/validation";
-import type { DonationCheckoutInput, DonationQueryInput } from "@dbc/validation";
+import {
+  dashDonationSchema,
+  donationCheckoutSchema,
+  donationQuerySchema,
+} from "@dbc/validation";
+import type {
+  DashDonationInput,
+  DonationCheckoutInput,
+  DonationQueryInput,
+} from "@dbc/validation";
 import { DonationsService } from "./donations.service";
 import { Public, Roles } from "../../common/decorators";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
@@ -33,6 +41,18 @@ export class DonationsController {
     @Body(new ZodValidationPipe(donationCheckoutSchema)) body: DonationCheckoutInput,
   ) {
     return this.donations.createCheckout(body);
+  }
+
+  /**
+   * Start a donation from the Dash dot. Returns the order reference and
+   * amount the dot passes to dash.payments.request(); the dot then calls
+   * POST /payments/dash/:reference/confirm with the payment's ids.
+   */
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post("dash")
+  createDash(@Body(new ZodValidationPipe(dashDonationSchema)) body: DashDonationInput) {
+    return this.donations.createDashDonation(body);
   }
 
   /** Public status check for the thank-you page — minimal exposure. */

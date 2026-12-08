@@ -4,14 +4,20 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { donations, campaigns, payments } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
 import { DB } from "../../database/database.module";
-import type { DonationCheckoutInput, DonationQueryInput } from "@dbc/validation";
+import type {
+  DashDonationInput,
+  DonationCheckoutInput,
+  DonationQueryInput,
+} from "@dbc/validation";
 import { generateReference } from "../../common/utils";
 import { MonimeService } from "../../integrations/monime/monime.service";
 import { BrevoService } from "../../integrations/brevo/brevo.service";
+import { describeDonationType } from "@dbc/types";
 import type { DonationCheckoutResponse, DonationDto } from "@dbc/types";
 
 @Injectable()
@@ -20,6 +26,7 @@ export class DonationsService {
     @Inject(DB) private db: Database,
     private monime: MonimeService,
     private brevo: BrevoService,
+    private config: ConfigService,
   ) {}
 
   private toDto(d: typeof donations.$inferSelect, campaignName?: string | null): DonationDto {
@@ -35,6 +42,8 @@ export class DonationsService {
       amount: d.amount,
       currency: d.currency,
       status: d.status,
+      donationType: d.donationType as DonationDto["donationType"],
+      supportArea: d.supportArea,
       message: d.message,
       createdAt: d.createdAt.toISOString(),
       updatedAt: d.updatedAt.toISOString(),
@@ -45,19 +54,78 @@ export class DonationsService {
    * Create a donation + pending payment and a Monime checkout session.
    * The donation only becomes SUCCESSFUL via the verified webhook.
    */
+  /** The campaign a donation is for, if any, checking it accepts donations. */
+  private async openCampaign(campaignId?: string | null) {
+    if (!campaignId) return null;
+    const [c] = await this.db
+      .select()
+      .from(campaigns)
+      .where(eq(campaigns.id, campaignId))
+      .limit(1);
+    if (!c) throw new NotFoundException("Campaign not found");
+    if (!["ACTIVE", "COMPLETED"].includes(c.status)) {
+      throw new BadRequestException("This campaign is not accepting donations");
+    }
+    return c;
+  }
+
+  /** Monime only accepts the currency of the Space's financial account. */
+  private get acceptedCurrency() {
+    return (this.config.get<string>("MONIME_CURRENCY") ?? "SLE").toUpperCase();
+  }
+
+  /**
+   * Start a donation from the Dash dot. Unlike the website, the dot takes
+   * the payment itself through Dash's payment sheet, so this only records a
+   * PENDING donation and returns the reference the dot must use as the
+   * order reference. The donation is marked paid only after the server
+   * verifies the payment with Monime (PaymentsController.confirmDash).
+   */
+  async createDashDonation(input: DashDonationInput) {
+    const campaign = await this.openCampaign(input.campaignId);
+    const currency = this.acceptedCurrency;
+    const reference = generateReference("DBC");
+    const amount = input.amount.toFixed(2);
+
+    const [donation] = await this.db
+      .insert(donations)
+      .values({
+        reference,
+        campaignId: campaign?.id ?? null,
+        donorName: input.donorName || null,
+        donorEmail: input.donorEmail ? input.donorEmail.toLowerCase() : null,
+        isAnonymous: input.isAnonymous || !input.donorName,
+        amount,
+        currency,
+        status: "PENDING",
+        message: input.message ?? null,
+      })
+      .returning();
+
+    await this.db.insert(payments).values({
+      donationId: donation.id,
+      provider: "monime-dash",
+      amount,
+      currency,
+      status: "PENDING",
+    });
+
+    return {
+      reference,
+      orderName: campaign ? `Donation: ${campaign.name}` : "Donation to Dream Big for Children",
+      currency,
+      // What the dot passes as the line item's unitPrice.value.
+      amountMinor: Math.round(input.amount * 100),
+    };
+  }
+
   async createCheckout(input: DonationCheckoutInput): Promise<DonationCheckoutResponse> {
-    let campaign: typeof campaigns.$inferSelect | null = null;
-    if (input.campaignId) {
-      const [c] = await this.db
-        .select()
-        .from(campaigns)
-        .where(eq(campaigns.id, input.campaignId))
-        .limit(1);
-      if (!c) throw new NotFoundException("Campaign not found");
-      if (!["ACTIVE", "COMPLETED"].includes(c.status)) {
-        throw new BadRequestException("This campaign is not accepting donations");
-      }
-      campaign = c;
+    const campaign = await this.openCampaign(input.campaignId);
+
+    const currency = input.currency.toUpperCase();
+    const accepted = this.acceptedCurrency;
+    if (currency !== accepted) {
+      throw new BadRequestException(`Donations can only be made in ${accepted}.`);
     }
 
     const reference = generateReference("DBC");
@@ -75,6 +143,10 @@ export class DonationsService {
         amount,
         currency: input.currency.toUpperCase(),
         status: "PENDING",
+        // A campaign gift is designated by the campaign itself.
+        donationType: campaign ? "GENERAL" : input.donationType,
+        supportArea:
+          !campaign && input.donationType === "SPECIFIC_NEED" ? (input.supportArea ?? null) : null,
         message: input.message ?? null,
       })
       .returning();
@@ -90,14 +162,27 @@ export class DonationsService {
       })
       .returning();
 
+    // Monime returns the donor here; the API then redirects to the website.
+    // Built server-side (not from input.returnUrl) so it can't be pointed
+    // at another site.
+    const apiUrl = (
+      this.config.get<string>("API_PUBLIC_URL") ??
+      this.config.get<string>("NEXT_PUBLIC_API_URL") ??
+      "http://localhost:4000"
+    ).replace(/\/$/, "");
+    const returnUrl = `${apiUrl}/api/v1/payments/monime/return?reference=${encodeURIComponent(reference)}`;
+
     const checkout = await this.monime.createCheckout({
       orderId: reference,
       amount,
       currency: input.currency.toUpperCase(),
       description: campaign
         ? `Donation — ${campaign.name}`
-        : "Donation to Dream Big for Children",
-      redirectUrl: input.returnUrl,
+        : donation.donationType === "GENERAL"
+          ? "Donation to Dream Big for Children"
+          : `Donation — ${describeDonationType(donation.donationType, donation.supportArea)}`,
+      successUrl: returnUrl,
+      cancelUrl: `${returnUrl}&outcome=cancel`,
     });
 
     await this.db

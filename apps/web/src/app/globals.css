@@ -30,10 +30,57 @@
 
   html {
     scroll-behavior: smooth;
+    /* Offset in-page anchors so the sticky header does not cover them. */
+    scroll-padding-top: 5rem;
+    /* The display face (Anton) ships one weight; never let the browser fake a
+       bold or italic, which smears the letterforms. */
+    font-synthesis: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Large and very large displays: scale the whole rem-based system so the
+     layout keeps its proportions instead of shrinking into the middle of a
+     2K/4K screen. Container widths, type and spacing all grow together. */
+  @media (min-width: 1920px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+  @media (min-width: 2560px) {
+    html {
+      font-size: 131.25%;
+    }
+  }
+  @media (min-width: 3200px) {
+    html {
+      font-size: 162.5%;
+    }
+  }
+  @media (min-width: 3840px) {
+    html {
+      font-size: 187.5%;
+    }
   }
 
   body {
     @apply bg-background text-foreground antialiased;
+    overflow-wrap: break-word;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+  }
+
+  /* One consistent, high-contrast keyboard focus indicator site-wide. */
+  :focus-visible {
+    outline: 3px solid theme("colors.dbc.gold.500");
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
   }
 
   ::selection {
@@ -72,20 +119,97 @@
     @apply text-dbc-green-700 underline underline-offset-2;
   }
   .prose-dbc blockquote {
-    @apply my-6 border-l-4 border-dbc-gold-400 pl-6 italic text-stone-600;
+    @apply my-6 border-l-4 border-dbc-gold-400 pl-6 font-bold text-stone-600;
   }
   .prose-dbc img {
     @apply my-6 rounded-lg;
   }
 
-  /* Editorial helpers */
-  .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.25em];
+  .prose-dbc {
+    overflow-wrap: anywhere;
   }
+  .prose-dbc table {
+    @apply mb-4 block max-w-full overflow-x-auto;
+  }
+  .prose-dbc iframe,
+  .prose-dbc video {
+    @apply my-6 aspect-video h-auto w-full max-w-full rounded-lg;
+  }
+
+  /* Long-form article reading: larger text, serif headings, captioned figures
+     and pull quotes for the HTML that editors write in the CMS. */
+  .prose-article {
+    @apply text-[1.0625rem] sm:text-lg;
+  }
+  .prose-article p,
+  .prose-article li {
+    @apply leading-[1.75] text-stone-800;
+  }
+  .prose-article p {
+    @apply mb-6;
+  }
+  .prose-article h2 {
+    @apply mb-4 mt-12 font-serif text-[1.75rem] font-normal leading-tight text-dbc-green-950 sm:text-[2rem];
+  }
+  .prose-article h3 {
+    @apply mb-3 mt-10 font-serif text-[1.375rem] font-normal leading-snug text-dbc-green-950 sm:text-2xl;
+  }
+  .prose-article ul,
+  .prose-article ol {
+    @apply mb-6 space-y-2 pl-6;
+  }
+  .prose-article li::marker {
+    @apply text-dbc-green-700;
+  }
+  .prose-article a {
+    @apply font-medium text-dbc-green-800 decoration-dbc-gold-500 decoration-2 underline-offset-4 hover:text-dbc-green-950;
+  }
+  .prose-article blockquote {
+    @apply my-10 border-l-4 border-dbc-gold-500 pl-6 font-serif text-2xl font-normal leading-snug text-dbc-green-900 sm:text-[1.75rem];
+  }
+  .prose-article blockquote p {
+    @apply mb-3 text-inherit leading-snug;
+  }
+  .prose-article blockquote cite,
+  .prose-article blockquote footer {
+    @apply block font-sans text-sm font-semibold not-italic uppercase tracking-[0.14em] text-stone-600;
+  }
+  .prose-article figure {
+    @apply my-10;
+  }
+  .prose-article img {
+    @apply my-0 h-auto w-full rounded-none;
+  }
+  .prose-article p > img {
+    @apply my-8;
+  }
+  .prose-article figcaption {
+    @apply mt-3 text-sm leading-snug text-stone-600;
+  }
+  .prose-article hr {
+    @apply my-12 border-stone-300;
+  }
+  .prose-article iframe,
+  .prose-article video {
+    @apply my-10 rounded-none;
+  }
+
+  /* Fluid display headings: scale smoothly between phone and desktop instead
+     of jumping at breakpoints. */
+  .text-display-xl {
+    font-size: clamp(2.5rem, 1.6rem + 4.2vw, 4.5rem);
+    line-height: 1.05;
+  }
+  .text-display-lg {
+    font-size: clamp(2rem, 1.45rem + 2.4vw, 3rem);
+    line-height: 1.12;
+  }
+
+  /* Editorial helpers */
   .hairline {
     @apply border-t border-stone-300;
   }
   .pull-quote {
-    @apply font-serif text-2xl font-medium italic leading-snug text-dbc-green-900;
+    @apply font-serif text-2xl font-bold leading-snug text-dbc-green-900;
   }
 }

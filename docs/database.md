@@ -28,7 +28,7 @@ PostgreSQL (Neon) + Drizzle ORM. All tables use UUID PKs (`defaultRandom`) and `
 
 ## Operations
 
-- `media`, `media_folders` — file metadata (binaries in S3/R2)
+- `media`, `media_folders` — file metadata and URLs (no file storage service)
 - `contact_messages` — website enquiries
 - `newsletter_subscribers` — email, consent_at, unsubscribed_at
 - `impact_metrics` — admin-managed impact numbers

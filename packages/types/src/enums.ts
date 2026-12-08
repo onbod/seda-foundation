@@ -68,3 +68,49 @@ export const PUBLIC_CAMPAIGN_STATUSES: readonly CampaignStatus[] = [
   CampaignStatus.ACTIVE,
   CampaignStatus.COMPLETED,
 ];
+
+/** What a general (non-campaign) donation is given towards. */
+export const DonationType = {
+  GENERAL: "GENERAL",
+  SPONSOR_CHILD: "SPONSOR_CHILD",
+  SUPPORT_FAMILY: "SUPPORT_FAMILY",
+  SPECIFIC_NEED: "SPECIFIC_NEED",
+} as const;
+export type DonationType = (typeof DonationType)[keyof typeof DonationType];
+
+export const DONATION_TYPE_LABELS: Record<DonationType, string> = {
+  GENERAL: "Where it's needed most",
+  SPONSOR_CHILD: "Sponsor an Individual Child",
+  SUPPORT_FAMILY: "Support a Family",
+  SPECIFIC_NEED: "Support a Specific Need or Programme",
+};
+
+/** Programme areas a SPECIFIC_NEED donation can be designated to. */
+export const SupportArea = {
+  EDUCATION: "EDUCATION",
+  HEALTH_NUTRITION: "HEALTH_NUTRITION",
+  CHILD_PROTECTION: "CHILD_PROTECTION",
+  FAMILY_EMPOWERMENT: "FAMILY_EMPOWERMENT",
+  YOUTH_DEVELOPMENT: "YOUTH_DEVELOPMENT",
+  COMMUNITY_DEVELOPMENT: "COMMUNITY_DEVELOPMENT",
+} as const;
+export type SupportArea = (typeof SupportArea)[keyof typeof SupportArea];
+
+export const SUPPORT_AREA_LABELS: Record<SupportArea, string> = {
+  EDUCATION: "Education",
+  HEALTH_NUTRITION: "Health and Nutrition",
+  CHILD_PROTECTION: "Child Protection",
+  FAMILY_EMPOWERMENT: "Family Empowerment",
+  YOUTH_DEVELOPMENT: "Youth Development",
+  COMMUNITY_DEVELOPMENT: "Community Development",
+};
+
+/** Human-readable "what this donation is for", e.g. "Support a Specific Need or Programme: Education". */
+export function describeDonationType(
+  type: string | null | undefined,
+  area?: string | null,
+): string {
+  const label = DONATION_TYPE_LABELS[(type ?? "GENERAL") as DonationType] ?? DONATION_TYPE_LABELS.GENERAL;
+  const areaLabel = area ? SUPPORT_AREA_LABELS[area as SupportArea] : null;
+  return areaLabel ? `${label}: ${areaLabel}` : label;
+}

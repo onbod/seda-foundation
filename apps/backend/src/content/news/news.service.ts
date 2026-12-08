@@ -1,16 +1,21 @@
 import {
+  BadRequestException,
   ConflictException,
   Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { and, desc, eq, ilike, or, lte, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, lt, lte, ne, or, isNull } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { news, newsCategories, media, users } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
 import { DB } from "../../database/database.module";
 import type { NewsInput } from "@dbc/validation";
 import { slugify } from "../../common/utils";
 import { AuditService } from "../../audit/audit.service";
+
+/** Second join on media for the social sharing image. */
+const socialMedia = alias(media, "social_media");
 
 @Injectable()
 export class NewsService {
@@ -19,52 +24,136 @@ export class NewsService {
     private audit: AuditService,
   ) {}
 
+  /**
+   * Visible on the website: PUBLISHED (and not dated in the future), or
+   * SCHEDULED whose publish time has arrived. Scheduled articles store their
+   * go-live time in publishedAt, so they appear on time without a background job.
+   */
+  private isPublic() {
+    const now = new Date();
+    return or(
+      and(eq(news.status, "PUBLISHED"), or(isNull(news.publishedAt), lte(news.publishedAt, now))),
+      and(eq(news.status, "SCHEDULED"), lte(news.publishedAt, now)),
+    )!;
+  }
+
+  private static isLive(a: { status: string; publishedAt: Date | null }) {
+    const now = new Date();
+    if (a.status === "PUBLISHED") return !a.publishedAt || a.publishedAt <= now;
+    if (a.status === "SCHEDULED") return !!a.publishedAt && a.publishedAt <= now;
+    return false;
+  }
+
+  /** The go-live time to store for a given status. */
+  private static goLive(
+    status: string,
+    publishedAt: string | Date | null | undefined,
+    scheduledAt: Date | null,
+    existing: Date | null,
+  ): Date | null {
+    if (status === "SCHEDULED") {
+      const when = scheduledAt ?? (publishedAt ? new Date(publishedAt) : null);
+      if (!when) throw new BadRequestException("Choose a 'Scheduled at' date and time for a scheduled article");
+      return when;
+    }
+    if (status === "PUBLISHED") return publishedAt ? new Date(publishedAt) : (existing ?? new Date());
+    return existing;
+  }
+
+  /** Columns shared by every read: the story plus its author, category and images. */
+  private readSelect() {
+    return {
+      article: news,
+      authorName: users.name,
+      imageUrl: media.url,
+      imageAlt: media.altText,
+      imageCaption: media.caption,
+      imageWidth: media.width,
+      imageHeight: media.height,
+      socialImageUrl: socialMedia.url,
+      categoryName: newsCategories.name,
+      categorySlug: newsCategories.slug,
+    };
+  }
+
+  private shape(r: {
+    article: typeof news.$inferSelect;
+    authorName: string | null;
+    imageUrl: string | null;
+    imageAlt: string | null;
+    imageCaption: string | null;
+    imageWidth: number | null;
+    imageHeight: number | null;
+    socialImageUrl: string | null;
+    categoryName: string | null;
+    categorySlug: string | null;
+  }) {
+    return {
+      ...r.article,
+      authorName: r.authorName,
+      featuredImageUrl: r.imageUrl,
+      featuredImageAlt: r.imageAlt,
+      featuredImageCaption: r.imageCaption,
+      featuredImageWidth: r.imageWidth,
+      featuredImageHeight: r.imageHeight,
+      socialImageUrl: r.socialImageUrl,
+      categoryName: r.categoryName,
+      categorySlug: r.categorySlug,
+    };
+  }
+
   async list(params: {
     page: number;
     pageSize: number;
     status?: string;
     search?: string;
     categoryId?: string;
+    categorySlug?: string;
     isFeatured?: boolean;
     publicOnly?: boolean;
+    sort?: "newest" | "oldest";
   }) {
-    const { page, pageSize, status, search, categoryId, isFeatured, publicOnly } = params;
+    const { page, pageSize, status, search, categoryId, categorySlug, isFeatured, publicOnly, sort } = params;
     const conditions = [];
     if (publicOnly) {
-      conditions.push(
-        and(
-          eq(news.status, "PUBLISHED"),
-          or(isNull(news.publishedAt), lte(news.publishedAt, new Date())),
-        )!,
-      );
+      conditions.push(this.isPublic());
     } else if (status) {
       conditions.push(eq(news.status, status as never));
     }
     if (categoryId) conditions.push(eq(news.categoryId, categoryId));
+    if (categorySlug) conditions.push(eq(newsCategories.slug, categorySlug));
     if (isFeatured !== undefined) conditions.push(eq(news.isFeatured, isFeatured));
     if (search) {
-      conditions.push(or(ilike(news.title, `%${search}%`), ilike(news.summary, `%${search}%`)));
+      conditions.push(
+        or(ilike(news.title, `%${search}%`), ilike(news.summary, `%${search}%`)),
+      );
     }
     const where = conditions.length ? and(...conditions) : undefined;
+    const order =
+      sort === "oldest"
+        ? [asc(news.publishedAt), asc(news.createdAt)]
+        : [desc(news.publishedAt), desc(news.createdAt)];
 
     const [rows, countRows] = await Promise.all([
       this.db
-        .select({ article: news, authorName: users.name, imageUrl: media.url })
+        .select(this.readSelect())
         .from(news)
         .leftJoin(users, eq(news.authorId, users.id))
         .leftJoin(media, eq(news.featuredImageId, media.id))
+        .leftJoin(socialMedia, eq(news.socialImageId, socialMedia.id))
+        .leftJoin(newsCategories, eq(news.categoryId, newsCategories.id))
         .where(where)
-        .orderBy(desc(news.publishedAt), desc(news.createdAt))
+        .orderBy(...order)
         .limit(pageSize)
         .offset((page - 1) * pageSize),
-      this.db.select({ id: news.id }).from(news).where(where),
+      this.db
+        .select({ id: news.id })
+        .from(news)
+        .leftJoin(newsCategories, eq(news.categoryId, newsCategories.id))
+        .where(where),
     ]);
 
-    const items = rows.map((r) => ({
-      ...r.article,
-      authorName: r.authorName,
-      featuredImageUrl: r.imageUrl,
-    }));
+    const items = rows.map((r) => this.shape(r));
     return {
       items,
       total: countRows.length,
@@ -76,38 +165,59 @@ export class NewsService {
 
   async getBySlug(slug: string, publicOnly = false) {
     const [row] = await this.db
-      .select({ article: news, authorName: users.name, imageUrl: media.url })
+      .select(this.readSelect())
       .from(news)
       .leftJoin(users, eq(news.authorId, users.id))
       .leftJoin(media, eq(news.featuredImageId, media.id))
+      .leftJoin(socialMedia, eq(news.socialImageId, socialMedia.id))
+      .leftJoin(newsCategories, eq(news.categoryId, newsCategories.id))
       .where(eq(news.slug, slug))
       .limit(1);
     if (
       !row ||
-      (publicOnly &&
-        (row.article.status !== "PUBLISHED" ||
-          (row.article.publishedAt && row.article.publishedAt > new Date())))
+      (publicOnly && !NewsService.isLive(row.article))
     ) {
       throw new NotFoundException("News article not found");
     }
-    return { ...row.article, authorName: row.authorName, featuredImageUrl: row.imageUrl };
+    const result = this.shape(row);
+    if (!publicOnly) return result;
+    return { ...result, ...(await this.adjacent(row.article.id, row.article.publishedAt)) };
+  }
+
+  /** The published news articles immediately newer and older than this one, for article navigation. */
+  private async adjacent(id: string, publishedAt: Date | null) {
+    if (!publishedAt) return { newer: null, older: null };
+    const pick = { title: news.title, slug: news.slug };
+    const base = and(this.isPublic(), ne(news.id, id));
+    const [[newer], [older]] = await Promise.all([
+      this.db.select(pick).from(news)
+        .where(and(base, gt(news.publishedAt, publishedAt)))
+        .orderBy(asc(news.publishedAt)).limit(1),
+      this.db.select(pick).from(news)
+        .where(and(base, lt(news.publishedAt, publishedAt)))
+        .orderBy(desc(news.publishedAt)).limit(1),
+    ]);
+    return { newer: newer ?? null, older: older ?? null };
   }
 
   async getById(id: string) {
     const [row] = await this.db
-      .select({ article: news, authorName: users.name, imageUrl: media.url })
+      .select(this.readSelect())
       .from(news)
       .leftJoin(users, eq(news.authorId, users.id))
       .leftJoin(media, eq(news.featuredImageId, media.id))
+      .leftJoin(socialMedia, eq(news.socialImageId, socialMedia.id))
+      .leftJoin(newsCategories, eq(news.categoryId, newsCategories.id))
       .where(eq(news.id, id))
       .limit(1);
     if (!row) throw new NotFoundException("News article not found");
-    return { ...row.article, authorName: row.authorName, featuredImageUrl: row.imageUrl };
+    return this.shape(row);
   }
 
   async create(input: NewsInput, actorId?: string) {
     const slug = input.slug || slugify(input.title);
     await this.ensureSlugFree(slug);
+    const scheduledAt = input.scheduledAt ? new Date(input.scheduledAt) : null;
     const [article] = await this.db
       .insert(news)
       .values({
@@ -121,11 +231,8 @@ export class NewsService {
         tags: input.tags ?? [],
         status: input.status,
         isFeatured: input.isFeatured,
-        publishedAt:
-          input.status === "PUBLISHED"
-            ? (input.publishedAt ? new Date(input.publishedAt) : new Date())
-            : null,
-        scheduledAt: input.scheduledAt ? new Date(input.scheduledAt) : null,
+        publishedAt: NewsService.goLive(input.status, input.publishedAt, scheduledAt, null),
+        scheduledAt,
         seoTitle: input.seoTitle ?? null,
         seoDescription: input.seoDescription ?? null,
         socialImageId: input.socialImageId ?? null,
@@ -147,14 +254,16 @@ export class NewsService {
     if (slug !== existing.slug) await this.ensureSlugFree(slug, id);
 
     const status = input.status ?? existing.status;
-    const publishedAt =
-      status === "PUBLISHED" && !existing.publishedAt
-        ? new Date()
-        : input.publishedAt !== undefined
-          ? input.publishedAt
-            ? new Date(input.publishedAt)
-            : null
-          : existing.publishedAt;
+    const scheduledAt =
+      input.scheduledAt !== undefined
+        ? input.scheduledAt
+          ? new Date(input.scheduledAt)
+          : null
+        : existing.scheduledAt
+          ? new Date(existing.scheduledAt)
+          : null;
+    const existingPublishedAt = existing.publishedAt ? new Date(existing.publishedAt) : null;
+    const publishedAt = NewsService.goLive(status, input.publishedAt, scheduledAt, existingPublishedAt);
 
     const [updated] = await this.db
       .update(news)
@@ -170,13 +279,8 @@ export class NewsService {
         tags: input.tags ?? existing.tags,
         status,
         isFeatured: input.isFeatured ?? existing.isFeatured,
-        publishedAt: status === "PUBLISHED" ? publishedAt : existing.publishedAt,
-        scheduledAt:
-          input.scheduledAt !== undefined
-            ? input.scheduledAt
-              ? new Date(input.scheduledAt)
-              : null
-            : existing.scheduledAt,
+        publishedAt,
+        scheduledAt,
         seoTitle: input.seoTitle !== undefined ? input.seoTitle : existing.seoTitle,
         seoDescription:
           input.seoDescription !== undefined ? input.seoDescription : existing.seoDescription,

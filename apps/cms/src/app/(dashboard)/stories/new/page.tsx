@@ -7,8 +7,9 @@ import { EntityForm, type FieldDef } from "@/components/admin/entity-form";
 const FIELDS: FieldDef[] = [
   { name: "title", label: "Title", required: true },
   { name: "slug", label: "Slug", hint: "Leave blank to auto-generate from title" },
-  { name: "summary", label: "Summary", type: "textarea", rows: 3 },
-  { name: "body", label: "Body (HTML)", type: "textarea", rows: 12, required: true },
+  { name: "summary", label: "Summary", type: "textarea", rows: 3, hint: "One or two sentences shown under the headline and on previews." },
+  { name: "body", label: "Body (HTML)", type: "textarea", rows: 12, required: true,
+    hint: "Use <h2>/<h3> for subheadings, <blockquote> for pull quotes, and <figure><img><figcaption> for captioned photos." },
   { name: "status", label: "Status", type: "select", options: [
     { value: "DRAFT", label: "Draft" }, { value: "REVIEW", label: "Review" },
     { value: "PUBLISHED", label: "Published" }, { value: "ARCHIVED", label: "Archived" }] },
@@ -17,6 +18,8 @@ const FIELDS: FieldDef[] = [
   { name: "tags", label: "Tags", hint: "Comma-separated" },
   { name: "seoTitle", label: "SEO title" },
   { name: "seoDescription", label: "SEO description", type: "textarea", rows: 2 },
+  { name: "socialImageId", label: "Social sharing image", type: "media", previewField: "socialImageUrl",
+    hint: "Optional. Used when the link is shared on social media; defaults to the featured image." },
 ];
 
 export default function NewStoryPage() {
@@ -24,7 +27,19 @@ export default function NewStoryPage() {
   useEffect(() => { storiesApi.categories().then(setCats).catch(() => {}); }, []);
   const fields: FieldDef[] = [
     ...FIELDS.slice(0, 5),
-    { name: "categoryId", label: "Category", type: "select", options: cats.map((c) => ({ value: c.id, label: c.name })) },
+    {
+      name: "categoryId", label: "Category", type: "select",
+      options: cats.map((c) => ({ value: c.id, label: c.name })),
+      hint: "Shown on the website and used for filtering.",
+      createLabel: "New category",
+      onCreateOption: async (name) => {
+        const c = await storiesApi.createCategory({ name });
+        setCats((prev) => [...prev, c].sort((a, b) => a.name.localeCompare(b.name)));
+        return { value: c.id, label: c.name };
+      },
+    },
+    { name: "featuredImageId", label: "Featured image", type: "media", previewField: "featuredImageUrl",
+      hint: "Shown at the top of the article and on previews. Alt text and caption come from the image's details on the Media page." },
     ...FIELDS.slice(5),
   ];
   return <EntityForm title="New Story" fields={fields} backHref="/stories"

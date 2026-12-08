@@ -154,7 +154,7 @@ export const campaignSchema = z.object({
   description: z.string().optional().nullable(),
   featuredImageId: z.string().uuid().optional().nullable(),
   goalAmount: z.string().regex(/^\d+(\.\d{1,2})?$/, "Invalid amount"),
-  currency: z.string().trim().length(3).default("USD"),
+  currency: z.string().trim().length(3).default("SLE"),
   suggestedAmounts: z.array(z.number().positive()).max(10).default([]),
   status: z.enum(["DRAFT", "ACTIVE", "PAUSED", "COMPLETED", "ARCHIVED"]).default("DRAFT"),
   isFeatured: z.boolean().default(false),
@@ -173,18 +173,61 @@ export type CampaignUpdateInput = z.infer<typeof campaignUpdateSchema>;
 
 // ─── Donations ────────────────────────────────────────────────────────────────
 
-export const donationCheckoutSchema = z.object({
-  amount: z.number().positive().max(1_000_000),
-  currency: z.string().trim().length(3).default("USD"),
+export const donationTypeSchema = z.enum([
+  "GENERAL",
+  "SPONSOR_CHILD",
+  "SUPPORT_FAMILY",
+  "SPECIFIC_NEED",
+]);
+export const supportAreaSchema = z.enum([
+  "EDUCATION",
+  "HEALTH_NUTRITION",
+  "CHILD_PROTECTION",
+  "FAMILY_EMPOWERMENT",
+  "YOUTH_DEVELOPMENT",
+  "COMMUNITY_DEVELOPMENT",
+]);
+
+export const donationCheckoutSchema = z
+  .object({
+    amount: z.number().positive().max(1_000_000),
+    currency: z.string().trim().length(3).default("SLE"),
+    campaignId: z.string().uuid().optional().nullable(),
+    donationType: donationTypeSchema.default("GENERAL"),
+    /** Required when donationType is SPECIFIC_NEED; ignored otherwise. */
+    supportArea: supportAreaSchema.optional().nullable(),
+    donorName: z.string().trim().min(1).max(200),
+    donorEmail: z.string().trim().email(),
+    donorPhone: z.string().trim().max(50).optional().nullable(),
+    isAnonymous: z.boolean().default(false),
+    message: z.string().trim().max(2000).optional().nullable(),
+    returnUrl: z.string().url().optional(),
+  })
+  .refine((d) => d.donationType !== "SPECIFIC_NEED" || !!d.supportArea, {
+    message: "Please choose which need or programme to support.",
+    path: ["supportArea"],
+  });
+export type DonationCheckoutInput = z.infer<typeof donationCheckoutSchema>;
+
+/** A donation started from the Dash dot (paid through Dash's payment sheet, in SLE). */
+export const dashDonationSchema = z.object({
+  amount: z.number().positive().max(1_000_000), // SLE, major units
   campaignId: z.string().uuid().optional().nullable(),
-  donorName: z.string().trim().min(1).max(200),
-  donorEmail: z.string().trim().email(),
-  donorPhone: z.string().trim().max(50).optional().nullable(),
+  donorName: z.string().trim().max(200).optional().nullable(),
+  donorEmail: z.string().trim().email().optional().nullable(),
   isAnonymous: z.boolean().default(false),
   message: z.string().trim().max(2000).optional().nullable(),
-  returnUrl: z.string().url().optional(),
 });
-export type DonationCheckoutInput = z.infer<typeof donationCheckoutSchema>;
+export type DashDonationInput = z.infer<typeof dashDonationSchema>;
+
+/** The ids from the dot's PaymentResult; which one is set depends on the method. */
+export const dashDonationConfirmSchema = z.object({
+  method: z.enum(["card", "momo", "link"]),
+  checkoutSessionId: z.string().trim().max(200).optional(),
+  paymentCodeId: z.string().trim().max(200).optional(),
+  paymentId: z.string().trim().max(200).optional(),
+});
+export type DashDonationConfirmInput = z.infer<typeof dashDonationConfirmSchema>;
 
 export const donationQuerySchema = paginationSchema.extend({
   status: z
@@ -251,6 +294,6 @@ export const siteSettingsSchema = z.object({
   seoTitle: z.string().trim().max(200).optional().nullable(),
   seoDescription: z.string().trim().max(500).optional().nullable(),
   donationSuggestedAmounts: z.array(z.number().positive()).max(20).default([]),
-  donationCurrencies: z.array(z.string().length(3)).max(10).default(["USD"]),
+  donationCurrencies: z.array(z.string().length(3)).max(10).default(["SLE"]),
 });
 export type SiteSettingsInput = z.infer<typeof siteSettingsSchema>;

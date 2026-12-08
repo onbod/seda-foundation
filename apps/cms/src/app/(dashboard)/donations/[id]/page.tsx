@@ -5,6 +5,7 @@ import { donationsApi } from "@/lib/admin-api";
 import { PageHeader, StatusBadge, StatCard } from "@/components/admin/page-header";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Card } from "@/components/admin/ui";
+import { describeDonationType } from "@dbc/types";
 
 export default function DonationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const [id, setId] = useState("");
@@ -36,6 +37,7 @@ export default function DonationDetailPage({ params }: { params: Promise<{ id: s
             <dt className="text-stone-500">Email</dt><dd>{data.isAnonymous ? "—" : data.donorEmail ?? "—"}</dd>
             <dt className="text-stone-500">Phone</dt><dd>{data.isAnonymous ? "—" : data.donorPhone ?? "—"}</dd>
             <dt className="text-stone-500">Campaign</dt><dd>{data.campaignName ?? "General donation"}</dd>
+            {!data.campaignName && <><dt className="text-stone-500">Given towards</dt><dd>{describeDonationType(data.donationType, data.supportArea)}</dd></>}
             {data.message && <><dt className="text-stone-500">Message</dt><dd className="col-span-1">{data.message}</dd></>}
           </dl>
         </Card>

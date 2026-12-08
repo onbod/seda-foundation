@@ -1,0 +1,6 @@
+{
+  // Use the repo's TypeScript (same version as `tsc`/`nest build`) instead of
+  // VS Code's bundled one, so editor errors match the real build.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}

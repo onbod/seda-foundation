@@ -1,67 +1,18 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
-import {
-  S3Client,
-  PutObjectCommand,
-  DeleteObjectCommand,
-} from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { randomUUID } from "crypto";
 import { media, mediaFolders } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
 import { DB } from "../database/database.module";
 import type { MediaInput } from "@dbc/validation";
 import { AuditService } from "../audit/audit.service";
-
-const ALLOWED_MIME = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "image/svg+xml",
-  "application/pdf",
-]);
+import { ALLOWED_TYPES, MAX_UPLOAD_BYTES, deleteFile, imageSize, looksLike, saveFile } from "./media-storage";
 
 @Injectable()
 export class MediaService {
-  private s3: S3Client | null = null;
-
   constructor(
     @Inject(DB) private db: Database,
-    private config: ConfigService,
     private audit: AuditService,
   ) {}
-
-  private get storage() {
-    if (this.s3) return this.s3;
-    const endpoint = this.config.get<string>("STORAGE_ENDPOINT");
-    if (!endpoint) return null;
-    this.s3 = new S3Client({
-      region: this.config.get<string>("STORAGE_REGION") ?? "auto",
-      endpoint,
-      credentials: {
-        accessKeyId: this.config.get<string>("STORAGE_ACCESS_KEY") ?? "",
-        secretAccessKey: this.config.get<string>("STORAGE_SECRET_KEY") ?? "",
-      },
-      forcePathStyle: true,
-    });
-    return this.s3;
-  }
-
-  private get bucket() {
-    return this.config.get<string>("STORAGE_BUCKET") ?? "dbc-media";
-  }
-
-  private publicUrl(key: string) {
-    const base = this.config.get<string>("STORAGE_PUBLIC_URL");
-    return base ? `${base.replace(/\/$/, "")}/${key}` : key;
-  }
 
   async list(params: { page: number; pageSize: number; search?: string; folderId?: string }) {
     const { page, pageSize, search, folderId } = params;
@@ -88,7 +39,7 @@ export class MediaService {
       this.db.select({ id: media.id }).from(media).where(where),
     ]);
     return {
-      items: rows.map((r) => ({ ...r, url: this.publicUrl(r.url || r.storageKey) })),
+      items: rows,
       total: countRows.length,
       page,
       pageSize,
@@ -112,68 +63,51 @@ export class MediaService {
     return f;
   }
 
-  /** Presigned PUT URL for direct browser→S3 upload. */
-  async presignUpload(input: {
-    filename: string;
-    mimeType: string;
-    folderId?: string | null;
-    sizeBytes?: number;
-  }) {
-    if (!this.storage) throw new BadRequestException("Storage not configured");
-    if (!ALLOWED_MIME.has(input.mimeType)) {
-      throw new BadRequestException(`File type ${input.mimeType} not allowed`);
-    }
-    const ext = input.filename.split(".").pop() ?? "bin";
-    const key = `uploads/${new Date().getFullYear()}/${randomUUID()}.${ext}`;
-    const command = new PutObjectCommand({
-      Bucket: this.bucket,
-      Key: key,
-      ContentType: input.mimeType,
-    });
-    const uploadUrl = await getSignedUrl(this.storage, command, { expiresIn: 600 });
-    const mediaId = randomUUID();
-    return {
-      mediaId,
-      key,
-      uploadUrl,
-      publicUrl: this.publicUrl(key),
-      headers: { "Content-Type": input.mimeType },
-    };
-  }
-
-  /** Register an uploaded object in the media table (called after PUT). */
-  async registerUpload(
-    input: {
-      storageKey: string;
-      filename: string;
-      originalName: string;
-      mimeType: string;
-      sizeBytes: number;
-      folderId?: string | null;
-    },
+  /** Stores an uploaded image and records it in the media library. */
+  async upload(
+    file: { buffer: Buffer; mimeType: string; originalName: string },
+    meta: { altText?: string | null; caption?: string | null; folderId?: string | null },
     userId?: string,
   ) {
-    const [m] = await this.db
-      .insert(media)
-      .values({
-        storageKey: input.storageKey,
-        filename: input.filename,
-        originalName: input.originalName,
-        mimeType: input.mimeType,
-        sizeBytes: input.sizeBytes,
-        url: input.storageKey,
-        folderId: input.folderId ?? null,
-        uploadedById: userId ?? null,
-      })
-      .returning();
-    await this.audit.log({
-      userId,
-      action: "media.uploaded",
-      resource: "media",
-      resourceId: m.id,
-      newValue: { filename: m.originalName, size: m.sizeBytes },
-    });
-    return { ...m, url: this.publicUrl(m.url) };
+    if (!ALLOWED_TYPES[file.mimeType]) {
+      throw new BadRequestException("Only JPEG, PNG, WebP, GIF or AVIF images can be uploaded");
+    }
+    if (file.buffer.length === 0) throw new BadRequestException("The file is empty");
+    if (file.buffer.length > MAX_UPLOAD_BYTES) throw new BadRequestException("Images must be 10 MB or smaller");
+    if (!looksLike(file.buffer, file.mimeType)) throw new BadRequestException("The file is not a valid image");
+
+    const { width, height } = imageSize(file.buffer);
+    const saved = await saveFile(file.buffer, file.mimeType);
+    try {
+      const [row] = await this.db
+        .insert(media)
+        .values({
+          storageKey: saved.storageKey,
+          filename: saved.filename,
+          originalName: file.originalName.slice(0, 300) || saved.filename,
+          mimeType: file.mimeType,
+          sizeBytes: file.buffer.length,
+          width,
+          height,
+          url: saved.url,
+          altText: meta.altText?.trim().slice(0, 300) || null,
+          caption: meta.caption?.trim() || null,
+          folderId: meta.folderId || null,
+          uploadedById: userId ?? null,
+        })
+        .returning();
+      await this.audit.log({
+        userId,
+        action: "media.uploaded",
+        resource: "media",
+        resourceId: row!.id,
+        newValue: { filename: row!.originalName },
+      });
+      return row;
+    } catch (err) {
+      await deleteFile(saved.storageKey);
+      throw err;
+    }
   }
 
   async update(id: string, input: MediaInput, userId?: string) {
@@ -194,22 +128,14 @@ export class MediaService {
       resource: "media",
       resourceId: id,
     });
-    return { ...updated, url: this.publicUrl(updated.url) };
+    return updated;
   }
 
   async remove(id: string, userId?: string) {
     const [existing] = await this.db.select().from(media).where(eq(media.id, id)).limit(1);
     if (!existing) throw new NotFoundException("Media not found");
-    if (this.storage) {
-      try {
-        await this.storage.send(
-          new DeleteObjectCommand({ Bucket: this.bucket, Key: existing.storageKey }),
-        );
-      } catch {
-        // Storage deletion failure shouldn't block DB removal; log via audit.
-      }
-    }
     await this.db.delete(media).where(eq(media.id, id));
+    await deleteFile(existing.storageKey);
     await this.audit.log({
       userId,
       action: "media.deleted",

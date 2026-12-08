@@ -1,4 +1,4 @@
-export function formatCurrency(amount: string | number, currency = "USD"): string {
+export function formatCurrency(amount: string | number, currency = "SLE"): string {
   const n = typeof amount === "string" ? Number(amount) : amount;
   try {
     return new Intl.NumberFormat("en-US", {
@@ -11,13 +11,27 @@ export function formatCurrency(amount: string | number, currency = "USD"): strin
   }
 }
 
-export function formatDate(iso: string | null | undefined): string {
+/**
+ * Formats a date for display. `precision` shows only the month or year, for
+ * events whose exact day is not known (never invent a day).
+ */
+export function formatDate(iso: string | null | undefined, precision: "day" | "month" | "year" = "day"): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
+  const d = new Date(iso);
+  if (precision === "year") return String(d.getUTCFullYear());
+  return d.toLocaleDateString("en-GB", {
+    ...(precision === "day" ? { day: "numeric" as const } : {}),
     month: "long",
     year: "numeric",
+    timeZone: "UTC",
   });
+}
+
+/** Machine-readable value for <time dateTime>, matching the shown precision. */
+export function dateTimeAttr(iso: string, precision: "day" | "month" | "year" = "day"): string {
+  if (precision === "year") return iso.slice(0, 4);
+  if (precision === "month") return iso.slice(0, 7);
+  return iso;
 }
 
 export function campaignProgress(raised: string | number, goal: string | number): number {

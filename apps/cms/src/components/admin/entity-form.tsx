@@ -4,15 +4,21 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button, Field, Input, Textarea, Select, Card } from "@/components/admin/ui";
+import { MediaPicker } from "@/components/admin/media-picker";
 
 export interface FieldDef {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "number" | "select" | "checkbox" | "email" | "url" | "datetime-local";
+  type?: "text" | "textarea" | "number" | "select" | "checkbox" | "email" | "url" | "datetime-local" | "media";
   options?: { value: string; label: string }[];
   required?: boolean;
   hint?: string;
   rows?: number;
+  /** media: field of the loaded record holding the current image URL, for the preview. */
+  previewField?: string;
+  /** select: lets editors add an option inline (e.g. a new category). */
+  onCreateOption?: (label: string) => Promise<{ value: string; label: string }>;
+  createLabel?: string;
 }
 
 export function EntityForm({
@@ -37,7 +43,9 @@ export function EntityForm({
   const [loaded, setLoaded] = useState(!initial);
 
   useEffect(() => {
-    if (initial) {
+    // Initialise once: later changes to `fields` (e.g. a category added inline)
+    // must not wipe what the editor has typed.
+    if (initial && !loaded) {
       const f: Record<string, any> = { ...initial };
       // Convert ISO datetimes to datetime-local format
       for (const field of fields) {
@@ -51,7 +59,7 @@ export function EntityForm({
       setForm(f);
       setLoaded(true);
     }
-  }, [initial, fields]);
+  }, [initial, fields, loaded]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -98,6 +106,9 @@ export function EntityForm({
                   <option value="">—</option>
                   {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </Select>
+              ) : f.type === "media" ? (
+                <MediaPicker value={form[f.name]} previewUrl={f.previewField ? form[f.previewField] : undefined}
+                  onChange={(id, item) => setForm((prev) => ({ ...prev, [f.name]: id, ...(f.previewField ? { [f.previewField]: item?.url ?? null } : {}) }))} />
               ) : f.type === "checkbox" ? (
                 <input type="checkbox" checked={Boolean(form[f.name])}
                   onChange={(e) => setForm({ ...form, [f.name]: e.target.checked })}
@@ -105,6 +116,10 @@ export function EntityForm({
               ) : (
                 <Input type={f.type ?? "text"} required={f.required} value={form[f.name] ?? ""}
                   onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
+              )}
+              {f.type === "select" && f.onCreateOption && (
+                <CreateOption label={f.createLabel ?? "Add option"} create={f.onCreateOption}
+                  onCreated={(o) => setForm((prev) => ({ ...prev, [f.name]: o.value }))} />
               )}
             </Field>
           ))}
@@ -115,6 +130,48 @@ export function EntityForm({
           </div>
         </form>
       </Card>
+    </div>
+  );
+}
+
+function CreateOption({ label, create, onCreated }: {
+  label: string;
+  create: (label: string) => Promise<{ value: string; label: string }>;
+  onCreated: (o: { value: string; label: string }) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-2 text-sm font-medium text-dbc-green-700 hover:underline">
+        + {label}
+      </button>
+    );
+  }
+  async function add() {
+    if (!name.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      const o = await create(name.trim());
+      onCreated(o);
+      setName("");
+      setOpen(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not create");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <Input aria-label={label} value={name} onChange={(e) => setName(e.target.value)} className="max-w-xs"
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+      <Button type="button" size="sm" loading={busy} onClick={add}>Add</Button>
+      <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+      {error && <p className="w-full text-sm text-red-600">{error}</p>}
     </div>
   );
 }

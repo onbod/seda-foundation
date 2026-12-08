@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { ProgrammePage } from "@/components/programme-page";
 import { Accordion } from "@/components/ui/accordion";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Health & Well-being",
   description:
     "DBC's community health programme brings medical care, health education and essential medicines directly to underserved communities in Sierra Leone.",
-};
+  path: "/our-work/health",
+});
 
 const IMPACT_STATS = [
   { value: "4", label: "Communities reached" },
@@ -166,7 +168,7 @@ export default function HealthPage() {
         },
         {
           heading: "What we focus on",
-          image: { src: "/images/Health103.jpg", alt: "UN Sustainable Development Goals" },
+          image: { src: "/images/Health103.jpg", alt: "Community members at a health outreach event" },
           body: (
             <>
               <p>Our programme focuses on:</p>
@@ -352,7 +354,7 @@ export default function HealthPage() {
       cta={{
         title: "Help us do more",
         description: "Your support helps us reach more children and families across Bo District.",
-        linkText: "Donate Here!",
+        linkText: "Donation",
         linkHref: "/donate",
       }}
     />

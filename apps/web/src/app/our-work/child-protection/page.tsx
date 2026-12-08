@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { ProgrammePage } from "@/components/programme-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Child Protection",
   description:
     "DBC's child protection programme focuses on prevention, counselling, family strengthening and child safety in Bo District, Sierra Leone.",
-};
+  path: "/our-work/child-protection",
+});
 
 export default function ChildProtectionPage() {
   return (
     <ProgrammePage
+      heroImage={{ src: "/images/Child101.jpeg", position: "object-[50%_45%]" }}
       title="Child Protection"
       intro="Every child deserves to grow up safe. We work to prevent harm, support children who need it, and strengthen the families that protect them."
       sections={[
@@ -80,7 +83,7 @@ export default function ChildProtectionPage() {
       cta={{
         title: "Help us do more",
         description: "Your support helps us reach more children and families across Bo District.",
-        linkText: "Donate Here!",
+        linkText: "Donation",
         linkHref: "/donate",
       }}
     />

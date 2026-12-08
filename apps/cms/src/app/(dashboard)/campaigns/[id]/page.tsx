@@ -38,7 +38,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
       shortDescription: fd.get("shortDescription") || null,
       description: fd.get("description") || null,
       goalAmount: String(fd.get("goalAmount")),
-      currency: String(fd.get("currency") || "USD"),
+      currency: String(fd.get("currency") || "SLE"),
       suggestedAmounts: String(fd.get("suggestedAmounts") || "").split(",").map((s) => Number(s.trim())).filter(Boolean),
       status: fd.get("status"),
       isFeatured: fd.get("isFeatured") === "on",

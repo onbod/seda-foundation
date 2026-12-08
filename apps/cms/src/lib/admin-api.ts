@@ -36,6 +36,8 @@ export const storiesApi = {
   remove: (id: string) => apiFetch<any>(`/stories/${id}`, { method: "DELETE" }),
   duplicate: (id: string) => apiFetch<any>(`/stories/${id}/duplicate`, { method: "POST", body: "{}" }),
   categories: () => apiFetch<any[]>("/stories/admin/categories"),
+  createCategory: (data: { name: string; slug?: string; description?: string }) =>
+    apiFetch<any>("/stories/admin/categories", { method: "POST", body: JSON.stringify(data) }),
 };
 
 export const newsApi = {
@@ -46,6 +48,8 @@ export const newsApi = {
   update: (id: string, data: any) => apiFetch<any>(`/news/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   remove: (id: string) => apiFetch<any>(`/news/${id}`, { method: "DELETE" }),
   categories: () => apiFetch<any[]>("/news/admin/categories"),
+  createCategory: (data: { name: string; slug?: string }) =>
+    apiFetch<any>("/news/admin/categories", { method: "POST", body: JSON.stringify(data) }),
 };
 
 export const programsApi = {
@@ -104,10 +108,13 @@ export const mediaApi = {
   list: (p?: { page?: number; pageSize?: number; search?: string; folderId?: string }) =>
     apiFetch<Paginated<any>>("/media", { params: qs(p as never) }),
   folders: () => apiFetch<any[]>("/media/folders"),
+  upload: (file: File, meta: { altText?: string; caption?: string; folderId?: string } = {}) => {
+    const form = new FormData();
+    for (const [k, v] of Object.entries(meta)) if (v) form.append(k, v);
+    form.append("file", file);
+    return apiFetch<any>("/media/upload", { method: "POST", body: form });
+  },
   createFolder: (name: string) => apiFetch<any>("/media/folders", { method: "POST", body: JSON.stringify({ name }) }),
-  presign: (data: { filename: string; mimeType: string; folderId?: string }) =>
-    apiFetch<any>("/media/presign", { method: "POST", body: JSON.stringify(data) }),
-  register: (data: any) => apiFetch<any>("/media/register", { method: "POST", body: JSON.stringify(data) }),
   update: (id: string, data: any) => apiFetch<any>(`/media/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   remove: (id: string) => apiFetch<any>(`/media/${id}`, { method: "DELETE" }),
 };

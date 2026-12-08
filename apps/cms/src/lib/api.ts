@@ -27,7 +27,8 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
   const res = await fetch(url.toString(), {
     ...init,
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...init.headers },
+    // FormData (file uploads) sets its own multipart Content-Type.
+    headers: init.body instanceof FormData ? { ...init.headers } : { "Content-Type": "application/json", ...init.headers },
     cache: "no-store",
   });
 

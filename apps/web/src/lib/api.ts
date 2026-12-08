@@ -12,6 +12,18 @@ export class ApiError extends Error {
   }
 }
 
+/** Query options shared by the public stories and news lists. */
+export type EditorialListParams = {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  /** Category slug. */
+  category?: string;
+  categoryId?: string;
+  featured?: boolean;
+  sort?: "newest" | "oldest";
+};
+
 interface FetchOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined | null>;
 }
@@ -57,14 +69,29 @@ export async function apiFetch<T>(
   return body as T;
 }
 
+/**
+ * A message that is safe to show a visitor. Server-side validation messages
+ * are passed through; network failures ("Failed to fetch") become plain
+ * language.
+ */
+export function friendlyError(err: unknown, fallback = "Something went wrong. Please try again."): string {
+  if (err instanceof ApiError) return err.status >= 500 ? fallback : err.message;
+  if (err instanceof TypeError) {
+    return "We couldn't reach our server. Please check your internet connection and try again.";
+  }
+  return fallback;
+}
+
 // ─── Typed helpers ───────────────────────────────────────────────────────────
 
 import type {
   CampaignDto,
+  CategoryDto,
   CommunityDto,
   ContactMessageDto,
   DonationCheckoutResponse,
   DonationDto,
+  DonationType,
   ImpactMetricDto,
   NewsDto,
   Paginated,
@@ -73,6 +100,7 @@ import type {
   ProgramDto,
   SiteSettingsDto,
   StoryDto,
+  SupportArea,
 } from "@dbc/types";
 
 export const api = {
@@ -91,14 +119,14 @@ export const api = {
     list: () => apiFetch<Paginated<PartnerDto>>("/partners", { params: { pageSize: 100 } }),
   },
   stories: {
-    list: (params?: { page?: number; pageSize?: number; search?: string; featured?: boolean }) =>
-      apiFetch<Paginated<StoryDto>>("/stories", { params }),
-    bySlug: (slug: string) => apiFetch<StoryDto>(`/stories/by-slug/${slug}`),
+    list: (params?: EditorialListParams) => apiFetch<Paginated<StoryDto>>("/stories", { params }),
+    bySlug: (slug: string) => apiFetch<StoryDto>(`/stories/by-slug/${encodeURIComponent(slug)}`),
+    categories: () => apiFetch<CategoryDto[]>("/stories/categories"),
   },
   news: {
-    list: (params?: { page?: number; pageSize?: number; search?: string; categoryId?: string }) =>
-      apiFetch<Paginated<NewsDto>>("/news", { params }),
-    bySlug: (slug: string) => apiFetch<NewsDto>(`/news/by-slug/${slug}`),
+    list: (params?: EditorialListParams) => apiFetch<Paginated<NewsDto>>("/news", { params }),
+    bySlug: (slug: string) => apiFetch<NewsDto>(`/news/by-slug/${encodeURIComponent(slug)}`),
+    categories: () => apiFetch<CategoryDto[]>("/news/categories"),
   },
   campaigns: {
     list: () => apiFetch<Paginated<CampaignDto>>("/campaigns", { params: { pageSize: 12 } }),
@@ -109,6 +137,8 @@ export const api = {
       amount: number;
       currency?: string;
       campaignId?: string | null;
+      donationType?: DonationType;
+      supportArea?: SupportArea | null;
       donorName: string;
       donorEmail: string;
       donorPhone?: string | null;

@@ -34,15 +34,26 @@ export class NewsController {
     @Query("search") search?: string,
     @Query("categoryId") categoryId?: string,
     @Query("featured") featured?: string,
+    @Query("category") category?: string,
+    @Query("sort") sort?: string,
   ) {
     return this.news.list({
       page: Math.max(1, Number(page) || 1),
       pageSize: Math.min(50, Math.max(1, Number(pageSize) || 12)),
-      search,
+      search: search?.trim() || undefined,
       categoryId,
+      categorySlug: category || undefined,
       isFeatured: featured === "true" ? true : undefined,
       publicOnly: true,
+      sort: sort === "oldest" ? "oldest" : "newest",
     });
+  }
+
+  /** Public list of news categories, for filters and labels on the website. */
+  @Public()
+  @Get("categories")
+  publicCategories() {
+    return this.news.listCategories();
   }
 
   @Public()

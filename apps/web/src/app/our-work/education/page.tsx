@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { ProgrammePage } from "@/components/programme-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Education",
   description:
     "DBC's education programme provides school materials, uniforms and support to keep children enrolled and learning in Bo District, Sierra Leone.",
-};
+  path: "/our-work/education",
+});
 
 export default function EducationPage() {
   return (
@@ -119,7 +121,7 @@ export default function EducationPage() {
       cta={{
         title: "Help us do more",
         description: "Your support helps us reach more children and families across Bo District.",
-        linkText: "Donate Here!",
+        linkText: "Donation",
         linkHref: "/donate",
       }}
     />

@@ -5,6 +5,7 @@ import { CrudList, StatusBadge, formatDate } from "@/components/admin/crud-list"
 import { formatCurrency } from "@/lib/format";
 import { Select } from "@/components/admin/ui";
 import { useState } from "react";
+import { describeDonationType } from "@dbc/types";
 
 const STATUSES = ["PENDING", "PROCESSING", "SUCCESSFUL", "FAILED", "CANCELLED", "REFUNDED"];
 
@@ -42,6 +43,11 @@ export default function DonationsPage() {
         { key: "reference", label: "Reference", render: (r: any) => <span className="font-mono text-xs">{r.reference}</span> },
         { key: "donorName", label: "Donor", render: (r: any) => r.isAnonymous ? "Anonymous" : (r.donorName ?? "—") },
         { key: "campaignName", label: "Campaign", render: (r: any) => r.campaignName ?? "General" },
+        {
+          key: "donationType",
+          label: "Given towards",
+          render: (r: any) => (r.campaignName ? "—" : describeDonationType(r.donationType, r.supportArea)),
+        },
         { key: "amount", label: "Amount", render: (r: any) => formatCurrency(r.amount, r.currency) },
         { key: "status", label: "Status", render: (r: any) => <StatusBadge status={r.status} /> },
         { key: "createdAt", label: "Date", render: (r: any) => formatDate(r.createdAt) },

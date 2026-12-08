@@ -10,7 +10,8 @@ import * as bcrypt from "bcryptjs";
 import { users, userRoles, roles } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
 import { DB } from "../database/database.module";
-import type { CreateUserInput, UpdateUserInput, UserDto, UserRole } from "@dbc/types";
+import type { UserDto, UserRole } from "@dbc/types";
+import type { CreateUserInput, UpdateUserInput } from "@dbc/validation";
 import { AuditService } from "../audit/audit.service";
 
 @Injectable()

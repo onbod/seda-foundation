@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .next/
+.next-verify/
 .turbo/
 *.tsbuildinfo
 .env
@@ -9,3 +10,7 @@ dist/
 !.env.example
 coverage/
 .DS_Store
+
+# Uploaded media (API local storage)
+apps/backend/uploads/
+uploads/

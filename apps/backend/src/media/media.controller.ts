@@ -8,8 +8,12 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  BadRequestException,
   UseGuards,
 } from "@nestjs/common";
+import type { FastifyRequest } from "fastify";
+import type { MultipartFile } from "@fastify/multipart";
 import { ApiTags } from "@nestjs/swagger";
 import { mediaSchema } from "@dbc/validation";
 import type { MediaInput } from "@dbc/validation";
@@ -51,33 +55,31 @@ export class MediaController {
     return this.media.createFolder(body);
   }
 
-  @Post("presign")
-  presign(
-    @Body()
-    body: {
-      filename: string;
-      mimeType: string;
-      folderId?: string | null;
-      sizeBytes?: number;
-    },
-  ) {
-    return this.media.presignUpload(body);
-  }
-
-  @Post("register")
-  register(
-    @Body()
-    body: {
-      storageKey: string;
-      filename: string;
-      originalName: string;
-      mimeType: string;
-      sizeBytes: number;
-      folderId?: string | null;
-    },
-    @CurrentUser() user: AuthUser,
-  ) {
-    return this.media.registerUpload(body, user.id);
+  /**
+   * Upload one image (multipart/form-data, field "file"), with optional
+   * "altText", "caption" and "folderId" fields.
+   */
+  @Post("upload")
+  async upload(@Req() req: FastifyRequest, @CurrentUser() user: AuthUser) {
+    if (!req.isMultipart()) throw new BadRequestException("Send the image as multipart/form-data");
+    let file: { buffer: Buffer; mimeType: string; originalName: string } | null = null;
+    const fields: Record<string, string> = {};
+    for await (const part of req.parts()) {
+      if (part.type === "file") {
+        const f = part as MultipartFile;
+        const buffer = await f.toBuffer();
+        if (f.file.truncated) throw new BadRequestException("Images must be 10 MB or smaller");
+        if (!file) file = { buffer, mimeType: f.mimetype, originalName: f.filename };
+      } else {
+        fields[part.fieldname] = String((part as { value: unknown }).value ?? "");
+      }
+    }
+    if (!file) throw new BadRequestException("No file was uploaded");
+    return this.media.upload(
+      file,
+      { altText: fields.altText, caption: fields.caption, folderId: fields.folderId || null },
+      user.id,
+    );
   }
 
   @Patch(":id")

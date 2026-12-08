@@ -31,18 +31,32 @@ export class ApiExceptionFilter implements ExceptionFilter {
         message = Array.isArray(r.message)
           ? (r.message as string[]).join(", ")
           : String(r.message ?? exception.message);
-        code = String(r.code ?? code);
         details = r.details as Record<string, unknown> | undefined;
+        if (r.code) code = String(r.code);
       }
+      // e.g. 400 → "BAD_REQUEST", 502 → "BAD_GATEWAY"
+      if (code === "INTERNAL_ERROR") code = HttpStatus[status] ?? code;
     } else if (exception instanceof Error) {
       message = exception.message;
+      // Fastify and its plugins (multipart, static files) report client
+      // errors such as "file too large" or "forbidden path" via statusCode.
+      const sc = (exception as { statusCode?: unknown }).statusCode;
+      if (typeof sc === "number" && sc >= 400 && sc < 500) {
+        status = sc;
+        code = HttpStatus[sc] ?? "BAD_REQUEST";
+      }
     }
 
     if (status >= 500) {
       this.logger.error(
         `Unhandled error: ${exception instanceof Error ? exception.stack : String(exception)}`,
       );
-      message = "Internal server error";
+      // Thrown HttpExceptions carry messages written for clients (e.g.
+      // "Could not create payment session"); only hide unexpected errors,
+      // whose messages may leak internals.
+      if (!(exception instanceof HttpException)) {
+        message = "Internal server error";
+      }
     }
 
     void reply.status(status).send({

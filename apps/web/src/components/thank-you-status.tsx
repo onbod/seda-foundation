@@ -53,7 +53,7 @@ export function ThankYouStatus() {
         : "text-amber-700";
 
   return (
-    <div className="mx-auto mt-8 max-w-md rounded-lg border border-stone-200 bg-white p-6 text-left">
+    <div className="mx-auto mt-8 max-w-md rounded-lg border border-stone-200 bg-white p-5 text-left sm:p-6" aria-live="polite">
       {loading && <p className="text-sm text-stone-500">Confirming your donation…</p>}
       {status && (
         <>
@@ -61,18 +61,18 @@ export function ThankYouStatus() {
             Status: {status.status}
           </p>
           <dl className="mt-3 space-y-1.5 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-stone-500">Reference</dt>
-              <dd className="font-mono text-xs">{status.reference}</dd>
+            <div className="flex justify-between gap-4">
+              <dt className="shrink-0 text-stone-500">Reference</dt>
+              <dd className="min-w-0 break-all text-right font-mono text-xs">{status.reference}</dd>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-4">
               <dt className="text-stone-500">Amount</dt>
               <dd className="font-semibold">{formatCurrency(status.amount, status.currency)}</dd>
             </div>
             {status.campaignName && (
-              <div className="flex justify-between">
-                <dt className="text-stone-500">Campaign</dt>
-                <dd>{status.campaignName}</dd>
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 text-stone-500">Campaign</dt>
+                <dd className="min-w-0 text-right">{status.campaignName}</dd>
               </div>
             )}
           </dl>

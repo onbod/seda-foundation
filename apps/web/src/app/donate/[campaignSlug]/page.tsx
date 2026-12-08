@@ -26,6 +26,7 @@ export async function generateMetadata({
   return {
     title: campaign.seoTitle ?? campaign.name,
     description: campaign.seoDescription ?? campaign.shortDescription ?? undefined,
+    alternates: { canonical: `/donate/${campaign.slug}` },
     openGraph: {
       title: campaign.seoTitle ?? campaign.name,
       description: campaign.seoDescription ?? campaign.shortDescription ?? undefined,
@@ -46,7 +47,7 @@ export default async function CampaignPage({
   const raised = Number(campaign.raisedAmount ?? 0);
   const goal = Number(campaign.goalAmount ?? 0);
   const pct = campaignProgress(raised, goal);
-  const suggested = campaign.suggestedAmounts?.length ? campaign.suggestedAmounts : [10, 25, 50, 100];
+  const suggested = campaign.suggestedAmounts?.length ? campaign.suggestedAmounts : [100, 250, 500, 1000];
 
   return (
     <>
@@ -63,7 +64,7 @@ export default async function CampaignPage({
           <img
             src={campaign.featuredImageUrl}
             alt={campaign.name}
-            className="mt-8 aspect-[21/9] w-full rounded-xl object-cover"
+            className="mt-8 aspect-[16/9] w-full rounded-xl object-cover sm:aspect-[21/9]"
           />
         </div>
       )}
@@ -72,7 +73,7 @@ export default async function CampaignPage({
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-5 lg:px-8">
           <div className="lg:col-span-3">
             {campaign.description && (
-              <div className="prose-dbc rounded-xl bg-white p-8" dangerouslySetInnerHTML={{ __html: campaign.description }} />
+              <div className="prose-dbc rounded-xl bg-white p-5 sm:p-8" dangerouslySetInnerHTML={{ __html: campaign.description }} />
             )}
 
             {(campaign.startDate || campaign.endDate) && (
@@ -101,7 +102,7 @@ export default async function CampaignPage({
           </div>
 
           <div className="lg:col-span-2">
-            <div className="sticky top-24 rounded-xl border border-stone-200 bg-white p-8 shadow-sm">
+            <div className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8 lg:sticky lg:top-24">
               <div className="text-center">
                 <p className="font-serif text-3xl font-bold text-dbc-green-800">
                   {formatCurrency(raised, campaign.currency)}

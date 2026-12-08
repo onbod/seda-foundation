@@ -1,27 +1,80 @@
-import {
-  BadGatewayException,
-  Injectable,
-  Logger,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { BadGatewayException, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { createHmac, timingSafeEqual } from "crypto";
+import { createHash, createHmac, timingSafeEqual } from "crypto";
+
+/**
+ * Monime Checkout Sessions integration (API release caph.2025-08-23).
+ *
+ * Docs:
+ * - Checkout sessions: https://docs.monime.io/docs/developer-resources/guides/checkout-session/overview
+ * - Authentication:    https://docs.monime.io/docs/developer-resources/api-basics/authentication
+ * - Webhook signing:   https://docs.monime.io/docs/developer-resources/guides/webhook/hmac-verification
+ * - Webhook events:    https://docs.monime.io/docs/developer-resources/guides/webhook/structure-and-events
+ *
+ * Test vs live is decided by the access token (`mon_test_...` vs `mon_...`),
+ * not by the base URL.
+ */
+
+export type MonimeSessionStatus = "pending" | "completed" | "cancelled" | "expired";
+
+/** Our internal payment/donation status (matches donation_status enum). */
+export type PaymentStatus = "PROCESSING" | "SUCCESSFUL" | "FAILED" | "CANCELLED";
 
 export interface MonimeCheckoutResult {
   checkoutId: string;
   checkoutUrl: string;
 }
 
+export interface MonimeCheckoutSession {
+  id: string;
+  status: MonimeSessionStatus;
+  reference?: string | null;
+  orderNumber?: string | null;
+  metadata?: Record<string, unknown> | null;
+  [key: string]: unknown;
+}
+
+/** The fields we read from a Payment or Payment Code. */
+export interface MonimePaymentResource {
+  id: string;
+  status: string; // payment: pending|processing|completed; code: + expired|cancelled
+  reference?: string | null;
+  amount?: { currency: string; value: number } | null;
+  metadata?: Record<string, unknown> | null;
+  [key: string]: unknown;
+}
+
+/** A Monime event normalised into what our payment processing needs. */
 export interface MonimeWebhookEvent {
   eventId: string;
   eventType: string;
   checkoutId?: string;
+  /** Our donation reference, when Monime includes it. */
   orderId?: string;
-  status?: string;
+  status?: PaymentStatus;
   amount?: number;
   currency?: string;
   paymentMethod?: string;
   payload: Record<string, unknown>;
+}
+
+/** Webhook timestamps older than this (seconds) are rejected as replays. */
+const SIGNATURE_MAX_AGE_SECONDS = 300;
+/** Allowed clock skew for timestamps in the future (seconds). */
+const SIGNATURE_MAX_FUTURE_SECONDS = 60;
+
+export function mapSessionStatus(status: unknown): PaymentStatus {
+  switch (String(status ?? "").toLowerCase()) {
+    case "completed":
+      return "SUCCESSFUL";
+    case "cancelled":
+      return "CANCELLED";
+    case "expired":
+      // The donor never paid before the session timed out.
+      return "FAILED";
+    default:
+      return "PROCESSING";
+  }
 }
 
 @Injectable()
@@ -36,56 +89,74 @@ export class MonimeService {
     ).replace(/\/$/, "");
   }
 
-  private get authHeader(): string {
-    const apiKey = this.config.get<string>("MONIME_API_KEY") ?? "";
-    const secret = this.config.get<string>("MONIME_SECRET") ?? "";
-    return `Basic ${Buffer.from(`${apiKey}:${secret}`).toString("base64")}`;
+  private headers(extra: Record<string, string> = {}): Record<string, string> {
+    const token = this.config.get<string>("MONIME_ACCESS_TOKEN");
+    const spaceId = this.config.get<string>("MONIME_SPACE_ID");
+    if (!token || !spaceId) {
+      this.logger.error("MONIME_ACCESS_TOKEN or MONIME_SPACE_ID is not configured");
+      throw new BadGatewayException("Payment provider is not configured");
+    }
+    return {
+      Authorization: `Bearer ${token}`,
+      "Monime-Space-Id": spaceId,
+      Accept: "application/json",
+      ...extra,
+    };
   }
 
   /**
-   * Create a Monime checkout session.
-   * Docs: POST /api/checkout/v1/checkout
+   * Create a checkout session and return its hosted payment page URL.
+   * POST /v1/checkout-sessions
    */
   async createCheckout(input: {
     orderId: string; // our donation reference
     amount: string; // major units, e.g. "25.00"
     currency: string;
     description?: string;
-    redirectUrl?: string;
-    cancelUrl?: string;
+    successUrl: string;
+    cancelUrl: string;
   }): Promise<MonimeCheckoutResult> {
-    const res = await fetch(`${this.baseUrl}/api/checkout/v1/checkout`, {
+    // Monime prices are in minor units: 25.00 → 2500.
+    const minorUnits = Math.round(Number(input.amount) * 100);
+    const name = input.description ?? "Donation to Dream Big for Children";
+
+    const res = await fetch(`${this.baseUrl}/v1/checkout-sessions`, {
       method: "POST",
-      headers: {
-        Authorization: this.authHeader,
+      headers: this.headers({
         "Content-Type": "application/json",
-        Accept: "application/json",
-      },
+        // Stable per donation, so retrying the same donation never creates
+        // a second session.
+        "Idempotency-Key": createHash("sha256")
+          .update(`checkout:${input.orderId}`)
+          .digest("hex"),
+      }),
       body: JSON.stringify({
-        orderId: input.orderId,
-        paymentMethod: "momo",
-        redirectUrl:
-          input.redirectUrl ??
-          `${process.env.NEXT_PUBLIC_SITE_URL}/donate/thank-you`,
-        cancelUrl:
-          input.cancelUrl ??
-          `${process.env.NEXT_PUBLIC_SITE_URL}/donate?cancelled=true`,
-        metadata: {
-          amount: input.amount,
-          currency: input.currency,
-          description: input.description ?? "Donation to Dream Big for Children",
-        },
+        name,
+        reference: input.orderId,
+        successUrl: input.successUrl,
+        cancelUrl: input.cancelUrl,
+        lineItems: [
+          {
+            type: "custom",
+            name,
+            price: { currency: input.currency, value: minorUnits },
+            quantity: 1,
+          },
+        ],
+        metadata: { orderId: input.orderId },
       }),
     });
 
-    const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    const body = (await res.json().catch(() => ({}))) as {
+      result?: { id?: string; redirectUrl?: string };
+    };
     if (!res.ok) {
       this.logger.error(`Monime checkout failed: ${res.status} ${JSON.stringify(body)}`);
       throw new BadGatewayException("Could not create payment session");
     }
 
-    const checkoutId = String(body.checkoutId ?? body.checkout_id ?? "");
-    const checkoutUrl = String(body.checkoutUrl ?? body.checkout_url ?? "");
+    const checkoutId = body.result?.id;
+    const checkoutUrl = body.result?.redirectUrl;
     if (!checkoutId || !checkoutUrl) {
       this.logger.error(`Monime unexpected response: ${JSON.stringify(body)}`);
       throw new BadGatewayException("Invalid payment provider response");
@@ -94,14 +165,47 @@ export class MonimeService {
   }
 
   /**
-   * Verify a Monime webhook signature.
-   * Monime signs webhook payloads with the webhook secret; we accept the
-   * signature from common header names and compare HMAC-SHA256 hex.
+   * Fetch a checkout session's current state from Monime.
+   * GET /v1/checkout-sessions/{id}
    */
-  verifyWebhookSignature(
-    rawBody: string,
-    signatureHeader: string | undefined,
-  ): boolean {
+  async getCheckoutSession(id: string): Promise<MonimeCheckoutSession> {
+    return this.getResource<MonimeCheckoutSession>("checkout-sessions", id);
+  }
+
+  /**
+   * GET /v1/payment-codes/{id} — mobile money payments from Dash.
+   * The access token needs the `paymentcode.paymentcodes:get` permission.
+   */
+  async getPaymentCode(id: string): Promise<MonimePaymentResource> {
+    return this.getResource<MonimePaymentResource>("payment-codes", id);
+  }
+
+  /** GET /v1/payments/{id} — linked-account payments from Dash. */
+  async getPayment(id: string): Promise<MonimePaymentResource> {
+    return this.getResource<MonimePaymentResource>("payments", id);
+  }
+
+  private async getResource<T extends { id: string }>(collection: string, id: string): Promise<T> {
+    const res = await fetch(
+      `${this.baseUrl}/v1/${collection}/${encodeURIComponent(id)}`,
+      { headers: this.headers() },
+    );
+    const body = (await res.json().catch(() => ({}))) as { result?: T };
+    if (!res.ok || !body.result?.id) {
+      this.logger.error(`Monime GET ${collection}/${id} failed: ${res.status} ${JSON.stringify(body)}`);
+      throw new BadGatewayException("Could not verify the payment with Monime");
+    }
+    return body.result;
+  }
+
+  /**
+   * Verify the `monime-signature` header (HMAC-SHA256).
+   *
+   * Header format: `t=<unix seconds>,v1=<base64 signature>`.
+   * Signed string: `${t}_${rawBody}` (underscore separator), base64-encoded.
+   * Must run on the exact raw request bytes, before JSON parsing.
+   */
+  verifyWebhookSignature(rawBody: Buffer, signatureHeader: string | undefined): boolean {
     const secret = this.config.get<string>("MONIME_WEBHOOK_SECRET");
     if (!secret) {
       this.logger.warn("MONIME_WEBHOOK_SECRET not configured — rejecting webhook");
@@ -109,57 +213,61 @@ export class MonimeService {
     }
     if (!signatureHeader) return false;
 
-    const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
-    const provided = signatureHeader.replace(/^sha256=/i, "").trim();
-    try {
-      return timingSafeEqual(
-        Buffer.from(expected, "hex"),
-        Buffer.from(provided, "hex"),
-      );
-    } catch {
-      // Fall back to plain string comparison if lengths differ
-      return expected === provided;
+    let timestamp: string | undefined;
+    const signatures: string[] = [];
+    for (const part of signatureHeader.split(",")) {
+      const eq = part.indexOf("=");
+      if (eq === -1) continue;
+      const key = part.slice(0, eq).trim();
+      const value = part.slice(eq + 1).trim();
+      if (key === "t") timestamp = value;
+      else if (key === "v1") signatures.push(value);
     }
+
+    const t = Number(timestamp);
+    if (!timestamp || !Number.isInteger(t) || signatures.length === 0) return false;
+
+    const now = Math.floor(Date.now() / 1000);
+    if (now - t > SIGNATURE_MAX_AGE_SECONDS || t - now > SIGNATURE_MAX_FUTURE_SECONDS) {
+      this.logger.warn(`Monime webhook timestamp outside tolerance (t=${t}, now=${now})`);
+      return false;
+    }
+
+    const expected = createHmac("sha256", secret)
+      .update(`${timestamp}_`)
+      .update(rawBody)
+      .digest();
+
+    return signatures.some((sig) => {
+      const provided = Buffer.from(sig, "base64");
+      return provided.length === expected.length && timingSafeEqual(provided, expected);
+    });
   }
 
   /**
-   * Normalize a Monime webhook payload into a canonical event.
-   * Monime sends checkout events such as "checkout.success",
-   * "checkout.failed", "checkout.cancelled".
+   * Normalise a Monime webhook envelope:
+   * `{ apiVersion, event: { id, name, timestamp }, object: { id, type }, data: {...} }`
    */
   parseWebhookEvent(payload: Record<string, unknown>): MonimeWebhookEvent {
-    const data = (payload.data ?? payload) as Record<string, unknown>;
-    const meta = (data.metadata ?? {}) as Record<string, unknown>;
+    const event = (payload.event ?? {}) as Record<string, unknown>;
+    const object = (payload.object ?? {}) as Record<string, unknown>;
+    const data = (payload.data ?? {}) as Record<string, unknown>;
+    const metadata = (data.metadata ?? {}) as Record<string, unknown>;
 
-    const eventType = String(
-      payload.event ?? payload.type ?? data.status ?? "unknown",
-    ).toLowerCase();
+    const eventType = String(event.name ?? "unknown").toLowerCase();
+    const isCheckoutEvent =
+      object.type === "checkout_session" || eventType.startsWith("checkout_session.");
 
-    const statusRaw = String(data.status ?? eventType).toLowerCase();
-    const status = statusRaw.includes("success") || statusRaw === "completed"
-      ? "SUCCESSFUL"
-      : statusRaw.includes("fail")
-        ? "FAILED"
-        : statusRaw.includes("cancel")
-          ? "CANCELLED"
-          : "PROCESSING";
+    const reference = data.reference ?? metadata.orderId;
 
     return {
-      eventId: String(
-        payload.id ?? payload.eventId ?? data.checkoutId ?? data.orderId ?? "",
-      ),
+      eventId: String(event.id ?? ""),
       eventType,
-      checkoutId: data.checkoutId ? String(data.checkoutId) : undefined,
-      orderId: String(data.orderId ?? meta.orderId ?? ""),
-      status,
-      amount: data.amount != null ? Number(data.amount) : undefined,
-      currency: data.currency ? String(data.currency) : undefined,
-      paymentMethod: data.paymentMethod ? String(data.paymentMethod) : undefined,
+      checkoutId: isCheckoutEvent ? String(data.id ?? object.id ?? "") || undefined : undefined,
+      orderId: reference ? String(reference) : undefined,
+      // Only checkout-session events change a donation's status.
+      status: isCheckoutEvent ? mapSessionStatus(data.status) : undefined,
       payload,
     };
   }
-}
-
-export function unauthorizedWebhook(): never {
-  throw new UnauthorizedException("Invalid webhook signature");
 }

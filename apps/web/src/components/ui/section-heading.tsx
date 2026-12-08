@@ -1,11 +1,9 @@
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   align = "left",
   dark = false,
 }: {
-  eyebrow?: string;
   title: string;
   description?: string;
   align?: "left" | "center";
@@ -14,13 +12,8 @@ export function SectionHeading({
   const center = align === "center";
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      {eyebrow && (
-        <p className={`text-xs font-semibold uppercase tracking-[0.25em] ${dark ? "text-dbc-gold-300" : "text-dbc-gold-600"}`}>
-          {eyebrow}
-        </p>
-      )}
       <h2
-        className={`mt-4 font-serif text-3xl font-bold leading-tight sm:text-4xl lg:text-[2.75rem] ${
+        className={`text-balance font-serif text-3xl/[1.15] sm:text-4xl/[1.15] lg:text-[2.75rem]/[1.12] ${
           dark ? "text-white" : "text-dbc-green-950"
         }`}
       >

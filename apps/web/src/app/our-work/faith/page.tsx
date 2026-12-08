@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { ProgrammePage } from "@/components/programme-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Faith, Unity & Community Development",
   description:
     "DBC's faith and unity work nurtures spiritual growth, religious harmony and community development across Sierra Leone.",
-};
+  path: "/our-work/faith",
+});
 
 export default function FaithPage() {
   return (
     <ProgrammePage
+      heroImage={{ src: "/images/Impact101.jpg", position: "object-[50%_40%]" }}
       title="Faith, Unity & Community Development"
       intro="Sustainable development is about more than services. It is about nurturing moral values, strong character and spiritual growth."
       sections={[
@@ -170,7 +173,7 @@ export default function FaithPage() {
       cta={{
         title: "Help us do more",
         description: "Your support helps us reach more children and families across Bo District.",
-        linkText: "Donate Here!",
+        linkText: "Donation",
         linkHref: "/donate",
       }}
     />

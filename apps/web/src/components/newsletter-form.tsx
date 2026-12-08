@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { api } from "@/lib/api";
 
-export function NewsletterForm({ dark = false }: { dark?: boolean }) {
+export function NewsletterForm({
+  dark = false,
+  source = "homepage",
+}: {
+  dark?: boolean;
+  /** Where the sign-up happened, stored with the subscriber. */
+  source?: string;
+}) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
 
@@ -12,7 +19,7 @@ export function NewsletterForm({ dark = false }: { dark?: boolean }) {
     if (!email) return;
     setStatus("loading");
     try {
-      await api.newsletter.subscribe({ email, consent: true, source: "homepage" });
+      await api.newsletter.subscribe({ email, consent: true, source });
       setStatus("done");
       setEmail("");
     } catch {
@@ -22,14 +29,14 @@ export function NewsletterForm({ dark = false }: { dark?: boolean }) {
 
   if (status === "done") {
     return (
-      <p className={`text-lg font-medium ${dark ? "text-white" : "text-dbc-green-800"}`}>
+      <p role="status" className={`text-lg font-medium ${dark ? "text-white" : "text-dbc-green-800"}`}>
         Thank you. We will be in touch soon.
       </p>
     );
   }
 
   return (
-    <form onSubmit={subscribe} className="flex flex-col gap-3 sm:flex-row">
+    <form onSubmit={subscribe} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <label htmlFor="newsletter-email" className="sr-only">Email address</label>
       <input
         id="newsletter-email"
@@ -38,7 +45,8 @@ export function NewsletterForm({ dark = false }: { dark?: boolean }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Email address"
-        className={`w-full px-5 py-4 text-base focus:outline-none focus:ring-2 ${
+        autoComplete="email"
+        className={`w-full min-w-0 flex-1 px-5 py-4 text-base focus:outline-none focus:ring-2 ${
           dark
             ? "border border-white/30 bg-white/10 text-white placeholder:text-dbc-earth-200 focus:ring-dbc-gold-400"
             : "border border-stone-300 bg-white text-stone-900 placeholder:text-stone-400 focus:ring-dbc-green-600"
@@ -52,7 +60,7 @@ export function NewsletterForm({ dark = false }: { dark?: boolean }) {
         {status === "loading" ? "Subscribing" : "Submit"}
       </button>
       {status === "error" && (
-        <p className="text-sm text-red-600 sm:self-center">Something went wrong. Please try again.</p>
+        <p role="alert" className={`w-full text-sm ${dark ? "text-red-300" : "text-red-700"}`}>Something went wrong. Please try again.</p>
       )}
     </form>
   );
