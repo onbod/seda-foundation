@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   // the dev server's .next folder: NEXT_DIST_DIR=.next-verify next build
   distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {
+    // Load images straight from /public (or their own URL) instead of through
+    // /_next/image. In a Vercel Services deployment the image optimiser isn't
+    // configured for the project, so optimised URLs fail and no image shows.
+    // Set to false to turn optimisation back on once that is supported.
+    unoptimized: true,
     // Serve modern formats to browsers that accept them; JPEG/PNG otherwise.
     formats: ["image/avif", "image/webp"],
     // Cache optimised variants for 30 days (source photos rarely change).
