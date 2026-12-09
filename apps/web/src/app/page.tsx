@@ -120,7 +120,7 @@ function ProgrammeTile({
   return (
     <Link
       href={p.href}
-      className={`group relative isolate flex min-h-[18rem] flex-col justify-end overflow-hidden rounded-lg bg-[#0B2A1C] p-6 text-white sm:p-8 ${className}`}
+      className={`card-lift group relative isolate flex min-h-[18rem] flex-col justify-end overflow-hidden rounded-lg bg-[#0B2A1C] p-6 text-white sm:p-8 ${className}`}
     >
       <Image
         src={p.image}
@@ -263,7 +263,7 @@ export default async function HomePage() {
             />
             <Link
               href="/get-involved"
-              className="group flex min-h-[14rem] flex-col justify-between rounded-lg bg-[#8BE13B] p-6 text-[#0F3B2A] transition-colors hover:bg-[#9BEA45] sm:col-span-2 sm:p-8 lg:col-span-4"
+              className="group flex min-h-[14rem] flex-col justify-between rounded-lg bg-[#8BE13B] p-6 text-[#0F3B2A] transition-colors hover:bg-[#9BEA45] dark:text-seda-ink sm:col-span-2 sm:p-8 lg:col-span-4"
             >
               <ArrowUpRight className="h-8 w-8 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden="true" />
               <span className="font-serif text-2xl font-bold leading-[1.1] sm:text-3xl">Partner with us</span>

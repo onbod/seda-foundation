@@ -5,6 +5,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, pageMetadata } from "@/lib/site";
 import { SOCIALS } from "@/components/layout/top-bar";
 import { ContactForm } from "@/components/contact-form";
+import { api } from "@/lib/api";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact Us",
@@ -27,7 +28,20 @@ function InfoRow({ icon, title, children }: { icon: ReactNode; title: string; ch
   );
 }
 
-export default function ContactPage() {
+/** Address lines saved in the CMS settings, or the built-in address if none is set. */
+async function getAddressLines(): Promise<readonly string[]> {
+  try {
+    const { address } = await api.settings.public();
+    const lines = (address ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length) return lines;
+  } catch {
+    // CMS unreachable: use the built-in address.
+  }
+  return CONTACT_ADDRESS;
+}
+
+export default async function ContactPage() {
+  const addressLines = await getAddressLines();
   return (
     <section className="relative overflow-hidden bg-white dark:bg-seda-deep" aria-labelledby="contact-heading">
       {/* Soft green hill behind the form */}
@@ -105,7 +119,7 @@ export default function ContactPage() {
             <InfoRow icon={<MapPin className="h-6 w-6" />} title="Our Address">
               <address className="not-italic">
                 <span className="block">Social and Economic Development for Africa Foundation</span>
-                {CONTACT_ADDRESS.map((line) => (
+                {addressLines.map((line) => (
                   <span key={line} className="block">{line}</span>
                 ))}
               </address>

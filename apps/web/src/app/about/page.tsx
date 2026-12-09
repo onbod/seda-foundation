@@ -12,12 +12,13 @@ import {
   HeartPulse,
   Leaf,
   Lightbulb,
+  MapPin,
   Sprout,
   Target,
   UserRound,
   Users,
 } from "lucide-react";
-import { pageMetadata } from "@/lib/site";
+import { CONTACT_ADDRESS, pageMetadata } from "@/lib/site";
 import { AfricaCollage } from "@/components/africa-collage";
 import { MEMBERS } from "@/content/members";
 
@@ -124,7 +125,7 @@ export default function AboutPage() {
               </Link>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[22rem] sm:max-w-[26rem] lg:col-span-5 lg:max-w-[28rem]">
+          <div className="mx-auto w-full max-w-[16rem] sm:max-w-[20rem] md:max-w-[24rem] lg:col-span-5 lg:max-w-[28rem]">
             <AfricaCollage priority />
           </div>
         </div>
@@ -185,6 +186,13 @@ export default function AboutPage() {
                 We work with communities rather than for them.
               </p>
             </div>
+            <address className="mt-6 flex items-start gap-3 not-italic text-base text-stone-700 sm:text-lg">
+              <MapPin className="mt-0.5 h-6 w-6 shrink-0 text-seda-green" aria-hidden="true" />
+              <span>
+                <span className="font-semibold text-stone-900">Our office: </span>
+                {CONTACT_ADDRESS.join(", ")}
+              </span>
+            </address>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 lg:col-span-6 lg:grid-cols-1">
@@ -269,15 +277,15 @@ export default function AboutPage() {
           <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {MEMBERS.length > 0
               ? MEMBERS.map((m) => (
-                  <li key={m.name} className="overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,59,43,0.08)] ring-1 ring-stone-200/70">
-                    <div className="relative aspect-[4/3] bg-[#F7F9F6]">
+                  <li key={m.name} className="card-lift group overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,59,43,0.08)] ring-1 ring-stone-200/70">
+                    <div className="relative aspect-[4/3] overflow-hidden bg-[#F7F9F6]">
                       {m.photo ? (
                         <Image
                           src={m.photo}
                           alt={`Portrait of ${m.name}`}
                           fill
                           sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 100vw"
-                          className="object-cover object-top"
+                          className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         />
                       ) : (
                         <span className="absolute inset-0 flex items-center justify-center font-serif text-5xl font-extrabold text-seda-deep/70" aria-hidden="true">

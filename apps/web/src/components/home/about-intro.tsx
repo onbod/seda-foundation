@@ -73,7 +73,7 @@ export function AboutIntro() {
         </div>
 
         {/* Africa-shaped collage (outline traced from the SEDA emblem) */}
-        <div className="mx-auto w-full max-w-[26rem] sm:max-w-[30rem] lg:col-span-5 lg:max-w-none">
+        <div className="mx-auto w-full max-w-[17rem] sm:max-w-[22rem] md:max-w-[26rem] lg:col-span-5 lg:max-w-none">
           <AfricaCollage />
         </div>
       </div>

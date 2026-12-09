@@ -475,3 +475,152 @@ html:not(.dark) .on-dark {
 .dark textarea::placeholder { color: rgb(255 255 255 / 0.45); }
 .dark .focus\:border-dbc-green-700:focus,
 .dark .focus\:border-dbc-green-600:focus { border-color: #8FEA20; }
+
+/* ---------- App loading splash (see components/layout/app-loader.tsx) ---------- */
+#app-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+.dark #app-loader { background: #063B2B; }
+html[data-loaded] #app-loader {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.app-loader__spinner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-loader__logo {
+  position: absolute;
+  width: calc(26 * var(--loader-size));
+  height: auto;
+}
+
+.loader {
+  --loader-size: 4px;
+  --color-1: #19A65A; /* brand green */
+  --size: var(--loader-size);
+
+  width: calc(48 * var(--size));
+  height: calc(48 * var(--size));
+  border: calc(5 * var(--size)) solid;
+  border-color: var(--color-1) transparent;
+  border-radius: 50%;
+  display: inline-block;
+  box-sizing: border-box;
+  animation: rotation 1s linear infinite;
+}
+/* Dark mode: brand lime stands out on the deep-green background. */
+.dark .loader { --color-1: #8FEA20; }
+.app-loader__spinner { --loader-size: 4px; }
+@media (max-width: 480px) {
+  .app-loader__spinner, .app-loader__spinner .loader { --loader-size: 3px; }
+}
+
+@keyframes rotation {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ─── Motion ────────────────────────────────────────────────────────────────
+ * Scroll reveals (components/layout/scroll-reveal.tsx), hero entrances and the
+ * scroll progress bar. Everything is opacity/transform only, and all of it is
+ * off when the visitor prefers reduced motion.
+ */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll reveal: elements start slightly lower and transparent, then settle. */
+  .rv,
+  .rv-img {
+    transition:
+      opacity 600ms var(--ease-out-soft) var(--rv-delay, 0ms),
+      transform 700ms var(--ease-out-soft) var(--rv-delay, 0ms);
+  }
+  .rv:not(.rv-in) {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  .rv-img:not(.rv-in) {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  /* Hero entrance, played once the loading screen lifts (html[data-loaded],
+   * set by AppLoader) and on every page the visitor navigates to after that.
+   * "backwards" fill: after the entrance the element's own styles (hover
+   * transforms) apply again. Without JavaScript, data-loaded is never set and
+   * the hero simply shows. */
+  html[data-loaded] [data-hero-item] {
+    animation: hero-rise 700ms var(--ease-out-soft) backwards;
+    animation-delay: calc(150ms + var(--i, 0) * 110ms);
+  }
+  /* Pages with their own hero markup: the block holding the page's <h1>
+   * (eyebrow, headline, intro, buttons) rises in sequence. */
+  html[data-loaded] main :has(> h1:not([data-hero-item])) > :nth-child(-n + 6) {
+    animation: hero-rise 700ms var(--ease-out-soft) backwards;
+    animation-delay: 150ms;
+  }
+  html[data-loaded] main :has(> h1:not([data-hero-item])) > :nth-child(2) { animation-delay: 260ms; }
+  html[data-loaded] main :has(> h1:not([data-hero-item])) > :nth-child(3) { animation-delay: 370ms; }
+  html[data-loaded] main :has(> h1:not([data-hero-item])) > :nth-child(n + 4) { animation-delay: 480ms; }
+  html[data-loaded] [data-hero-media] {
+    animation: hero-settle 900ms var(--ease-out-soft) backwards;
+    animation-delay: calc(250ms + var(--i, 0) * 110ms);
+  }
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-settle {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Scroll progress: 3px lime bar over the top edge of the sticky header. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  background: #8FEA20;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: scroll-progress linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes scroll-progress {
+  to { transform: scaleX(1); }
+}
+
+/* Card hover: a small lift with a soft shadow (used on cards without an image zoom of their own). */
+.card-lift {
+  transition: transform 300ms var(--ease-out-soft), box-shadow 300ms var(--ease-out-soft);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-lift:hover,
+  .card-lift:focus-within {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -20px rgba(6, 59, 43, 0.35);
+  }
+}

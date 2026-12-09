@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { Heart, MapPin } from "lucide-react";
+import { CONTACT_ADDRESS } from "@/lib/site";
 import { useState } from "react";
 import { api } from "@/lib/api";
 
@@ -60,6 +61,14 @@ export function Footer() {
               Social and Economic Development for Africa Foundation (SEDA). Reach us through our{" "}
               <Link href="/contact" className="font-semibold text-white underline underline-offset-4">contact form</Link>.
             </p>
+            <address className="mt-4 flex items-start gap-2 text-sm not-italic text-dbc-earth-200">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-dbc-gold-300" aria-hidden="true" />
+              <span>
+                {CONTACT_ADDRESS.map((line) => (
+                  <span key={line} className="block">{line}</span>
+                ))}
+              </span>
+            </address>
             <Link
               href="/donate"
               className="btn btn-primary btn-sm mt-6"

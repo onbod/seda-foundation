@@ -210,7 +210,7 @@ export function Header() {
                     aria-current={pathname === item.href ? "page" : undefined}
                     aria-controls={item.columns ? panelId : undefined}
                     aria-expanded={item.columns ? activeMenu === item.label : undefined}
-                    className={`relative flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-base font-semibold transition-colors xl:px-4 xl:text-lg ${
+                    className={`group/nav relative flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-base font-semibold transition-colors xl:px-4 xl:text-lg ${
                       isActive
                         ? "text-seda-deep dark:text-seda-lime"
                         : "text-seda-deep/80 hover:text-seda-deep dark:text-white dark:hover:text-seda-lime"
@@ -225,9 +225,13 @@ export function Header() {
                         }`}
                       />
                     )}
-                    {isActive && (
-                      <span className="absolute inset-x-3 -bottom-1 h-1 rounded-full bg-seda-lime xl:inset-x-4" aria-hidden="true" />
-                    )}
+                    {/* Active page: full lime bar. Others: the bar grows in on hover/focus. */}
+                    <span
+                      className={`absolute inset-x-3 -bottom-1 h-1 origin-left rounded-full bg-seda-lime transition-transform duration-300 ease-out motion-reduce:transition-none xl:inset-x-4 ${
+                        isActive ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100 group-focus-visible/nav:scale-x-100"
+                      }`}
+                      aria-hidden="true"
+                    />
                   </Link>
 
                   {item.columns && activeMenu === item.label && (

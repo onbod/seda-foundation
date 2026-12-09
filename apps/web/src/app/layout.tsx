@@ -4,6 +4,9 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { TopBar } from "@/components/layout/top-bar";
 import { Footer } from "@/components/layout/footer";
+import { AppLoader } from "@/components/layout/app-loader";
+import { ScrollProgress } from "@/components/layout/scroll-progress";
+import { ScrollReveal } from "@/components/layout/scroll-reveal";
 import { api } from "@/lib/api";
 import { SITE_NAME, SITE_SHORT_NAME, SITE_URL, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, LOGO_SRC } from "@/lib/site";
 
@@ -67,8 +70,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{if(localStorage.getItem("seda-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`,
           }}
         />
+        <noscript>
+          <style>{`#app-loader{display:none}`}</style>
+        </noscript>
       </head>
       <body className="flex min-h-screen flex-col font-sans">
+        <AppLoader />
+        <ScrollProgress />
+        <ScrollReveal />
         <a
           href="#main"
           className="sr-only z-[100] rounded-md bg-dbc-gold-500 px-4 py-3 font-semibold text-dbc-green-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

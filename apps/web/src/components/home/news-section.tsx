@@ -50,7 +50,7 @@ export function NewsCard({ item, stacked = false, headingLevel = "h3" }: { item:
   const s = toSlide(item);
   const H = headingLevel;
   return (
-    <article className={`group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white p-2.5 shadow-[0_8px_28px_rgba(3,39,30,0.08)] ring-1 ring-stone-200/70 transition-shadow hover:shadow-[0_12px_32px_rgba(3,39,30,0.14)] dark:bg-white/5 ${stacked ? "" : "lg:flex-row"}`}>
+    <article className={`card-lift group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white p-2.5 shadow-[0_8px_28px_rgba(3,39,30,0.08)] ring-1 ring-stone-200/70 transition-shadow hover:shadow-[0_12px_32px_rgba(3,39,30,0.14)] dark:bg-white/5 ${stacked ? "" : "lg:flex-row"}`}>
       <div className={`relative aspect-[16/10] shrink-0 overflow-hidden rounded-xl ${stacked ? "" : "lg:aspect-auto lg:w-[40%]"}`}>
         <EditorialImage src={s.image} alt={s.imageAlt} sizes="(min-width: 1024px) 240px, (min-width: 640px) 50vw, 100vw" hover />
         {s.date && (

@@ -51,11 +51,11 @@ function panelBox(poly: Pt[]) {
 
 /**
  * Africa-shaped photo collage (outline traced from the SEDA emblem), with a
- * white outline and soft shadow. Size it with the wrapper's width.
+ * bright brand-lime outline and soft shadow. Size it with the wrapper's width.
  */
 export function AfricaCollage({ priority = false }: { priority?: boolean }) {
   return (
-    <div className="[filter:drop-shadow(0_0_1.5px_#fff)_drop-shadow(0_0_1.5px_#fff)_drop-shadow(0_0_1.5px_#fff)_drop-shadow(0_0_14px_rgba(255,255,255,0.25))_drop-shadow(0_20px_30px_rgba(0,0,0,0.35))]">
+    <div className="[filter:drop-shadow(0_0_1.5px_#8FEA20)_drop-shadow(0_0_1.5px_#8FEA20)_drop-shadow(0_0_1.5px_#8FEA20)_drop-shadow(0_0_14px_rgba(143,234,32,0.3))_drop-shadow(0_20px_30px_rgba(0,0,0,0.35))]">
       <div
         className="relative aspect-[930/1022] w-full bg-white"
         style={{

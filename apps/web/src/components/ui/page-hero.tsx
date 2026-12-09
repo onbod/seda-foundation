@@ -25,6 +25,7 @@ export function PageHero({
   const back = backHref && (
     <Link
       href={backHref}
+      data-hero-item
       className="inline-flex min-h-[44px] items-center gap-2 text-sm text-dbc-earth-100 transition-colors hover:text-white"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {backLabel}
@@ -49,11 +50,11 @@ export function PageHero({
         />
         <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20">
           {back}
-          <h1 className={`${back ? "mt-4" : ""} text-display-xl max-w-4xl text-balance font-serif`}>{title}</h1>
+          <h1 data-hero-item style={{ "--i": 1 } as React.CSSProperties} className={`${back ? "mt-4" : ""} text-display-xl max-w-4xl text-balance font-serif`}>{title}</h1>
           {description && (
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-dbc-earth-100 sm:text-lg">{description}</p>
+            <p data-hero-item style={{ "--i": 2 } as React.CSSProperties} className="mt-6 max-w-2xl text-base leading-relaxed text-dbc-earth-100 sm:text-lg">{description}</p>
           )}
-          {children}
+          {children && <div data-hero-item style={{ "--i": 3 } as React.CSSProperties}>{children}</div>}
         </div>
       </section>
     );
@@ -63,15 +64,15 @@ export function PageHero({
     <section className="relative overflow-hidden bg-dbc-green-950 py-16 text-white sm:py-24">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
         {back}
-        <h1 className={`${backHref ? "mt-2" : ""} text-display-lg text-balance font-serif`}>
+        <h1 data-hero-item style={{ "--i": 1 } as React.CSSProperties} className={`${backHref ? "mt-2" : ""} text-display-lg text-balance font-serif`}>
           {title}
         </h1>
         {description && (
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-dbc-earth-100 sm:text-lg">
+          <p data-hero-item style={{ "--i": 2 } as React.CSSProperties} className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-dbc-earth-100 sm:text-lg">
             {description}
           </p>
         )}
-        {children}
+        {children && <div data-hero-item style={{ "--i": 3 } as React.CSSProperties}>{children}</div>}
       </div>
     </section>
   );
