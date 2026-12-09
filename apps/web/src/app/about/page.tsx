@@ -274,18 +274,18 @@ export default function AboutPage() {
             and values.
           </p>
 
-          <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:gap-7">
             {MEMBERS.length > 0
               ? MEMBERS.map((m) => (
                   <li key={m.name} className="card-lift group overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,59,43,0.08)] ring-1 ring-stone-200/70">
-                    <div className="relative aspect-[4/3] overflow-hidden bg-[#F7F9F6]">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#F7F9F6]">
                       {m.photo ? (
                         <Image
                           src={m.photo}
                           alt={`Portrait of ${m.name}`}
                           fill
-                          sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 100vw"
-                          className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 50vw"
+                          className="object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         />
                       ) : (
                         <span className="absolute inset-0 flex items-center justify-center font-serif text-5xl font-extrabold text-seda-deep/70" aria-hidden="true">
@@ -293,16 +293,16 @@ export default function AboutPage() {
                         </span>
                       )}
                     </div>
-                    <div className="p-5 text-center">
-                      <h3 className="font-serif text-lg font-extrabold text-stone-900">{m.name}</h3>
-                      <p className="mt-1 text-sm font-semibold text-seda-green">{m.role}</p>
+                    <div className="px-4 py-5 text-center sm:px-6 sm:py-6">
+                      <h3 className="font-serif text-lg font-extrabold leading-snug text-stone-900 sm:text-xl">{m.name}</h3>
+                      <p className="mt-1.5 text-sm font-semibold text-seda-green sm:text-base">{m.role}</p>
                       {m.bio && <p className="mt-3 text-sm leading-relaxed text-stone-700">{m.bio}</p>}
                     </div>
                   </li>
                 ))
               : Array.from({ length: BOARD_PLACEHOLDERS }, (_, i) => (
                   <li key={i} className="overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 bg-white">
-                    <div className="flex aspect-[4/3] items-center justify-center bg-[#F7F9F6] dark:bg-white/5">
+                    <div className="flex aspect-[4/5] items-center justify-center bg-[#F7F9F6] dark:bg-white/5">
                       <UserRound className="h-16 w-16 text-stone-400" strokeWidth={1.25} aria-hidden="true" />
                     </div>
                     <div className="p-5 text-center">
