@@ -1,5 +1,16 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const API_PREFIX = "/api/v1";
+
+/**
+ * Where the API lives. On the server, use the private Vercel service binding
+ * (BACKEND_URL, injected at runtime). In the browser, the API is served from
+ * this same origin under /api, unless NEXT_PUBLIC_API_URL points elsewhere.
+ */
+function apiBase(): string {
+  if (typeof window === "undefined") {
+    return process.env.BACKEND_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+  }
+  return process.env.NEXT_PUBLIC_API_URL ?? window.location.origin;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -33,7 +44,7 @@ export async function apiFetch<T>(
   options: FetchOptions = {},
 ): Promise<T> {
   const { params, ...init } = options;
-  const url = new URL(`${API_URL}${API_PREFIX}${path}`);
+  const url = new URL(`${apiBase().replace(/\/+$/, "")}${API_PREFIX}${path}`);
   if (params) {
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));

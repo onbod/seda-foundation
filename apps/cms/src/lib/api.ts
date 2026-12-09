@@ -1,4 +1,11 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// The CMS is served under /cms (see next.config.ts basePath).
+export const BASE_PATH = "/cms";
+
+/** The API is served from this same origin under /api unless NEXT_PUBLIC_API_URL says otherwise. */
+function apiBase(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
+  return typeof window === "undefined" ? "http://localhost:4000" : window.location.origin;
+}
 const API_PREFIX = "/api/v1";
 
 export class ApiError extends Error {
@@ -17,7 +24,7 @@ interface FetchOptions extends RequestInit {
 
 export async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
   const { params, ...init } = options;
-  const url = new URL(`${API_URL}${API_PREFIX}${path}`);
+  const url = new URL(`${apiBase().replace(/\/+$/, "")}${API_PREFIX}${path}`);
   if (params) {
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
@@ -33,7 +40,7 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
   });
 
   if (res.status === 401 && typeof window !== "undefined" && !path.startsWith("/auth")) {
-    window.location.href = "/login";
+    window.location.href = `${BASE_PATH}/login`;
     throw new ApiError(401, "UNAUTHORIZED", "Session expired");
   }
 

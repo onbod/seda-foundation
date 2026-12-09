@@ -1,50 +1,49 @@
 import { NestFactory } from "@nestjs/core";
-import {
-  FastifyAdapter,
-  NestFastifyApplication,
-} from "@nestjs/platform-fastify";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import helmet from "@fastify/helmet";
-import cookie from "@fastify/cookie";
-import multipart from "@fastify/multipart";
-import fastifyStatic from "@fastify/static";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
 import { mkdirSync } from "node:fs";
-import { MAX_UPLOAD_BYTES, UPLOAD_ROUTE, uploadDir } from "./media/media-storage";
+import { UPLOAD_ROUTE, uploadDir, useBlobStorage } from "./media/media-storage";
 import { AppModule } from "./app.module";
 import { ApiExceptionFilter } from "./common/filters/api-exception.filter";
 import { TransformInterceptor } from "./common/interceptors/transform.interceptor";
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
-    new FastifyAdapter({
-      logger: process.env.NODE_ENV !== "test",
-      trustProxy: true,
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    // Body parsers are registered below with the limits the API needs.
+    bodyParser: false,
+  });
+  app.set("trust proxy", true);
+  app.disable("x-powered-by");
+
+  // Express defaults to a 100 KB JSON limit; keep the 1 MB the API had
+  // under Fastify so long news and story bodies still fit.
+  app.useBodyParser("json", { limit: "1mb" });
+  app.useBodyParser("urlencoded", { limit: "1mb", extended: true });
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: false, // API only; CSP handled by frontends
+      // Uploaded images are shown on the website and CMS (other origins).
+      crossOriginResourcePolicy: { policy: "cross-origin" },
     }),
   );
+  app.use(cookieParser());
 
-  await app.register(helmet, {
-    contentSecurityPolicy: false, // API only; CSP handled by frontends
-    // Uploaded images are shown on the website and CMS (other origins).
-    crossOriginResourcePolicy: { policy: "cross-origin" },
-  });
-  await app.register(cookie);
-  await app.register(multipart, {
-    limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
-  });
-
-  // Uploaded media, served publicly (outside the /api/v1 prefix).
-  mkdirSync(uploadDir(), { recursive: true });
-  await app.register(fastifyStatic, {
-    root: uploadDir(),
-    prefix: UPLOAD_ROUTE,
-    decorateReply: false,
-    index: false,
-    list: false,
-    dotfiles: "deny",
-    immutable: true,
-    maxAge: "365d",
-  });
+  // Locally stored uploads, served publicly (outside the /api/v1 prefix).
+  // With Vercel Blob the files have their own public URLs, and the function
+  // filesystem is read-only, so skip creating and serving the folder.
+  if (!useBlobStorage()) {
+    mkdirSync(uploadDir(), { recursive: true });
+    app.useStaticAssets(uploadDir(), {
+      prefix: UPLOAD_ROUTE,
+      index: false,
+      dotfiles: "deny",
+      immutable: true,
+      maxAge: "365d",
+    });
+  }
 
   app.setGlobalPrefix("api/v1");
   app.enableCors({

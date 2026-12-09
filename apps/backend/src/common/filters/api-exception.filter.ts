@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from "@nestjs/common";
-import { FastifyReply } from "fastify";
+import type { Response } from "express";
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
@@ -14,7 +14,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
-    const reply = ctx.getResponse<FastifyReply>();
+    const reply = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = "Internal server error";
@@ -38,9 +38,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
       if (code === "INTERNAL_ERROR") code = HttpStatus[status] ?? code;
     } else if (exception instanceof Error) {
       message = exception.message;
-      // Fastify and its plugins (multipart, static files) report client
-      // errors such as "file too large" or "forbidden path" via statusCode.
-      const sc = (exception as { statusCode?: unknown }).statusCode;
+      // Express middleware (body-parser, static files) reports client errors
+      // such as "payload too large" or "malformed JSON" via status/statusCode.
+      const e = exception as { statusCode?: unknown; status?: unknown };
+      const sc = typeof e.statusCode === "number" ? e.statusCode : e.status;
       if (typeof sc === "number" && sc >= 400 && sc < 500) {
         status = sc;
         code = HttpStatus[sc] ?? "BAD_REQUEST";
@@ -59,7 +60,11 @@ export class ApiExceptionFilter implements ExceptionFilter {
       }
     }
 
-    void reply.status(status).send({
+    if (status === HttpStatus.PAYLOAD_TOO_LARGE && message === "File too large") {
+      message = "Images must be 10 MB or smaller";
+    }
+
+    reply.status(status).json({
       success: false,
       message,
       code,

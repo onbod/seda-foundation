@@ -1,16 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { del, put } from "@vercel/blob";
 
 /**
- * Local-disk storage for uploaded media. Files are written under UPLOAD_DIR
- * (default ./uploads next to the API) and served publicly at /uploads/... by
- * the API itself (see main.ts).
+ * Storage for uploaded media.
  *
- * In production the folder must be on persistent storage (for example a
- * Render persistent disk mounted at UPLOAD_DIR), otherwise uploads are lost
- * when the service restarts or redeploys.
+ * - On Vercel (BLOB_READ_WRITE_TOKEN set): files go to Vercel Blob, because a
+ *   function's filesystem is temporary. The storageKey is the blob's URL.
+ * - Otherwise: files are written under UPLOAD_DIR (default ./uploads next to
+ *   the API) and served at /uploads/... by the API itself (see main.ts).
  */
+export function useBlobStorage(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
 
 export const UPLOAD_ROUTE = "/uploads/";
 
@@ -38,6 +41,15 @@ export async function saveFile(buffer: Buffer, mimeType: string) {
   const now = new Date();
   const dir = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
   const filename = `${randomUUID()}.${ext}`;
+  if (useBlobStorage()) {
+    const blob = await put(`uploads/${dir}/${filename}`, buffer, {
+      access: "public",
+      contentType: mimeType,
+      addRandomSuffix: false,
+      cacheControlMaxAge: 60 * 60 * 24 * 365,
+    });
+    return { storageKey: blob.url, filename, url: blob.url };
+  }
   const storageKey = `${dir}/${filename}`;
   await mkdir(path.join(uploadDir(), dir), { recursive: true });
   await writeFile(path.join(uploadDir(), storageKey), buffer);
@@ -45,6 +57,11 @@ export async function saveFile(buffer: Buffer, mimeType: string) {
 }
 
 export async function deleteFile(storageKey: string) {
+  // Blob uploads store their full URL as the key.
+  if (/^https?:\/\//.test(storageKey)) {
+    if (useBlobStorage()) await del(storageKey).catch(() => undefined);
+    return;
+  }
   // Only ever delete inside the upload folder.
   const target = path.resolve(uploadDir(), storageKey);
   if (!target.startsWith(uploadDir() + path.sep)) return;

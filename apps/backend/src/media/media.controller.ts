@@ -8,16 +8,17 @@ import {
   Patch,
   Post,
   Query,
-  Req,
   BadRequestException,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
-import type { FastifyRequest } from "fastify";
-import type { MultipartFile } from "@fastify/multipart";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiTags } from "@nestjs/swagger";
 import { mediaSchema } from "@dbc/validation";
 import type { MediaInput } from "@dbc/validation";
 import { MediaService } from "./media.service";
+import { MAX_UPLOAD_BYTES } from "./media-storage";
 import { CurrentUser, Roles, type AuthUser } from "../common/decorators";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../common/guards/roles.guard";
@@ -60,23 +61,21 @@ export class MediaController {
    * "altText", "caption" and "folderId" fields.
    */
   @Post("upload")
-  async upload(@Req() req: FastifyRequest, @CurrentUser() user: AuthUser) {
-    if (!req.isMultipart()) throw new BadRequestException("Send the image as multipart/form-data");
-    let file: { buffer: Buffer; mimeType: string; originalName: string } | null = null;
-    const fields: Record<string, string> = {};
-    for await (const part of req.parts()) {
-      if (part.type === "file") {
-        const f = part as MultipartFile;
-        const buffer = await f.toBuffer();
-        if (f.file.truncated) throw new BadRequestException("Images must be 10 MB or smaller");
-        if (!file) file = { buffer, mimeType: f.mimetype, originalName: f.filename };
-      } else {
-        fields[part.fieldname] = String((part as { value: unknown }).value ?? "");
-      }
-    }
-    if (!file) throw new BadRequestException("No file was uploaded");
+  @UseInterceptors(
+    FileInterceptor("file", {
+      // No storage option: multer keeps the file in memory (file.buffer).
+      // Oversized files fail with 413, reported as "Images must be 10 MB or smaller".
+      limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+    }),
+  )
+  async upload(
+    @UploadedFile() upload: Express.Multer.File | undefined,
+    @Body() fields: Record<string, string | undefined>,
+    @CurrentUser() user: AuthUser,
+  ) {
+    if (!upload) throw new BadRequestException("No file was uploaded");
     return this.media.upload(
-      file,
+      { buffer: upload.buffer, mimeType: upload.mimetype, originalName: upload.originalname },
       { altText: fields.altText, caption: fields.caption, folderId: fields.folderId || null },
       user.id,
     );

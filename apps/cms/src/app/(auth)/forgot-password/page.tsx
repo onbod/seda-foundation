@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { authApi } from "@/lib/admin-api";
+import Link from "next/link";
 import { Heart } from "lucide-react";
 
 export default function ForgotPasswordPage() {
@@ -45,7 +46,7 @@ export default function ForgotPasswordPage() {
           </form>
         )}
         <p className="mt-6 text-center text-xs text-stone-400">
-          <a href="/login" className="hover:text-dbc-green-700">Back to sign in</a>
+          <Link href="/login" className="hover:text-dbc-green-700">Back to sign in</Link>
         </p>
       </div>
     </div>

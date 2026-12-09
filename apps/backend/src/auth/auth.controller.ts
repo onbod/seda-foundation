@@ -10,7 +10,7 @@ import {
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { Request, Response } from "express";
 import {
   changePasswordSchema,
   forgotPasswordSchema,
@@ -32,24 +32,24 @@ const isProd = process.env.NODE_ENV === "production";
 export class AuthController {
   constructor(private auth: AuthService) {}
 
-  private setCookies(reply: FastifyReply, accessToken: string, refreshToken: string) {
-    reply.setCookie(ACCESS_COOKIE, accessToken, {
+  private setCookies(reply: Response, accessToken: string, refreshToken: string) {
+    reply.cookie(ACCESS_COOKIE, accessToken, {
       httpOnly: true,
       secure: isProd,
       sameSite: "lax",
       path: "/",
-      maxAge: 15 * 60,
+      maxAge: 15 * 60 * 1000, // Express takes milliseconds
     });
-    reply.setCookie(REFRESH_COOKIE, refreshToken, {
+    reply.cookie(REFRESH_COOKIE, refreshToken, {
       httpOnly: true,
       secure: isProd,
       sameSite: "lax",
       path: "/api/v1/auth",
-      maxAge: 7 * 24 * 60 * 60,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
   }
 
-  private clearCookies(reply: FastifyReply) {
+  private clearCookies(reply: Response) {
     reply.clearCookie(ACCESS_COOKIE, { path: "/" });
     reply.clearCookie(REFRESH_COOKIE, { path: "/api/v1/auth" });
   }
@@ -59,7 +59,7 @@ export class AuthController {
   @Post("login")
   async login(
     @Body(new ZodValidationPipe(loginSchema)) body: { email: string; password: string },
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Res({ passthrough: true }) reply: Response,
   ) {
     const result = await this.auth.login(body.email, body.password);
     this.setCookies(reply, result.tokens.accessToken, result.tokens.refreshToken);
@@ -70,8 +70,8 @@ export class AuthController {
   @Post("refresh")
   async refresh(
     @Body(new ZodValidationPipe(refreshSchema)) body: { refreshToken: string },
-    @Req() req: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response,
   ) {
     const token =
       body.refreshToken ??
@@ -85,8 +85,8 @@ export class AuthController {
   @Post("logout")
   async logout(
     @Body() body: { refreshToken?: string },
-    @Req() req: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response,
   ) {
     const token = body.refreshToken ?? (req.cookies?.[REFRESH_COOKIE] as string | undefined);
     if (token) await this.auth.logout(token);
