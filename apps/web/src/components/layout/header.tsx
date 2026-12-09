@@ -46,19 +46,19 @@ const nav: NavItem[] = [
         links: [
           { href: "/impact", label: "Our Impact" },
           { href: "/stories", label: "Stories" },
-          { href: "/news", label: "News" },
           { href: "/donate", label: "Donate" },
         ],
       },
     ],
   },
   { href: "/our-work", label: "Our Approach" },
+  { href: "/news", label: "News & Updates" },
   { href: "/contact", label: "Contact" },
 ];
 
 /** Section paths that belong to a top-level item but don't share its prefix. */
 const SECTION_ALIASES: Record<string, string[]> = {
-  "/our-work": ["/impact", "/stories", "/news", "/donate"],
+  "/our-work": ["/impact", "/stories", "/donate"],
 };
 
 function inSection(pathname: string, href: string) {
