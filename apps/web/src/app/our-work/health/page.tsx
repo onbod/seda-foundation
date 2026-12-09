@@ -5,72 +5,161 @@ import { ProgrammePage } from "@/components/programme-page";
 export const metadata: Metadata = pageMetadata({
   title: "Health",
   description:
-    "Health is one of SEDA's five focus areas: supporting community health, nutrition and access to care.",
+    "SEDA boosts the healthcare sector of Sierra Leone: improving community wellbeing, with particular attention to vulnerable populations and underserved communities.",
   path: "/our-work/health",
 });
 
 /**
- * Health: one of SEDA's five focus areas. This describes the area,
- * not confirmed programmes: add project details only once SEDA confirms them.
+ * Health: one of SEDA's five focus areas. Text from SEDA's statement
+ * "SEDA Boosts Healthcare Sector of Sierra Leone".
  */
 export default function HealthPage() {
   return (
     <ProgrammePage
       title="Health"
-      intro="Healthy people build healthy communities. SEDA's focus is on community health, nutrition and access to care."
+      intro="SEDA boosts the healthcare sector of Sierra Leone, improving the wellbeing of communities with particular attention to vulnerable populations and underserved communities."
       heroImage={{ src: "/images/focus-areas/health.jpg", position: "object-[50%_45%]" }}
       sections={[
         {
-          heading: "Our focus",
+          heading: "Our commitment to health",
           image: { src: "/images/focus-areas/social-services.jpg", alt: "A health worker caring for a mother and her baby" },
           body: (
             <>
               <p>
-                Health is one of the five focus areas of the Social and Economic
-                Development for Africa Foundation (SEDA), alongside its work across
-                Agriculture, Education, Energy and Social Services.
+                The Social and Economic Development for Africa Foundation (SEDA) is strengthening its commitment to
+                improving the wellbeing of communities across Sierra Leone through its focus on healthcare
+                development, with particular attention to vulnerable populations and underserved communities.
               </p>
-              <p>Good health underpins learning, livelihoods and every other part of a community&apos;s development.</p>
+              <p>
+                Through its community-based development approach, the organisation recognises that access to quality
+                and affordable healthcare is fundamental to human development, poverty reduction and the overall
+                wellbeing of society.
+              </p>
+              <p>
+                SEDA is committed to supporting efforts aimed at improving healthcare delivery, promoting public health
+                awareness and strengthening community participation in addressing health-related challenges across the
+                country.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "The challenge",
+          body: (
+            <>
+              <p>
+                The organisation&apos;s health sector engagement is informed by the understanding that many
+                communities, particularly those in remote rural areas, continue to experience difficulties accessing
+                essential healthcare services. Challenges such as inadequate medical supplies, limited health
+                infrastructure, insufficient public health awareness and financial constraints continue to affect
+                vulnerable families.
+              </p>
+              <p>
+                For communities across Sierra Leone, strengthening primary healthcare remains particularly important.
+                Peripheral health units and community-level health services serve as the first point of contact for
+                many rural families seeking medical attention.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "A comprehensive approach",
+          image: { src: "/images/about/community-development.jpg", alt: "Schoolchildren washing their hands at a row of water taps" },
+          body: (
+            <>
+              <p>
+                SEDA believes that improving healthcare requires a comprehensive approach that goes beyond the provision
+                of medical services. It also involves educating communities about disease prevention, encouraging
+                healthy practices, promoting maternal and child health and supporting initiatives that bring essential
+                health information closer to ordinary people.
+              </p>
+              <p>
+                The organisation also recognises the importance of preventive healthcare, noting that public awareness,
+                early detection of illnesses, proper sanitation, environmental cleanliness and responsible health
+                practices can significantly reduce the burden of preventable diseases.
+              </p>
             </>
           ),
         },
         {
           heading: "Areas of attention",
-          image: { src: "/images/development/water-sanitation.jpg", alt: "A child drinking from a community water tap" },
-          points: ["Community health", "Nutrition", "Access to care"],
+          image: { src: "/images/development/women-empowerment.jpg", alt: "Women and children seated together at a community gathering" },
+          points: [
+            "Maternal and child health",
+            "Disease prevention and public health awareness",
+            "Preventive healthcare: early detection, sanitation and environmental cleanliness",
+            "Primary healthcare and community-level health services",
+            "Support for women, children, young people, elderly persons and other vulnerable groups",
+          ],
         },
         {
-          heading: "Our approach",
-          image: { src: "/images/development/women-empowerment.jpg", alt: "Women and children seated together at a community gathering" },
+          heading: "Working in partnership",
+          image: { src: "/images/partnerships/stakeholder-meeting.jpg", alt: "Facilitators sitting with a mother and her children in a village" },
           body: (
             <>
               <p>
-                In line with our mission, SEDA designs and delivers programmes that
-                strengthen livelihoods, build institutional and community capacity,
-                and promote inclusive social and economic development.
+                As part of its broader development vision, SEDA seeks to work with community leaders, healthcare
+                professionals, local authorities, civil society organisations and relevant government institutions to
+                identify health priorities and promote sustainable interventions that respond to the needs of local
+                populations.
               </p>
               <p>
-                Details of specific programmes in this focus area will be published
-                here as they are confirmed.
+                Particular attention is given to women, children, young people, elderly persons and other vulnerable
+                groups who may face additional barriers in accessing healthcare.
+              </p>
+              <p>
+                SEDA&apos;s development philosophy therefore places importance on community involvement and partnerships
+                that can help strengthen local healthcare systems and improve access to essential health information and
+                services. The organisation believes that meaningful progress in the health sector requires sustained
+                collaboration between government, development partners, healthcare institutions and grassroots
+                organisations.
               </p>
             </>
           ),
         },
         {
-          heading: "Working together",
-          image: { src: "/images/partnerships/workshop.jpg", alt: "A community gathering at a solar installation" },
+          heading: "Healthy communities, stronger futures",
           body: (
-            <p>
-              SEDA welcomes partnership and collaboration with organisations,
-              institutions and communities that share its commitment to better
-              health for all.
-            </p>
+            <>
+              <p>
+                Speaking on the organisation&apos;s commitment to community wellbeing, the Country Director underscored
+                the importance of making healthcare a central component of sustainable development. He emphasised that
+                healthy communities are better positioned to pursue education, engage in productive economic activities
+                and contribute to national development. He further highlighted the need for collective responsibility
+                in addressing healthcare challenges, particularly those affecting disadvantaged communities.
+              </p>
+              <p>
+                SEDA&apos;s commitment to healthcare development also complements Sierra Leone&apos;s broader human
+                capital development priorities, which recognise health as an essential foundation for national
+                productivity and economic transformation.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "A healthier Sierra Leone",
+          body: (
+            <>
+              <p>
+                By promoting community participation, health awareness and support for vulnerable populations, SEDA
+                seeks to contribute to a healthier society in which access to essential healthcare is not determined by
+                geographical location or economic circumstances.
+              </p>
+              <p>
+                Ultimately, the organisation&apos;s nationwide development vision is centred on improving lives,
+                strengthening communities and creating sustainable opportunities for all.
+              </p>
+              <p>
+                For SEDA, investing in healthcare is an investment in human dignity, stronger families, productive
+                communities and a healthier Sierra Leone.
+              </p>
+            </>
           ),
         },
       ]}
       cta={{
         title: "Partner with us",
-        description: "Work with SEDA to advance community health and well-being.",
+        description: "Work with SEDA to strengthen healthcare and community wellbeing across Sierra Leone.",
         linkText: "Partner With Us",
         linkHref: "/get-involved",
       }}

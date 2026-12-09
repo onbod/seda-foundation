@@ -3,17 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
   Building2,
-  ChartColumnIncreasing,
   Earth,
   Flag,
+  GraduationCap,
   Handshake,
   Heart,
   HeartPulse,
-  Leaf,
   Lightbulb,
   MapPin,
+  Recycle,
+  Scale,
+  ShieldCheck,
   Sprout,
+  Sun,
   Target,
   Users,
 } from "lucide-react";
@@ -24,15 +28,15 @@ import { BoardGrid } from "@/components/board-members";
 export const metadata: Metadata = pageMetadata({
   title: "About Us",
   description:
-    "About the Social and Economic Development for Africa Foundation (SEDA): who we are, our vision and mission, what we seek to achieve, our approach and our board.",
+    "Social and Economic Development for Africa (SEDA) is a non-governmental, non-profit organisation advancing sustainable social and economic development in Sierra Leone and across Africa since 2017.",
   path: "/about",
 });
 
-/** Approved wording (design.json → website_content). */
+/** Wording from the SEDA organisational profile. */
 const VISION =
   "A Sierra Leone, and wider Africa, in which communities are empowered to achieve sustainable social and economic well-being.";
 const MISSION =
-  "To design and deliver programmes that strengthen livelihoods, build institutional and community capacity, and promote inclusive social and economic development across the communities in which the Foundation operates.";
+  "To design and deliver programmes that strengthen livelihoods, build institutional and community capacity, and promote inclusive social and economic development across the communities in which we operate.";
 
 /** Photo gallery. These photographs illustrate SEDA's focus areas; they are not records of SEDA projects. */
 const GALLERY = {
@@ -49,24 +53,55 @@ const GALLERY = {
   ],
 };
 
-/**
- * Development objectives, drawn from SEDA's mission, vision, focus areas and values.
- * Confirm the final wording with SEDA before launch.
- */
-const OBJECTIVES = [
-  { icon: Sprout, title: "Sustainable Livelihoods", body: "Strengthen livelihoods and economic opportunity in the communities we serve." },
-  { icon: Building2, title: "Community & Institutional Capacity", body: "Build the capacity of communities and local institutions to lead their own development." },
-  { icon: Handshake, title: "Strategic Partnerships", body: "Work with communities, institutions and organisations towards shared goals." },
-  { icon: Lightbulb, title: "Research & Innovation", body: "Learn from evidence and new ideas to improve how development is delivered." },
-  { icon: HeartPulse, title: "Social Well-being", body: "Support social services that help communities live well." },
-  { icon: Earth, title: "Inclusive African Development", body: "Promote inclusive social and economic development across Africa." },
+/** The six interconnected development areas. */
+const AREAS = [
+  {
+    icon: Sprout,
+    title: "Agriculture and Food Security",
+    body: "Supporting farmers, agricultural enterprises and rural communities through sustainable farming, modern agricultural practices, food security initiatives, agribusiness development and improved access to markets.",
+  },
+  {
+    icon: GraduationCap,
+    title: "Education and Skills Development",
+    body: "Promoting access to quality and inclusive education through educational support, scholarships, vocational training, digital literacy, skills development and improved learning facilities.",
+  },
+  {
+    icon: HeartPulse,
+    title: "Health and Well-being",
+    body: "Supporting community healthcare, disease prevention, maternal and child health, health education, nutrition, sanitation and improved access to essential healthcare services.",
+  },
+  {
+    icon: Sun,
+    title: "Energy and Renewable Solutions",
+    body: "Promoting access to affordable, reliable and sustainable energy through renewable energy solutions, solar power, rural electrification, clean cooking and energy-efficient technologies.",
+  },
+  {
+    icon: Users,
+    title: "Social Services and Community Development",
+    body: "Empowering women, young people and vulnerable populations through social protection, community support, youth development, gender equality and improved access to essential services.",
+  },
+  {
+    icon: Building2,
+    title: "Infrastructure and Institutional Development",
+    body: "Supporting community infrastructure, institutional strengthening, capacity building and development initiatives that improve public services and local economic opportunities.",
+  },
 ];
 
 const PRINCIPLES = [
-  { icon: Users, title: "People-Centred", body: "Improving lives and creating opportunities." },
-  { icon: Leaf, title: "Sustainable", body: "Solutions for long-term and resilient impact." },
-  { icon: ChartColumnIncreasing, title: "Impact-Driven", body: "Focused on lasting change in communities." },
-  { icon: Handshake, title: "Collaborative", body: "Working with communities, institutions and partners." },
+  { icon: Users, title: "Community empowerment", body: "Placing communities at the centre of development planning and implementation." },
+  { icon: Recycle, title: "Sustainable solutions", body: "Promoting initiatives that create lasting social, economic and environmental benefits." },
+  { icon: Handshake, title: "Partnerships", body: "Working with institutions and stakeholders to maximise resources and development impact." },
+  { icon: Building2, title: "Capacity building", body: "Strengthening individuals, communities and institutions to manage their own development." },
+  { icon: Lightbulb, title: "Innovation", body: "Encouraging new ideas, technology and practical solutions to development challenges." },
+  { icon: ShieldCheck, title: "Accountability", body: "Maintaining transparency, integrity and responsible management of resources." },
+];
+
+const VALUES = [
+  { icon: ShieldCheck, title: "Integrity", body: "Acting honestly, ethically and transparently." },
+  { icon: Users, title: "Inclusion", body: "Promoting equal opportunities and non-discrimination." },
+  { icon: Scale, title: "Accountability", body: "Remaining responsible to communities, partners and stakeholders." },
+  { icon: Award, title: "Excellence", body: "Pursuing professionalism and high standards in our work." },
+  { icon: Handshake, title: "Partnership", body: "Building strong and meaningful development relationships." },
 ];
 
 /** Lime rule + heading used by every light section on this page. */
@@ -97,15 +132,22 @@ export default function AboutPage() {
               id="about-hero-heading"
               className="mt-5 text-balance font-serif text-[clamp(2.4rem,1.5rem+3.2vw,4.25rem)] font-extrabold leading-[1.05] tracking-tight"
             >
-              Social and Economic Development for Africa Foundation
+              Social and Economic Development for Africa (SEDA) Foundation
             </h1>
             <p className="mt-5 text-balance font-serif text-xl font-bold text-seda-lime sm:text-2xl">
-              A Pan-African Foundation for Sustainable Development.
+              Empowering Communities. Transforming Lives. Building a Sustainable Africa.
             </p>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/85">
-              SEDA designs and delivers programmes that strengthen livelihoods, build institutional and community
-              capacity, and promote inclusive social and economic development.
-            </p>
+            <div className="mt-5 max-w-xl space-y-4 text-lg leading-relaxed text-white/85">
+              <p>
+                Social and Economic Development for Africa (SEDA) is a non-governmental, non-profit organisation
+                committed to advancing sustainable social and economic development in Sierra Leone and across Africa.
+              </p>
+              <p>
+                Established in 2017, SEDA works to improve livelihoods, expand opportunities and strengthen communities
+                through strategic interventions in agriculture, education, healthcare, renewable energy, infrastructure
+                and essential social services.
+              </p>
+            </div>
             <div className="mt-9 flex flex-wrap gap-4">
               <Link
                 href="/our-work"
@@ -141,8 +183,8 @@ export default function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading id="gallery-heading">Our Work in Action</SectionHeading>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-stone-700 sm:text-lg">
-            The communities, people and everyday priorities behind SEDA&apos;s focus on agriculture, education,
-            energy and social services. Photographs are illustrative.
+            The communities, people and everyday priorities behind SEDA&apos;s work in agriculture, education,
+            health, energy, social services and infrastructure. Photographs are illustrative.
           </p>
 
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-2">
@@ -171,15 +213,21 @@ export default function AboutPage() {
             <SectionHeading id="who-heading">Who We Are</SectionHeading>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-stone-700 sm:text-lg sm:leading-relaxed">
               <p>
-                <strong className="font-semibold text-stone-900">The Social and Economic Development for Africa Foundation (SEDA)</strong>{" "}
-                is a development foundation committed to sustainable social and economic well-being for communities in
-                Sierra Leone and across Africa. We design and deliver programmes that strengthen livelihoods, build
-                institutional and community capacity, and promote inclusive development.
+                SEDA is a Sierra Leone-registered development organisation with a vision of a more prosperous, inclusive
+                and sustainable Africa.
               </p>
               <p>
-                Our work is organised around our stated focus areas of Agriculture, Education, Energy and Social
-                Services, and guided by the values of integrity, inclusion, accountability, excellence and partnership.
-                We work with communities rather than for them.
+                We believe that meaningful development begins when people have access to the opportunities, resources,
+                knowledge and essential services they need to improve their lives.
+              </p>
+              <p>
+                Our approach brings together communities, government institutions, development partners, civil society
+                and the private sector to identify challenges, develop practical solutions and support initiatives that
+                deliver sustainable results.
+              </p>
+              <p>
+                While our primary focus is Sierra Leone, our vision extends across Africa, where we aspire to contribute
+                to inclusive development through collaboration, innovation and strategic partnerships.
               </p>
             </div>
             <address className="mt-6 flex items-start gap-3 not-italic text-base text-stone-700 sm:text-lg">
@@ -206,19 +254,32 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ─── E. What We Seek to Achieve ────────────────────────────────── */}
-      <section className="bg-[#F7F9F6] py-16 dark:bg-seda-ink sm:py-20" aria-labelledby="objectives-heading">
+      {/* ─── E. What We Do ────────────────────────────────────────────── */}
+      <section id="what-we-do" className="bg-[#F7F9F6] py-16 dark:bg-seda-ink sm:py-20" aria-labelledby="what-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading id="objectives-heading">What We Seek to Achieve</SectionHeading>
-          <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 xl:grid-cols-6">
-            {OBJECTIVES.map(({ icon: Icon, title, body }) => (
-              <li key={title}>
-                <Icon className="h-9 w-9 text-seda-green" strokeWidth={1.6} aria-hidden="true" />
+          <SectionHeading id="what-heading">What We Do</SectionHeading>
+          <div className="mt-4 max-w-3xl space-y-3 text-base leading-relaxed text-stone-700 sm:text-lg">
+            <p>
+              Through partnerships, community engagement and sustainable development initiatives, we seek to address
+              pressing social and economic challenges while creating opportunities for individuals and communities to
+              achieve lasting progress.
+            </p>
+            <p>SEDA focuses on six interconnected development areas:</p>
+          </div>
+          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {AREAS.map(({ icon: Icon, title, body }, i) => (
+              <li key={title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200/70 dark:bg-white/5 dark:ring-white/10 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <Icon className="h-9 w-9 text-seda-green" strokeWidth={1.6} aria-hidden="true" />
+                  <span className="font-serif text-3xl font-extrabold text-seda-green/30" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
                 <h3 className="mt-4 text-lg font-bold leading-snug text-stone-900">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-stone-700">{body}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
       </section>
 
@@ -239,8 +300,8 @@ export default function AboutPage() {
               Our Approach
             </h2>
             <p className="mt-4 max-w-sm text-base leading-relaxed text-white/85 sm:text-lg">
-              We work with communities, institutions and partners to design practical and inclusive solutions that
-              support lasting development.
+              We believe sustainable development requires more than short-term interventions. It demands practical
+              solutions, strong partnerships and active community participation.
             </p>
             <Link
               href="/our-work"
@@ -249,9 +310,9 @@ export default function AboutPage() {
               Learn More <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
           </div>
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-8 lg:col-span-8 xl:grid-cols-4 xl:gap-0">
-            {PRINCIPLES.map(({ icon: Icon, title, body }, i) => (
-              <li key={title} className={`xl:px-6 ${i > 0 ? "xl:border-l xl:border-white/20" : ""}`}>
+          <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:col-span-8 xl:grid-cols-3" aria-label="Our approach is guided by">
+            {PRINCIPLES.map(({ icon: Icon, title, body }) => (
+              <li key={title} className="border-t border-white/20 pt-5">
                 <Icon className="h-10 w-10 text-seda-lime" strokeWidth={1.6} aria-hidden="true" />
                 <h3 className="mt-4 text-lg font-bold">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/80">{body}</p>
@@ -261,7 +322,79 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ─── G. Our Board Members ──────────────────────────────────────── */}
+      {/* ─── G. Our Core Values ────────────────────────────────────────── */}
+      <section id="values" className="bg-white py-16 sm:py-20" aria-labelledby="values-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading id="values-heading">Our Core Values</SectionHeading>
+          <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
+            {VALUES.map(({ icon: Icon, title, body }) => (
+              <li key={title}>
+                <Icon className="h-9 w-9 text-seda-green" strokeWidth={1.6} aria-hidden="true" />
+                <h3 className="mt-4 text-lg font-bold leading-snug text-stone-900">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-stone-700">{body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ─── H. Commitment, partnerships and reach ─────────────────────── */}
+      <section className="bg-[#F7F9F6] py-16 dark:bg-seda-ink sm:py-20" aria-labelledby="commitment-heading">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-3 lg:gap-10 lg:px-8">
+          <div>
+            <Target className="h-9 w-9 text-seda-green" strokeWidth={1.6} aria-hidden="true" />
+            <h2 id="commitment-heading" className="mt-4 font-serif text-2xl font-extrabold leading-tight text-seda-deep dark:text-white">
+              Our Commitment to Africa&apos;s Development
+            </h2>
+            <div className="mt-4 space-y-4 text-base leading-relaxed text-stone-700">
+              <p>
+                SEDA&apos;s priorities support the achievement of the United Nations Sustainable Development Goals,
+                particularly those relating to poverty reduction, food security, healthcare, education, gender equality,
+                clean energy, economic growth, infrastructure and global partnerships.
+              </p>
+              <p>
+                We are committed to contributing to a future in which communities have better opportunities, stronger
+                institutions, improved essential services and the capacity to drive their own development.
+              </p>
+            </div>
+          </div>
+          <div>
+            <Handshake className="h-9 w-9 text-seda-green" strokeWidth={1.6} aria-hidden="true" />
+            <h2 className="mt-4 font-serif text-2xl font-extrabold leading-tight text-seda-deep dark:text-white">
+              Partnerships and Collaboration
+            </h2>
+            <div className="mt-4 space-y-4 text-base leading-relaxed text-stone-700">
+              <p className="font-semibold text-stone-900">Sustainable development is a shared responsibility.</p>
+              <p>
+                SEDA welcomes partnerships and collaboration with national governments, local authorities, international
+                development agencies, UN institutions, NGOs, philanthropic organisations, private sector institutions,
+                research bodies and other stakeholders committed to social and economic transformation.
+              </p>
+              <p>
+                We seek to mobilise financial, technical and material resources to support impactful development
+                programmes and expand opportunities for underserved communities.
+              </p>
+            </div>
+          </div>
+          <div>
+            <Earth className="h-9 w-9 text-seda-green" strokeWidth={1.6} aria-hidden="true" />
+            <h2 className="mt-4 font-serif text-2xl font-extrabold leading-tight text-seda-deep dark:text-white">
+              Our Geographical Reach
+            </h2>
+            <div className="mt-4 space-y-4 text-base leading-relaxed text-stone-700">
+              <p>
+                SEDA&apos;s primary area of operation is Sierra Leone, with the ambition to support and collaborate on
+                development initiatives in other African countries, subject to the necessary regulatory approvals.
+              </p>
+              <p>
+                Our long-term vision is to contribute to a stronger, more inclusive and prosperous African continent.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── I. Our Board Members ──────────────────────────────────────── */}
       <section id="board" className="bg-white py-16 sm:py-20" aria-labelledby="board-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading id="board-heading">Our Board Members</SectionHeading>
@@ -276,21 +409,38 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ─── H. Closing call to action ─────────────────────────────────── */}
+      {/* ─── J. Closing call to action ─────────────────────────────────── */}
       <section className="bg-white pb-16 sm:pb-20" aria-labelledby="closing-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-6 rounded-2xl bg-seda-ink px-7 py-10 text-white sm:px-12 lg:grid-cols-12 lg:gap-8">
-            <h2 id="closing-heading" className="text-balance font-serif text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] font-extrabold leading-tight lg:col-span-5">
-              Be Part of Africa&apos;s Development Journey.
-            </h2>
-            <p className="text-base leading-relaxed text-white/85 lg:col-span-4 lg:border-l lg:border-white/25 lg:pl-8">
-              Support SEDA&apos;s mission to promote sustainable social and economic development across African
-              communities.
-            </p>
-            <div className="lg:col-span-3 lg:justify-self-end">
+            <div className="lg:col-span-7">
+              <h2 id="closing-heading" className="text-balance font-serif text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] font-extrabold leading-tight">
+                Join Us in Building a Better Africa
+              </h2>
+              <div className="mt-4 space-y-3 text-base leading-relaxed text-white/85">
+                <p>
+                  Together, we can create opportunities, strengthen communities and deliver sustainable solutions to
+                  Africa&apos;s development challenges.
+                </p>
+                <p>
+                  Whether you are a development partner, donor, government institution, corporate organisation or
+                  individual who shares our vision, we welcome opportunities to collaborate.
+                </p>
+                <p className="font-semibold text-seda-lime">
+                  Partner with SEDA. Together, we can make a lasting difference.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-4 lg:col-span-5 lg:justify-end">
+              <Link
+                href="/get-involved"
+                className="inline-flex min-h-[52px] items-center gap-2.5 rounded-lg bg-seda-lime px-7 text-base font-bold text-seda-ink transition-colors hover:bg-[#A4F046]"
+              >
+                <Handshake className="h-5 w-5" aria-hidden="true" /> Partner With Us
+              </Link>
               <Link
                 href="/donate"
-                className="inline-flex min-h-[52px] items-center gap-2.5 rounded-lg bg-seda-lime px-7 text-base font-bold text-seda-ink transition-colors hover:bg-[#A4F046]"
+                className="inline-flex min-h-[52px] items-center gap-2.5 rounded-lg border-2 border-white/80 px-7 text-base font-bold text-white transition-colors hover:bg-white/10"
               >
                 <Heart className="h-5 w-5" aria-hidden="true" /> Donate Now <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
