@@ -29,7 +29,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(SITE_URL),
     applicationName: SITE_NAME,
-    icons: { icon: "/assets/brand/seda-icon-192.png", apple: "/assets/brand/seda-icon-512.png" },
     // The template must apply whether or not the CMS answers, so every page
     // title carries the organisation's name.
     title: { default: title, template: `%s | ${SITE_SHORT_NAME}` },
