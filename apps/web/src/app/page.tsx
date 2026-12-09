@@ -8,6 +8,7 @@ import { HomeHero } from "@/components/home-hero";
 import { AboutIntro } from "@/components/home/about-intro";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { NewsSection } from "@/components/home/news-section";
+import { BoardGrid } from "@/components/board-members";
 import { DEMO_NEWS, SHOW_NEWS_DEMO } from "@/content/news-demo";
 import { listItems } from "@/lib/editorial-data";
 import type { CampaignDto, ImpactMetricDto, PartnerDto } from "@dbc/types";
@@ -404,6 +405,32 @@ export default async function HomePage() {
       ) : (
         <NewsSection featured={featuredNews.items} latest={latestNews.items} />
       )}
+
+      {/* ─── Board members ─────────────────────────────────────────────── */}
+      <section className="bg-white py-20 sm:py-28" aria-labelledby="home-board-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <h2 id="home-board-heading" className="text-display-lg text-balance font-serif text-[#0F3B2A] dark:text-white">
+                Our Board Members
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-stone-700 sm:text-lg">
+                SEDA&apos;s Board provides strategic oversight and good governance, and holds the Foundation to its
+                mission and values.
+              </p>
+            </div>
+            <Link
+              href="/about#board"
+              className="group inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold text-[#0F3B2A] transition-colors hover:text-dbc-green-700 dark:text-white"
+            >
+              About SEDA <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="mt-12">
+            <BoardGrid />
+          </div>
+        </div>
+      </section>
 
       {/* ─── 8. Join our mission: split band ──────────────────────────── */}
       <section className="bg-dbc-green-950 py-20 text-white sm:py-24">
