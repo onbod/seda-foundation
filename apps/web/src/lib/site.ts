@@ -52,8 +52,8 @@ export function pageMetadata({
  */
 /** Office address (confirmed). One line per entry. */
 export const CONTACT_ADDRESS = ["13 Walpole Street", "Freetown, Sierra Leone"] as const;
-export const CONTACT_EMAIL = "info@seda-foundation.org";
-export const CONTACT_PHONE = "+332 76 123 456";
+export const CONTACT_EMAIL = "info@sedaafricafoundation.org";
+export const CONTACT_PHONE = "+27 82 690 0125";
 export const SOCIAL_LINKS = {
   facebook: "https://facebook.com/",
   instagram: "https://instagram.com/",
