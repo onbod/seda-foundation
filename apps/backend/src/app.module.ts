@@ -15,9 +15,8 @@ import { CommunitiesModule } from "./content/communities/communities.module";
 import { PartnersModule } from "./content/partners/partners.module";
 import { CampaignsModule } from "./fundraising/campaigns/campaigns.module";
 import { DonationsModule } from "./fundraising/donations/donations.module";
-import { PaymentsModule } from "./fundraising/payments/payments.module";
 import { ReportsModule } from "./fundraising/reports/reports.module";
-import { MonimeModule } from "./integrations/monime/monime.module";
+import { PledgesModule } from "./fundraising/pledges/pledges.module";
 import { BrevoModule } from "./integrations/brevo/brevo.module";
 import { MediaModule } from "./media/media.module";
 import { ContactModule } from "./contact/contact.module";
@@ -43,9 +42,8 @@ import { HealthModule } from "./health/health.module";
     PartnersModule,
     CampaignsModule,
     DonationsModule,
-    PaymentsModule,
     ReportsModule,
-    MonimeModule,
+    PledgesModule,
     BrevoModule,
     MediaModule,
     ContactModule,

@@ -21,8 +21,6 @@ async function bootstrap() {
       logger: process.env.NODE_ENV !== "test",
       trustProxy: true,
     }),
-    // Exposes req.rawBody — needed to verify Monime webhook signatures.
-    { rawBody: true },
   );
 
   await app.register(helmet, {

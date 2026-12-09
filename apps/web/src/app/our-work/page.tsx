@@ -9,103 +9,60 @@ import { ArrowRight } from "lucide-react";
 import type { ProgramDto } from "@dbc/types";
 
 export const metadata: Metadata = pageMetadata({
-  title: "What We Do",
+  title: "Focus Areas",
   description:
-    "Dream Big for Children's programmes: education, child protection, health & well-being, empowerment and faith-based community development in Bo District, Sierra Leone.",
+    "SEDA's five focus areas: Agriculture, Education, Energy, Health and Social Services.",
   path: "/our-work",
 });
 
 const PROGRAM_INFO: Record<string, { title: string; summary: string; points: string[]; href: string }> = {
+  agriculture: {
+    title: "Agriculture",
+    href: "/our-work/agriculture",
+    summary: "Strengthening agricultural livelihoods, food production and rural enterprise.",
+    points: ["Agricultural livelihoods", "Food production", "Rural enterprise"],
+  },
   education: {
     title: "Education",
     href: "/our-work/education",
-    summary:
-      "Helping children stay in school with the materials, uniforms and support they need to learn and remain enrolled.",
-    points: [
-      "School materials and learning supplies",
-      "Uniforms and essential learning resources",
-      "Supporting school participation and retention",
-      "Helping children continue their education",
-    ],
+    summary: "Supporting learners, teachers and skills development so communities can build capacity.",
+    points: ["Learners and teachers", "Skills development", "Educational settings"],
   },
-  "child-protection": {
-    title: "Child Protection",
-    href: "/our-work/child-protection",
-    summary:
-      "Keeping children safe through prevention, counselling and family strengthening.",
-    points: [
-      "Child protection prevention",
-      "Counselling and psychosocial support",
-      "Family strengthening",
-      "Child safety and wellbeing",
-    ],
-  },
-  "health-and-well-being": {
-    title: "Health & Well-being",
-    href: "/our-work/health",
-    summary:
-      "Supporting children's health through nutrition, basic healthcare and hygiene education.",
-    points: [
-      "Nutrition support",
-      "Basic healthcare access",
-      "Hygiene education",
-      "Health and wellbeing for children and families",
-    ],
+  energy: {
+    title: "Energy",
+    href: "/our-work/energy",
+    summary: "Advancing renewable energy and community energy access as a foundation for development.",
+    points: ["Renewable energy", "Community energy access"],
   },
   health: {
-    title: "Health & Well-being",
+    title: "Health",
     href: "/our-work/health",
-    summary:
-      "Supporting children's health through nutrition, basic healthcare and hygiene education.",
-    points: [
-      "Nutrition support",
-      "Basic healthcare access",
-      "Hygiene education",
-      "Health and wellbeing for children and families",
-    ],
+    summary: "Supporting community health, nutrition and access to care.",
+    points: ["Community health", "Nutrition", "Access to care"],
   },
-  empowerment: {
-    title: "Empowerment",
-    href: "/our-work/empowerment",
-    summary:
-      "Building skills and livelihoods that strengthen parents, families and young people.",
-    points: [
-      "Skills training",
-      "Livelihood support",
-      "Supporting parents and families",
-      "Pathways to economic resilience",
-    ],
-  },
-  faith: {
-    title: "Faith, Unity & Community Development",
-    href: "/our-work/faith",
-    summary:
-      "Nurturing spiritual growth, religious harmony and community development alongside our other programmes.",
-    points: [
-      "Faith-based community development",
-      "Promoting religious harmony and mutual respect",
-      "Church and ministry partnerships",
-      "Community leadership and youth engagement",
-    ],
+  "social-services": {
+    title: "Social Services",
+    href: "/our-work/social-services",
+    summary: "Promoting community participation, social support and inclusion in local development.",
+    points: ["Community participation", "Social support", "Inclusion and local development"],
   },
 };
 
-/** Programme photos used when the CMS has no image for a programme. */
+/** Focus area photos used when the CMS has no image. */
 const FALLBACK_IMAGES: Record<string, { src: string; alt: string; position?: string }> = {
-  education: { src: "/images/Edu104.jpg", alt: "Schoolchildren in uniform gathered outdoors" },
-  "child-protection": { src: "/images/child104.jpeg", alt: "Children supported by our child protection work" },
-  "health-and-well-being": { src: "/images/Health101.jpg", alt: "Community health outreach" },
-  health: { src: "/images/Health101.jpg", alt: "Community health outreach" },
-  empowerment: { src: "/images/Emp001.jpg", alt: "Skills training for parents and young people", position: "object-[50%_35%]" },
-  faith: { src: "/images/Devp101.jpg", alt: "Community gathering" },
+  agriculture: { src: "/images/focus-areas/agriculture.jpg", alt: "Farmers and an extension worker talking together outdoors" },
+  education: { src: "/images/focus-areas/education.jpg", alt: "A teacher helping learners with their work in a classroom" },
+  energy: { src: "/images/focus-areas/energy.jpg", alt: "Solar panels installed beside homes in a village" },
+  health: { src: "/images/focus-areas/health.jpg", alt: "Mothers and young children waiting at a health clinic" },
+  "social-services": { src: "/images/focus-areas/social-services.jpg", alt: "A health worker caring for a mother and her baby" },
 };
 
 const DEFAULT_PROGRAMS = [
+  { slug: "agriculture", href: "/our-work/agriculture", title: "Agriculture" },
   { slug: "education", href: "/our-work/education", title: "Education" },
-  { slug: "child-protection", href: "/our-work/child-protection", title: "Child Protection" },
-  { slug: "health-and-well-being", href: "/our-work/health", title: "Health & Well-being" },
-  { slug: "empowerment", href: "/our-work/empowerment", title: "Empowerment" },
-  { slug: "faith", href: "/our-work/faith", title: "Faith, Unity & Community Development" },
+  { slug: "energy", href: "/our-work/energy", title: "Energy" },
+  { slug: "health", href: "/our-work/health", title: "Health" },
+  { slug: "social-services", href: "/our-work/social-services", title: "Social Services" },
 ];
 
 async function safePrograms(): Promise<ProgramDto[]> {
@@ -134,9 +91,9 @@ export default async function OurWorkPage() {
   return (
     <>
       <PageHero
-        title="What We Do"
-        description="Programmes that help children and communities in Bo District learn, stay safe, stay healthy and build stronger futures."
-        image={{ src: "/images/Agri105.jpeg", position: "object-[50%_55%]" }}
+        title="Focus Areas"
+        description="SEDA's five focus areas for sustainable social and economic development: Agriculture, Education, Energy, Health and Social Services."
+        image={{ src: "/images/hero/africa-landscape.jpg", position: "object-[50%_55%]" }}
       />
 
       <section className="bg-white py-20">
@@ -160,9 +117,9 @@ export default async function OurWorkPage() {
                 )}
                 <Link
                   href={p.href}
-                  className="mt-8 inline-flex items-center gap-2 rounded-md bg-dbc-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-dbc-green-800"
+                  className="btn btn-primary btn-md mt-8"
                 >
-                  Explore {p.title} <ArrowRight className="h-4 w-4" />
+                  Explore {p.title} <ArrowRight className="btn-arrow" aria-hidden="true" />
                 </Link>
               </div>
             );

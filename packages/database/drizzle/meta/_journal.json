@@ -22,6 +22,27 @@
       "when": 1796671654362,
       "tag": "0002_donation_type",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796807889242,
+      "tag": "0003_news_engagement",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796808607688,
+      "tag": "0004_news_gallery",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796814026349,
+      "tag": "0005_pledges",
+      "breakpoints": true
     }
   ]
 }

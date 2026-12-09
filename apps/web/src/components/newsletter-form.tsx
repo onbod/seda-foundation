@@ -55,7 +55,7 @@ export function NewsletterForm({
       <button
         type="submit"
         disabled={status === "loading"}
-        className="shrink-0 bg-dbc-gold-500 px-8 py-4 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400 disabled:opacity-60"
+        className="btn btn-primary btn-md shrink-0"
       >
         {status === "loading" ? "Subscribing" : "Submit"}
       </button>

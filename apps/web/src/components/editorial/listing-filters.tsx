@@ -79,7 +79,7 @@ export function ListingFilters({
         <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-1">
           <button
             type="submit"
-            className="min-h-[44px] bg-dbc-green-800 px-6 text-sm font-semibold text-white transition-colors hover:bg-dbc-green-900"
+            className="btn btn-primary btn-sm"
           >
             Apply
           </button>

@@ -1,0 +1,487 @@
+{
+  "meta": {
+    "name": "SEDA Foundation Website Design System",
+    "version": "1.0.0",
+    "purpose": "Visual and UX specification for updating the existing SEDA Foundation organisation website",
+    "public_brand_name": "Social and Economic Development for Africa Foundation",
+    "short_name": "SEDA",
+    "domain": "sedaafricafoundation.org",
+    "design_approach": "Modern, credible, community-centred African development foundation",
+    "implementation_note": "Adapt the existing project to this system. Do not rebuild the application or replace its architecture unless necessary."
+  },
+  "brand": {
+    "name": "Social and Economic Development for Africa Foundation",
+    "short_name": "SEDA",
+    "logo": {
+      "primary_asset": "assets/brand/seda-logo.png",
+      "source": "Use the logo supplied by the organisation as the primary brand asset.",
+      "preserve_original_artwork": true,
+      "preserve_original_wording_inside_logo": true,
+      "do_not_redraw_or_recolour": true,
+      "do_not_stretch_or_distort": true,
+      "clear_space": "Keep clear space around the logo equal to at least 10% of its displayed width.",
+      "preferred_placements": [
+        "header",
+        "footer",
+        "about page",
+        "official downloadable materials"
+      ],
+      "responsive_use": "Use the full logo where legible. On compact mobile layouts, use a proportionally scaled version; do not crop the emblem."
+    },
+    "brand_attributes": [
+      "Trustworthy",
+      "Inclusive",
+      "Professional",
+      "Community-focused",
+      "Development-oriented",
+      "Pan-African"
+    ],
+    "brand_story": {
+      "africa_symbol": "Represents the Foundation's African development outlook.",
+      "supporting_hands": "Suggest care, support, empowerment and collective development.",
+      "green": "Associated with growth, agriculture, sustainability and progress.",
+      "blue": "Associated with trust, stability and professionalism.",
+      "circular_emblem": "Suggests unity and continuity."
+    }
+  },
+  "colors": {
+    "primary": {
+      "green": {
+        "value": "#4CB648",
+        "usage": [
+          "primary actions",
+          "key highlights",
+          "focus indicators where contrast permits",
+          "selected navigation accents"
+        ]
+      },
+      "blue": {
+        "value": "#3C6EB3",
+        "usage": [
+          "secondary actions",
+          "links",
+          "supporting highlights",
+          "selected informational elements"
+        ]
+      }
+    },
+    "neutral": {
+      "white": "#FFFFFF",
+      "ink": "#263445",
+      "body": "#465363",
+      "muted": "#687586",
+      "border": "#E3E8ED",
+      "surface": "#F5F8F5",
+      "surface_blue": "#E8EEF6",
+      "footer": "#17283B"
+    },
+    "semantic": {
+      "success": "#247A45",
+      "warning": "#A96512",
+      "error": "#B42318",
+      "info": "#285D91"
+    },
+    "usage_rules": [
+      "Green and blue must remain the dominant brand colours, reflecting the supplied logo.",
+      "Use white and very light neutral surfaces for most page backgrounds.",
+      "Use dark slate for headings and body text rather than green or blue for long passages.",
+      "Do not introduce unrelated bright accent colours.",
+      "Check text and interactive-state contrast against WCAG 2.2 AA where applicable.",
+      "The supplied logo is the source of truth; hex values above are approximate digital brand matches and may be refined by sampling the original asset."
+    ]
+  },
+  "typography": {
+    "font_families": {
+      "headings": [
+        "Manrope",
+        "Arial",
+        "sans-serif"
+      ],
+      "body": [
+        "Inter",
+        "Arial",
+        "sans-serif"
+      ]
+    },
+    "weights": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700,
+      "extrabold": 800
+    },
+    "scale": {
+      "display": {
+        "desktop": "clamp(2.75rem, 5vw, 4.5rem)",
+        "mobile": "clamp(2.25rem, 10vw, 3rem)",
+        "line_height": 1.05,
+        "weight": 800
+      },
+      "h1": {
+        "desktop": "clamp(2.5rem, 4.5vw, 3.75rem)",
+        "mobile": "2.25rem",
+        "line_height": 1.1,
+        "weight": 800
+      },
+      "h2": {
+        "desktop": "clamp(2rem, 3vw, 2.75rem)",
+        "mobile": "1.875rem",
+        "line_height": 1.15,
+        "weight": 700
+      },
+      "h3": {
+        "desktop": "1.5rem",
+        "mobile": "1.25rem",
+        "line_height": 1.25,
+        "weight": 700
+      },
+      "h4": {
+        "desktop": "1.125rem",
+        "mobile": "1.0625rem",
+        "line_height": 1.35,
+        "weight": 600
+      },
+      "body_large": {
+        "size": "1.125rem",
+        "line_height": 1.75,
+        "weight": 400
+      },
+      "body": {
+        "size": "1rem",
+        "line_height": 1.7,
+        "weight": 400
+      },
+      "small": {
+        "size": "0.875rem",
+        "line_height": 1.6,
+        "weight": 400
+      },
+      "caption": {
+        "size": "0.75rem",
+        "line_height": 1.5,
+        "weight": 500
+      }
+    },
+    "rules": [
+      "Use Manrope for headings and Inter for paragraphs, navigation, forms and interface labels.",
+      "Keep paragraphs comfortably readable with a maximum text width of approximately 68 characters.",
+      "Avoid all-caps body copy; reserve uppercase for small labels only.",
+      "Use a clear heading hierarchy and do not skip heading levels."
+    ]
+  },
+  "layout": {
+    "max_content_width": "1200px",
+    "wide_content_width": "1320px",
+    "page_gutter": {
+      "desktop": "40px",
+      "tablet": "28px",
+      "mobile": "20px"
+    },
+    "section_spacing": {
+      "desktop": "96px",
+      "tablet": "72px",
+      "mobile": "56px"
+    },
+    "grid_gap": {
+      "desktop": "28px",
+      "tablet": "22px",
+      "mobile": "16px"
+    },
+    "breakpoints": {
+      "mobile": "0-639px",
+      "tablet": "640-1023px",
+      "desktop": "1024-1279px",
+      "wide": "1280px and above"
+    },
+    "grid": {
+      "focus_areas_desktop": 4,
+      "focus_areas_tablet": 2,
+      "focus_areas_mobile": 1,
+      "content_cards_desktop": 3,
+      "content_cards_mobile": 1
+    },
+    "principles": [
+      "Use a responsive grid and consistent alignment.",
+      "Keep layouts spacious and uncluttered.",
+      "Use alternating white and very light tinted section backgrounds to create rhythm.",
+      "Avoid unnecessary decorative gradients, glass effects and excessive shadows.",
+      "Ensure mobile navigation and content are fully usable on small screens."
+    ]
+  },
+  "shape_and_elevation": {
+    "radius": {
+      "small": "6px",
+      "medium": "10px",
+      "large": "14px",
+      "extra_large": "20px",
+      "pill": "999px"
+    },
+    "borders": {
+      "standard": "1px solid #E3E8ED",
+      "strong": "1px solid #D3DCE5"
+    },
+    "shadows": {
+      "subtle": "0 4px 16px rgba(23, 40, 59, 0.06)",
+      "card_hover": "0 12px 28px rgba(23, 40, 59, 0.10)"
+    },
+    "rules": [
+      "Prefer subtle borders over heavy shadows.",
+      "Use 10-14px corner radii for cards.",
+      "Use 6-8px corner radii for buttons and form controls.",
+      "Avoid pill-shaped buttons as the default."
+    ]
+  },
+  "components": {
+    "header": {
+      "style": "Clean white header with logo on the left and navigation on the right.",
+      "height": {
+        "desktop": "84px",
+        "mobile": "72px"
+      },
+      "sticky": true,
+      "navigation": [
+        "Home",
+        "About",
+        "Focus Areas",
+        "Our Work",
+        "News",
+        "Contact"
+      ],
+      "primary_cta": "Partner With Us",
+      "mobile": "Use an accessible menu button and a clear, keyboard-operable mobile navigation panel."
+    },
+    "buttons": {
+      "primary": {
+        "background": "#4CB648",
+        "text": "#FFFFFF",
+        "radius": "8px",
+        "weight": 600
+      },
+      "secondary": {
+        "background": "#3C6EB3",
+        "text": "#FFFFFF",
+        "radius": "8px",
+        "weight": 600
+      },
+      "outline": {
+        "background": "transparent",
+        "text": "#247A45",
+        "border": "1px solid #4CB648",
+        "radius": "8px",
+        "weight": 600
+      },
+      "minimum_height": "44px",
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "active",
+        "disabled"
+      ],
+      "rules": [
+        "Use action-led labels.",
+        "Provide visible keyboard focus.",
+        "Do not use buttons for navigation when semantic links are appropriate."
+      ]
+    },
+    "cards": {
+      "background": "#FFFFFF",
+      "border": "1px solid #E3E8ED",
+      "radius": "14px",
+      "shadow": "subtle",
+      "image_ratio": "16:9",
+      "padding": "24px",
+      "hover": "Slight elevation or subtle border emphasis; avoid exaggerated movement."
+    },
+    "focus_area_cards": {
+      "areas": [
+        {
+          "name": "Agriculture",
+          "icon_concept": "sprout or wheat"
+        },
+        {
+          "name": "Education",
+          "icon_concept": "graduation-cap or book-open"
+        },
+        {
+          "name": "Energy",
+          "icon_concept": "sun or zap"
+        },
+        {
+          "name": "Social Services",
+          "icon_concept": "users or hand-heart"
+        }
+      ],
+      "style": "Use consistent outline icons, documentary photography where available, a short description and a restrained green or blue accent."
+    },
+    "forms": {
+      "input_height": "48px",
+      "radius": "8px",
+      "border": "1px solid #D3DCE5",
+      "label_position": "Above input",
+      "requirements": [
+        "Persistent labels",
+        "Clear validation messages",
+        "Accessible error identification",
+        "Keyboard accessibility"
+      ]
+    },
+    "footer": {
+      "background": "#17283B",
+      "text": "#FFFFFF",
+      "accent": "#4CB648",
+      "content": [
+        "Logo and short organisation description",
+        "Quick links",
+        "Focus areas",
+        "Contact details when confirmed",
+        "Social links when confirmed"
+      ],
+      "note": "Do not invent telephone numbers, email addresses, office details beyond the confirmed public location, or social accounts."
+    }
+  },
+  "imagery": {
+    "style": "Authentic, documentary-style photography showing African people, communities and development contexts with dignity.",
+    "subjects": [
+      "Agriculture: farmers, food production, agricultural livelihoods and rural enterprise.",
+      "Education: learners, teachers, classrooms, skills development and educational settings.",
+      "Energy: renewable energy, solar installations and community energy access.",
+      "Social Services: community participation, social support, inclusion and local development."
+    ],
+    "rules": [
+      "Prefer genuine SEDA project photography when the organisation supplies it.",
+      "Until real project photographs are available, use carefully selected representative stock imagery without implying that the pictured activity is a SEDA project.",
+      "Do not use images that stereotype, exploit or portray communities without dignity.",
+      "Use consistent image treatment and 16:9 crops for cards.",
+      "Provide meaningful alt text for informative images and empty alt text for decorative images.",
+      "Obtain appropriate consent before publishing identifiable beneficiaries, especially children or vulnerable people."
+    ]
+  },
+  "motion": {
+    "approach": "Restrained and purposeful",
+    "duration": {
+      "fast": "150ms",
+      "standard": "220ms",
+      "slow": "350ms"
+    },
+    "easing": "ease-out",
+    "allowed": [
+      "Subtle hover transitions",
+      "Gentle section reveal where it does not impair access",
+      "Simple menu transitions"
+    ],
+    "avoid": [
+      "Parallax-heavy effects",
+      "Autoplay video with sound",
+      "Excessive scroll animations",
+      "Motion that cannot be reduced"
+    ],
+    "accessibility": "Respect prefers-reduced-motion."
+  },
+  "website_content": {
+    "public_name": "Social and Economic Development for Africa Foundation",
+    "short_name": "SEDA",
+    "domain": "sedaafricafoundation.org",
+    "focus_areas": [
+      "Agriculture",
+      "Education",
+      "Energy",
+      "Social Services"
+    ],
+    "vision": "A Sierra Leone, and wider Africa, in which communities are empowered to achieve sustainable social and economic well-being.",
+    "mission": "To design and deliver programmes that strengthen livelihoods, build institutional and community capacity, and promote inclusive social and economic development across the communities in which the Foundation operates.",
+    "core_values": [
+      "Integrity",
+      "Inclusion",
+      "Accountability",
+      "Excellence",
+      "Partnership"
+    ],
+    "homepage_sections": [
+      "Header and navigation",
+      "Hero introduction",
+      "About the Foundation",
+      "Four focus areas",
+      "Our approach to development",
+      "Partnership and collaboration call to action",
+      "News and updates when content is available",
+      "Contact section",
+      "Footer"
+    ],
+    "recommended_pages": [
+      {
+        "name": "Home",
+        "slug": "/"
+      },
+      {
+        "name": "About Us",
+        "slug": "/about"
+      },
+      {
+        "name": "Focus Areas",
+        "slug": "/focus-areas"
+      },
+      {
+        "name": "Our Work",
+        "slug": "/our-work"
+      },
+      {
+        "name": "News and Updates",
+        "slug": "/news"
+      },
+      {
+        "name": "Contact",
+        "slug": "/contact"
+      }
+    ],
+    "content_guardrails": [
+      "Use the public-facing name Social and Economic Development for Africa Foundation and abbreviation SEDA.",
+      "Do not claim that the legal registered name has changed.",
+      "Do not publish internal registration numbers, tax identifiers, internal policy manuals, internal financial controls or confidential administrative details.",
+      "Do not invent board members, staff names, project names, achievements, statistics, donors, partners, contact details or programme outcomes.",
+      "Describe the four focus areas as the Foundation's stated focus areas.",
+      "Do not present proposed or illustrative activities as confirmed active programmes."
+    ]
+  },
+  "accessibility": {
+    "target": "WCAG 2.2 AA",
+    "requirements": [
+      "Semantic HTML landmarks and heading structure.",
+      "Keyboard-operable navigation, forms and interactive components.",
+      "Visible focus indicators.",
+      "Sufficient text and control contrast.",
+      "Descriptive link text and accessible form labels.",
+      "Alt text for meaningful images.",
+      "Respect reduced-motion preferences.",
+      "Do not communicate status or meaning through colour alone."
+    ]
+  },
+  "technical_guidance": {
+    "principle": "Design-system update of the existing website project, not an unsolicited rebuild.",
+    "requirements": [
+      "First inspect the existing repository, framework, routing, components, styles and asset structure.",
+      "Preserve existing working functionality, routes, forms, integrations, content and project conventions unless a change is required for the requested redesign.",
+      "Implement these values as reusable design tokens or CSS variables rather than scattering hard-coded values.",
+      "Reuse existing components where practical and refactor only where needed.",
+      "Keep the website responsive and test common mobile, tablet and desktop widths.",
+      "Optimise images and avoid unnecessary dependencies.",
+      "Do not add fabricated content to fill empty sections.",
+      "Run the project's existing lint, typecheck, build and test commands where available, and report any failures."
+    ],
+    "suggested_css_variables": {
+      "--color-primary-green": "#4CB648",
+      "--color-primary-blue": "#3C6EB3",
+      "--color-ink": "#263445",
+      "--color-body": "#465363",
+      "--color-muted": "#687586",
+      "--color-border": "#E3E8ED",
+      "--color-surface": "#F5F8F5",
+      "--color-surface-blue": "#E8EEF6",
+      "--font-heading": "Manrope, Arial, sans-serif",
+      "--font-body": "Inter, Arial, sans-serif",
+      "--container-width": "1200px",
+      "--radius-card": "14px",
+      "--radius-control": "8px"
+    }
+  }
+}

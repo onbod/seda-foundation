@@ -87,11 +87,9 @@ export function friendlyError(err: unknown, fallback = "Something went wrong. Pl
 import type {
   CampaignDto,
   CategoryDto,
+  NewsEngagementDto,
   CommunityDto,
   ContactMessageDto,
-  DonationCheckoutResponse,
-  DonationDto,
-  DonationType,
   ImpactMetricDto,
   NewsDto,
   Paginated,
@@ -100,7 +98,6 @@ import type {
   ProgramDto,
   SiteSettingsDto,
   StoryDto,
-  SupportArea,
 } from "@dbc/types";
 
 export const api = {
@@ -127,34 +124,42 @@ export const api = {
     list: (params?: EditorialListParams) => apiFetch<Paginated<NewsDto>>("/news", { params }),
     bySlug: (slug: string) => apiFetch<NewsDto>(`/news/by-slug/${encodeURIComponent(slug)}`),
     categories: () => apiFetch<CategoryDto[]>("/news/categories"),
+    /** Like count, whether this visitor liked it, and approved comments. */
+    engagement: (slug: string, visitorId?: string) =>
+      apiFetch<NewsEngagementDto>(`/news/by-slug/${encodeURIComponent(slug)}/engagement`, { params: { visitorId } }),
+    like: (slug: string, visitorId: string) =>
+      apiFetch<{ likes: number; liked: boolean }>(`/news/by-slug/${encodeURIComponent(slug)}/likes`, {
+        method: "POST",
+        body: JSON.stringify({ visitorId }),
+      }),
+    unlike: (slug: string, visitorId: string) =>
+      apiFetch<{ likes: number; liked: boolean }>(
+        `/news/by-slug/${encodeURIComponent(slug)}/likes/${encodeURIComponent(visitorId)}`,
+        { method: "DELETE" },
+      ),
+    /** Comments are held for moderation; the response never includes the comment. */
+    comment: (slug: string, input: { name: string; email?: string; body: string; website?: string }) =>
+      apiFetch<{ status: "PENDING" }>(`/news/by-slug/${encodeURIComponent(slug)}/comments`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
   },
   campaigns: {
     list: () => apiFetch<Paginated<CampaignDto>>("/campaigns", { params: { pageSize: 12 } }),
     bySlug: (slug: string) => apiFetch<CampaignDto>(`/campaigns/by-slug/${slug}`),
   },
-  donations: {
-    checkout: (data: {
+  pledges: {
+    create: (data: {
+      name: string;
+      email: string;
+      phone?: string | null;
       amount: number;
-      currency?: string;
-      campaignId?: string | null;
-      donationType?: DonationType;
-      supportArea?: SupportArea | null;
-      donorName: string;
-      donorEmail: string;
-      donorPhone?: string | null;
-      isAnonymous?: boolean;
+      currency: "SLE" | "USD";
+      frequency: "One-time" | "Monthly" | "Quarterly" | "Annually";
+      paymentMethod?: "Orange Money" | "Afrimoney" | "Bank transfer" | "Not sure yet" | null;
+      expectedDate?: string | null;
       message?: string | null;
-      returnUrl?: string;
-    }) => apiFetch<DonationCheckoutResponse>("/donations", { method: "POST", body: JSON.stringify(data) }),
-    status: (reference: string) =>
-      apiFetch<{
-        reference: string;
-        status: DonationDto["status"];
-        amount: string;
-        currency: string;
-        campaignName: string | null;
-        createdAt: string;
-      }>(`/donations/status/${encodeURIComponent(reference)}`),
+    }) => apiFetch<{ id: string; received: boolean }>("/pledges", { method: "POST", body: JSON.stringify(data) }),
   },
   contact: {
     submit: (data: { name: string; email: string; phone?: string; subject: string; message: string }) =>

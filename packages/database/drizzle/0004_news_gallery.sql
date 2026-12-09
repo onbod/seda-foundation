@@ -1,0 +1,1 @@
+ALTER TABLE "news" ADD COLUMN "gallery_image_ids" jsonb DEFAULT '[]'::jsonb NOT NULL;

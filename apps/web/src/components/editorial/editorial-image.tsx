@@ -28,7 +28,7 @@ export function EditorialImage({
         className={`absolute inset-0 flex items-center justify-center bg-dbc-green-900 ${className}`}
         aria-hidden="true"
       >
-        <span className="px-6 text-center font-serif text-xl text-dbc-gold-400/80">Dream Big for Children</span>
+        <span className="px-6 text-center font-serif text-xl text-dbc-gold-400/80">SEDA</span>
       </div>
     );
   }

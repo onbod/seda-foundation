@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { and, asc, desc, eq, gt, ilike, lt, lte, ne, or, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, inArray, lt, lte, ne, or, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { news, newsCategories, media, users } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
@@ -102,6 +102,17 @@ export class NewsService {
     };
   }
 
+  /** Gallery photos for an article, in the editor's order; deleted media are skipped. */
+  private async gallery(ids: string[] | null | undefined) {
+    if (!ids?.length) return [];
+    const rows = await this.db
+      .select({ id: media.id, url: media.url, alt: media.altText, caption: media.caption, width: media.width, height: media.height })
+      .from(media)
+      .where(inArray(media.id, ids));
+    const byId = new Map(rows.map((m) => [m.id, m]));
+    return ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
+  }
+
   async list(params: {
     page: number;
     pageSize: number;
@@ -163,6 +174,17 @@ export class NewsService {
     };
   }
 
+  /** Id of a live (publicly visible) article, or 404. Used for likes and comments. */
+  async liveIdBySlug(slug: string): Promise<string> {
+    const [row] = await this.db
+      .select({ id: news.id })
+      .from(news)
+      .where(and(eq(news.slug, slug), this.isPublic()))
+      .limit(1);
+    if (!row) throw new NotFoundException("News article not found");
+    return row.id;
+  }
+
   async getBySlug(slug: string, publicOnly = false) {
     const [row] = await this.db
       .select(this.readSelect())
@@ -179,7 +201,7 @@ export class NewsService {
     ) {
       throw new NotFoundException("News article not found");
     }
-    const result = this.shape(row);
+    const result = { ...this.shape(row), gallery: await this.gallery(row.article.galleryImageIds) };
     if (!publicOnly) return result;
     return { ...result, ...(await this.adjacent(row.article.id, row.article.publishedAt)) };
   }
@@ -211,7 +233,7 @@ export class NewsService {
       .where(eq(news.id, id))
       .limit(1);
     if (!row) throw new NotFoundException("News article not found");
-    return this.shape(row);
+    return { ...this.shape(row), gallery: await this.gallery(row.article.galleryImageIds) };
   }
 
   async create(input: NewsInput, actorId?: string) {
@@ -229,6 +251,7 @@ export class NewsService {
         authorId: input.authorId ?? actorId ?? null,
         categoryId: input.categoryId ?? null,
         tags: input.tags ?? [],
+        galleryImageIds: input.galleryImageIds ?? [],
         status: input.status,
         isFeatured: input.isFeatured,
         publishedAt: NewsService.goLive(input.status, input.publishedAt, scheduledAt, null),
@@ -277,6 +300,7 @@ export class NewsService {
         authorId: input.authorId !== undefined ? input.authorId : existing.authorId,
         categoryId: input.categoryId !== undefined ? input.categoryId : existing.categoryId,
         tags: input.tags ?? existing.tags,
+        galleryImageIds: input.galleryImageIds ?? existing.galleryImageIds,
         status,
         isFeatured: input.isFeatured ?? existing.isFeatured,
         publishedAt,

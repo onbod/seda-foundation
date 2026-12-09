@@ -43,6 +43,8 @@ export default function NewNewsPage() {
     },
     { name: "featuredImageId", label: "Featured image", type: "media", previewField: "featuredImageUrl",
       hint: "Shown at the top of the article and on previews. Alt text and caption come from the image's details on the Media page." },
+    { name: "galleryImageIds", label: "Photo gallery", type: "gallery", previewField: "gallery",
+      hint: "Optional extra photos, shown as thumbnails beside the featured image. Visitors can click one to view it large." },
     ...FIELDS.slice(5),
   ];
   return <EntityForm title="New News Article" fields={fields} backHref="/news"

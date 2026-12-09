@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Heart } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatCurrency, formatDate, campaignProgress } from "@/lib/format";
-import { HeroBackground } from "@/components/hero-background";
+import { HomeHero } from "@/components/home-hero";
+import { AboutIntro } from "@/components/home/about-intro";
 import { NewsletterForm } from "@/components/newsletter-form";
-import { ImageCard, NewsFeature } from "@/components/editorial/previews";
+import { NewsSection } from "@/components/home/news-section";
+import { DEMO_NEWS, SHOW_NEWS_DEMO } from "@/content/news-demo";
 import { listItems } from "@/lib/editorial-data";
 import type { CampaignDto, ImpactMetricDto, PartnerDto } from "@dbc/types";
 
@@ -14,81 +16,82 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Shown when the CMS has no active partners or the API can't be reached. */
-const FALLBACK_PARTNERS: { name: string; logo: string; website: string | null }[] = [
-  { name: "NEHADO", logo: "/images/nehado-logo.jpg", website: null },
-  { name: "SOS Children's Villages", logo: "/images/sos-logo.jpg", website: null },
-  { name: "Morning Star Clinic", logo: "/images/morning-star-logo.jpg", website: null },
-];
+/**
+ * Shown when the CMS has no active partners. Empty until SEDA confirms its
+ * partners; the Partners section is hidden while there are none.
+ */
+const FALLBACK_PARTNERS: { name: string; logo: string; website: string | null }[] = [];
 
-/** Programme tiles for the bento grid (copy from the programme pages). */
+/** SEDA's five focus areas for the bento grid (copy from the focus area pages). */
 const PROGRAMMES = {
+  agriculture: {
+    title: "Agriculture",
+    href: "/our-work/agriculture",
+    focus: "Strengthening agricultural livelihoods, food production and rural enterprise.",
+    image: "/images/focus-areas/agriculture.jpg",
+    alt: "Farmers and an extension worker talking together outdoors",
+  },
   education: {
     title: "Education",
     href: "/our-work/education",
-    focus: "School materials, uniforms and keeping children enrolled and learning.",
-    image: "/images/Edu104.jpg",
-    alt: "Schoolchildren in uniform gathered outdoors",
+    focus: "Supporting learners, teachers and skills development so communities can build capacity.",
+    image: "/images/focus-areas/education.jpg",
+    alt: "A teacher helping learners with their work in a classroom",
   },
-  protection: {
-    title: "Child Protection",
-    href: "/our-work/child-protection",
-    focus: "Prevention, counselling and family strengthening so every child is safe.",
-    image: "/images/child104.jpeg",
-    alt: "Children supported by our child protection work",
+  socialServices: {
+    title: "Social Services",
+    href: "/our-work/social-services",
+    focus: "Promoting community participation, social support and inclusion in local development.",
+    image: "/images/development/women-empowerment.jpg",
+    alt: "Women and children seated together at a community gathering",
   },
   health: {
-    title: "Health & Well-being",
+    title: "Health",
     href: "/our-work/health",
-    focus: "Nutrition, basic healthcare and hygiene education for children and families.",
-    image: "/images/Health102.jpg",
-    alt: "Healthcare professional with community members",
+    focus: "Supporting community health, nutrition and access to care.",
+    image: "/images/focus-areas/health.jpg",
+    alt: "Mothers and young children waiting at a health clinic",
   },
-  empowerment: {
-    title: "Empowerment",
-    href: "/our-work/empowerment",
-    focus: "Skills training and livelihoods that strengthen parents and young people.",
-    image: "/images/Emp002.jpg",
-    alt: "Livelihood support for families",
-  },
-  faith: {
-    title: "Faith, Unity & Community Development",
-    href: "/our-work/faith",
-    focus: "Nurturing spiritual growth, religious harmony and community development alongside our other programmes.",
+  energy: {
+    title: "Energy",
+    href: "/our-work/energy",
+    focus: "Advancing renewable energy and community energy access as a foundation for development.",
+    image: "/images/focus-areas/energy.jpg",
+    alt: "Solar panels installed beside homes in a village",
   },
 };
 
 const HOW_WE_WORK = [
   {
-    title: "Community-led",
-    body: "Our programmes are shaped by the communities we serve, not decided for them.",
-    href: "/about",
+    title: "Strengthening livelihoods",
+    body: "We design and deliver programmes that strengthen the livelihoods of the communities we work with.",
+    href: "/our-work",
     cta: "How we work",
   },
   {
-    title: "Child-centred",
-    body: "Every decision starts with what is best for the child: safety, learning and dignity.",
+    title: "Building capacity",
+    body: "We build institutional and community capacity so progress can be led and sustained locally.",
+    href: "/about#mission",
+    cta: "Our mission",
+  },
+  {
+    title: "Inclusive development",
+    body: "We promote social and economic development that includes everyone in the communities where we operate.",
     href: "/about#values",
     cta: "Our values",
   },
   {
-    title: "Accountable",
-    body: "We report openly on what we do, what it costs and what it achieves.",
-    href: "/impact",
-    cta: "See our impact",
-  },
-  {
-    title: "Rooted locally",
-    body: "Our team lives and works in Bo District, so we respond fast and stay long.",
-    href: "/about#team",
-    cta: "Meet our team",
+    title: "Partnership",
+    body: "We work in partnership with organisations, institutions and communities that share our goals.",
+    href: "/get-involved",
+    cta: "Partner with us",
   },
 ];
 
 const FALLBACK_IMG =
   "data:image/svg+xml," +
   encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'><rect fill='#163c2e' width='1200' height='800'/><circle cx='600' cy='380' r='120' fill='#d9a03a' opacity='0.9'/><text x='600' y='700' fill='#f0e7d8' font-family='serif' font-size='42' text-anchor='middle'>Dream Big for Children</text></svg>`,
+    `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'><rect fill='#063B2B' width='1200' height='800'/><circle cx='600' cy='380' r='120' fill='#8FEA20' opacity='0.9'/><text x='600' y='700' fill='#EEF6F1' font-family='sans-serif' font-size='42' text-anchor='middle'>SEDA</text></svg>`,
   );
 
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
@@ -117,7 +120,7 @@ function ProgrammeTile({
   return (
     <Link
       href={p.href}
-      className={`group relative isolate flex min-h-[18rem] flex-col justify-end overflow-hidden bg-dbc-green-900 p-6 text-white sm:p-8 ${className}`}
+      className={`group relative isolate flex min-h-[18rem] flex-col justify-end overflow-hidden rounded-lg bg-[#0B2A1C] p-6 text-white sm:p-8 ${className}`}
     >
       <Image
         src={p.image}
@@ -126,12 +129,12 @@ function ProgrammeTile({
         sizes={sizes}
         className="-z-10 object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-dbc-green-950/95 via-dbc-green-950/45 to-transparent" aria-hidden="true" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0B2A1C]/95 via-[#0B2A1C]/65 to-[#0B2A1C]/10" aria-hidden="true" />
       <h3 className={`text-balance font-serif leading-[1.05] ${large ? "text-[clamp(2rem,1.4rem+2.4vw,3.25rem)]" : "text-2xl sm:text-3xl"}`}>
         {p.title}
       </h3>
-      <p className={`mt-3 max-w-md text-sm leading-relaxed text-dbc-earth-100 ${large ? "sm:text-base" : ""}`}>{p.focus}</p>
-      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-dbc-gold-300">
+      <p className={`mt-3 max-w-md text-sm leading-relaxed text-white/85 ${large ? "sm:text-base" : ""}`}>{p.focus}</p>
+      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#8BE13B]">
         Explore <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
       </span>
     </Link>
@@ -139,9 +142,9 @@ function ProgrammeTile({
 }
 
 export default async function HomePage() {
-  const [stories, news, campaigns, metrics, partnerRes] = await Promise.all([
-    listItems("stories", { pageSize: 3 }),
-    listItems("news", { pageSize: 3 }),
+  const [featuredNews, latestNews, campaigns, metrics, partnerRes] = await Promise.all([
+    listItems("news", { featured: true, pageSize: 5 }),
+    listItems("news", { pageSize: 8 }),
     safe(() => api.campaigns.list(), empty<CampaignDto>()),
     safe(() => api.impact.list(), [] as ImpactMetricDto[]),
     safe(() => api.partners.list(), empty<PartnerDto>()),
@@ -154,107 +157,22 @@ export default async function HomePage() {
   const partners = cmsPartners.length > 0 ? cmsPartners : FALLBACK_PARTNERS;
 
   const activeCampaigns = campaigns.items.filter((c) => c.status === "ACTIVE");
-  // News, Stories & Updates: a featured item (marked featured in the CMS, else
-  // the newest) leads, with the next two most recent alongside.
-  const editorial = [...stories.items, ...news.items].sort((a, b) =>
-    (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
-  );
-  const editorialLead = editorial.find((i) => i.isFeatured) ?? editorial[0];
-  const editorialRest = editorial.filter((i) => i !== editorialLead).slice(0, 2);
-
   return (
     <>
-      {/* ─── 1. Hero: photographic ────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-dbc-green-950">
-        <HeroBackground />
-        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-28 sm:px-6 sm:pb-32 sm:pt-40 lg:px-8 lg:pb-36 lg:pt-44">
-          <div className="max-w-3xl">
-            <h1 className="text-display-xl text-balance font-serif text-white">
-              Every child deserves the chance to{" "}
-              <span className="relative inline-block bg-dbc-gold-400 px-2 text-dbc-green-950">
-                thrive.
-                <span className="absolute -bottom-1 left-0 h-1.5 w-full bg-dbc-gold-500/60" aria-hidden />
-              </span>
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-dbc-earth-100 sm:mt-8 sm:text-lg">
-              Dream Big for Children works with children, families and communities
-              across Bo District, protecting, educating and empowering the next
-              generation.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 sm:mt-10">
-              <Link
-                href="/donate"
-                className="inline-flex items-center gap-2 bg-dbc-gold-500 px-8 py-4 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
-              >
-                Donation
-              </Link>
-              <Link
-                href="/our-work"
-                className="group inline-flex items-center gap-2 border-b border-white/40 pb-1 text-base font-semibold text-white transition-colors hover:border-white"
-              >
-                Explore Our Work
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ─── 1. Hero ─────────────────────────────────────────────────── */}
+      <HomeHero />
 
-      {/* ─── 2. Who we are: oversized type + layered photo composition ── */}
-      <section className="overflow-hidden bg-white py-20 sm:py-28 lg:py-32">
-        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
-          <div className="min-w-0 lg:col-span-5">
-            <h2 className="text-display-lg text-balance font-serif text-dbc-green-950">
-              We are a community-based nonprofit working alongside the children and families of Bo District.
-            </h2>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-stone-600 sm:mt-8 sm:text-lg">
-              Established in Sierra Leone in 2022, Dream Big for Children was founded
-              on a simple belief: children thrive when their families and communities
-              are strong. We work where we are needed most, and we stay.
-            </p>
-            <Link
-              href="/about"
-              className="mt-8 inline-flex items-center gap-2 border-b border-dbc-green-700 pb-1 text-base font-semibold text-dbc-green-800 transition-colors hover:border-dbc-green-950 hover:text-dbc-green-950"
-            >
-              Learn about us <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+      {/* ─── 2. About SEDA: text, values and Africa-shaped photo collage ── */}
+      <AboutIntro />
 
-          {/* Main photo always shown whole at its natural 4:3. From the small
-              breakpoint a second, smaller photo sits in the space beside it,
-              offset downwards; the two never overlap. */}
-          <div className="relative min-w-0 lg:col-span-7">
-            <Image
-              src="/images/Donation102.jpg"
-              alt="Dream Big for Children with children and families in Bo District"
-              width={1280}
-              height={960}
-              sizes="(min-width: 1280px) 560px, (min-width: 1024px) 44vw, (min-width: 640px) 74vw, 100vw"
-              className="block h-auto w-full sm:ml-auto sm:w-[74%]"
-            />
-            <figure className="hidden sm:absolute sm:-bottom-10 sm:left-0 sm:block sm:w-[23%]">
-              <div className="relative aspect-[3/4]">
-                <Image
-                  src="/images/Edu103.jpg"
-                  alt="Children learning together"
-                  fill
-                  sizes="(min-width: 1024px) 180px, 23vw"
-                  className="object-cover"
-                />
-              </div>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 3. Partners strip ────────────────────────────────────────── */}
+      {partners.length > 0 && (
       <section className="bg-dbc-earth-50 py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
           <h2 className="font-serif text-3xl/[1.15] text-dbc-green-950 sm:text-4xl/[1.15]">
             Our Partners
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-stone-600">
-            We are grateful to the organisations that stand with us for children in Sierra Leone.
+            We are grateful to the organisations that work alongside SEDA.
           </p>
           {/* Phones: logos side by side in a row of three, scaled down.
               Tablet and up: larger tiles that wrap and centre. */}
@@ -296,64 +214,59 @@ export default async function HomePage() {
           </ul>
         </div>
       </section>
+      )}
 
       {/* ─── 4. Programmes: bento grid ────────────────────────────────── */}
       <section className="bg-white py-20 sm:py-28 lg:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <h2 className="text-display-lg text-balance font-serif text-dbc-green-950">
-                Programmes that help children and communities in Bo District learn, stay safe, stay healthy and build stronger futures.
+              <h2 className="text-display-lg text-balance font-serif text-[#0F3B2A] dark:text-white">
+                Five focus areas for{" "}
+                <span className="text-[#2F8F45] dark:text-[#8BE13B]">sustainable social and economic development.</span>
               </h2>
             </div>
             <Link
               href="/our-work"
-              className="group inline-flex items-center gap-2 border-b border-dbc-green-700 pb-1 text-sm font-semibold text-dbc-green-800 transition-colors hover:border-dbc-green-950"
+              className="group inline-flex items-center gap-2 border-b border-current pb-1 text-sm font-semibold text-[#0F3B2A] transition-colors hover:text-dbc-green-700 dark:text-white"
             >
-              All programmes <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              All focus areas <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
           </div>
 
           <div className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-16 lg:grid-cols-12 lg:grid-rows-[minmax(17rem,auto)_minmax(17rem,auto)_auto]">
             <ProgrammeTile
-              p={PROGRAMMES.education}
+              p={PROGRAMMES.agriculture}
               large
               className="sm:col-span-2 sm:min-h-[26rem] lg:col-span-7 lg:row-span-2 lg:min-h-0"
               sizes="(min-width: 1024px) 58vw, 100vw"
             />
             <ProgrammeTile
-              p={PROGRAMMES.protection}
+              p={PROGRAMMES.education}
               className="lg:col-span-5"
               sizes="(min-width: 1024px) 42vw, (min-width: 640px) 50vw, 100vw"
+            />
+            <ProgrammeTile
+              p={PROGRAMMES.socialServices}
+              className="lg:col-span-5"
+              sizes="(min-width: 1024px) 42vw, (min-width: 640px) 50vw, 100vw"
+            />
+            <ProgrammeTile
+              p={PROGRAMMES.energy}
+              className="lg:col-span-4"
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             />
             <ProgrammeTile
               p={PROGRAMMES.health}
-              className="lg:col-span-5"
-              sizes="(min-width: 1024px) 42vw, (min-width: 640px) 50vw, 100vw"
+              className="lg:col-span-4"
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             />
-            <ProgrammeTile
-              p={PROGRAMMES.empowerment}
-              className="lg:col-span-5"
-              sizes="(min-width: 1024px) 42vw, (min-width: 640px) 50vw, 100vw"
-            />
-            {/* Typographic tile: the faith programme's photos are too small
-                to run large, so this one is led by type instead. */}
             <Link
-              href={PROGRAMMES.faith.href}
-              className="group flex min-h-[14rem] flex-col justify-between bg-dbc-green-950 p-6 text-white transition-colors hover:bg-dbc-green-900 sm:p-8 lg:col-span-4"
-            >
-              <span className="font-serif text-5xl text-dbc-gold-400" aria-hidden="true">05</span>
-              <span>
-                <span className="block text-balance font-serif text-2xl leading-[1.1] sm:text-3xl">{PROGRAMMES.faith.title}</span>
-                <span className="mt-3 block text-sm leading-relaxed text-dbc-earth-200">{PROGRAMMES.faith.focus}</span>
-              </span>
-            </Link>
-            <Link
-              href="/donate"
-              className="group flex min-h-[14rem] flex-col justify-between bg-dbc-gold-400 p-6 text-dbc-green-950 transition-colors hover:bg-dbc-gold-300 sm:col-span-2 sm:p-8 lg:col-span-3"
+              href="/get-involved"
+              className="group flex min-h-[14rem] flex-col justify-between rounded-lg bg-[#8BE13B] p-6 text-[#0F3B2A] transition-colors hover:bg-[#9BEA45] sm:col-span-2 sm:p-8 lg:col-span-4"
             >
               <ArrowUpRight className="h-8 w-8 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden="true" />
-              <span className="font-serif text-2xl leading-[1.1] sm:text-3xl">Fund a programme</span>
+              <span className="font-serif text-2xl font-bold leading-[1.1] sm:text-3xl">Partner with us</span>
             </Link>
           </div>
         </div>
@@ -387,29 +300,43 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ─── 6. Full-bleed photographic statement ─────────────────────── */}
-      <section className="relative isolate overflow-hidden bg-dbc-green-950 text-white">
+      {/* ─── 6. Framed photographic statement: tinted full-bleed photo with two
+           thin-bordered frames; the left holds the message and CTA, the right
+           is an empty frame the photo shows through. ─────────────────────── */}
+      <section className="relative isolate overflow-hidden bg-seda-deep text-white">
         <Image
-          src="/images/Health103.jpg"
-          alt=""
+          src="/images/hero/community-life.jpg"
+          alt="Community members standing together outside thatched homes"
           fill
           sizes="100vw"
           quality={60}
-          className="-z-10 object-cover object-[70%_40%]"
+          className="-z-10 object-cover object-[60%_45%]"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-dbc-green-950/95 via-dbc-green-950/75 to-dbc-green-950/30" aria-hidden="true" />
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-36 lg:px-8 lg:py-44">
-          <div className="max-w-3xl">
-            <h2 className="text-display-lg text-balance font-serif">
-              We focus on education, protection, health and empowerment, every day and in times of crisis.
+        {/* Brand tint: dense on the left for legibility, lighter on the right. */}
+        <div
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-seda-deep/95 via-seda-deep/75 to-seda-deep/30"
+          aria-hidden="true"
+        />
+        <div className="mx-auto grid max-w-[82rem] gap-6 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:py-24">
+          <div className="flex flex-col justify-center rounded-lg border border-white/80 p-7 sm:p-10">
+            <p className="font-serif text-sm font-bold uppercase tracking-[0.06em] text-seda-lime sm:text-base">
+              Our Work
+            </p>
+            <h2 className="mt-4 font-serif text-2xl font-extrabold leading-[1.18] text-white sm:text-3xl lg:text-[2.25rem]">
+              We focus on agriculture, education, energy, health and social services for inclusive development.
             </h2>
-            <Link
-              href="/our-work"
-              className="mt-10 inline-flex items-center gap-2 border-b border-white/50 pb-1 text-base font-semibold text-white transition-colors hover:border-white"
-            >
-              Learn about our work <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <p className="mt-5 max-w-xl text-base leading-snug text-white/95 sm:text-lg">
+              SEDA designs and delivers programmes that strengthen livelihoods, build institutional and community
+              capacity, and promote inclusive social and economic development.
+            </p>
+            <div className="mt-8">
+              <Link href="/our-work" className="btn btn-primary btn-lg">
+                Learn about our work <ArrowRight className="btn-arrow" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
+          {/* Empty frame: the photo shows through. Decorative, hidden on phones. */}
+          <div className="hidden rounded-lg border border-white/80 lg:block" aria-hidden="true" />
         </div>
       </section>
 
@@ -471,48 +398,11 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ─── 7. News, Stories & Updates (hidden until something is published) */}
-      {editorialLead && (
-        <section aria-labelledby="editorial-heading" className="bg-white py-20 sm:py-28 lg:py-32">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-6 border-b border-stone-300 pb-8 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-8">
-                <h2 id="editorial-heading" className="text-display-lg text-balance font-serif text-dbc-green-950">
-                  News, Stories &amp; Updates
-                </h2>
-                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-stone-600">
-                  The latest from our programmes, and the people and communities behind our work in Bo District.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-x-8 gap-y-3 lg:col-span-4 lg:justify-end">
-                <Link href="/news" className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-dbc-green-800 underline-offset-4 hover:underline">
-                  All news <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </Link>
-                <Link href="/stories" className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-dbc-green-800 underline-offset-4 hover:underline">
-                  All stories <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="mt-12">
-              <NewsFeature item={editorialLead} headingLevel="h3" />
-            </div>
-
-            {editorialRest.length > 0 && (
-              <div className="mt-16 grid gap-12 border-t border-stone-300 pt-12 md:grid-cols-12 md:gap-8 lg:gap-12">
-                {editorialRest.map((item, i) => (
-                  <div key={item.id} className={i === 0 ? "md:col-span-7" : "md:col-span-5 md:mt-20"}>
-                    <ImageCard
-                      item={item}
-                      aspect={i === 0 ? "aspect-[3/2]" : "aspect-[4/5]"}
-                      sizes={i === 0 ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 42vw, 100vw"}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+      {/* ─── 7. News & Updates: featured carousel + latest (hidden until something is published) */}
+      {SHOW_NEWS_DEMO && latestNews.items.length === 0 ? (
+        <NewsSection featured={DEMO_NEWS.filter((i) => i.isFeatured)} latest={DEMO_NEWS} />
+      ) : (
+        <NewsSection featured={featuredNews.items} latest={latestNews.items} />
       )}
 
       {/* ─── 8. Join our mission: split band ──────────────────────────── */}
@@ -520,7 +410,7 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
             <h2 className="text-display-lg text-balance font-serif">
-              Join our mission to help children in Bo District.
+              Join SEDA&apos;s mission for sustainable development.
             </h2>
           </div>
           <div className="lg:col-span-5 lg:col-start-8">
@@ -541,19 +431,19 @@ export default async function HomePage() {
           <h2 className="text-display-xl text-balance font-serif text-dbc-green-950">
             {metrics[0]
               ? `${metrics[0].value} ${metrics[0].label.toLowerCase()} and counting.`
-              : "Children in Bo District cannot wait. Your gift helps them today."}
+              : "Together we can build sustainable social and economic well-being."}
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-stone-600">
-            Every donation goes directly to programmes that keep children in school,
-            safe and healthy. Your support, month after month, changes the course of
-            a child's life.
+            Your support helps SEDA strengthen livelihoods, build community capacity
+            and promote inclusive development across Agriculture, Education, Energy
+            and Social Services.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
             <Link
               href="/donate"
-              className="bg-dbc-gold-500 px-9 py-4 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
+              className="btn btn-primary btn-lg"
             >
-              Donation
+              <Heart strokeWidth={2.4} aria-hidden="true" /> Donate Now <ArrowRight className="btn-arrow" aria-hidden="true" />
             </Link>
             <Link
               href="/impact"

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { useState } from "react";
-import { Mail, Phone } from "lucide-react";
 import { api } from "@/lib/api";
 
 export function Footer() {
@@ -33,10 +33,10 @@ export function Footer() {
             <ul className="mt-3 space-y-0.5 text-sm">
               {(
                 [
-                  ["What We Do", "/our-work"],
-                  ["Who We Are", "/about"],
+                  ["About", "/about"],
+                  ["Our Board", "/about#board"],
+                  ["Focus Areas", "/our-work"],
                   ["Our Impact", "/impact"],
-                  ["Stories", "/stories"],
                   ["News", "/news"],
                   ["Get Involved", "/get-involved"],
                   ["Contact", "/contact"],
@@ -55,23 +55,16 @@ export function Footer() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-dbc-gold-300">
               Contact
             </h2>
-            <ul className="mt-4 space-y-3 text-sm text-dbc-earth-200">
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-dbc-gold-400" aria-hidden="true" />
-                <a href="tel:+23276762965" className="break-all py-1 hover:text-white">+232 76 762965</a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-dbc-gold-400" aria-hidden="true" />
-                <a href="mailto:dreambigforchildren@gmail.com" className="break-all py-1 hover:text-white">
-                  dreambigforchildren@gmail.com
-                </a>
-              </li>
-            </ul>
+            {/* Phone and email go here once SEDA confirms them for publication. */}
+            <p className="mt-4 text-sm text-dbc-earth-200">
+              Social and Economic Development for Africa Foundation (SEDA). Reach us through our{" "}
+              <Link href="/contact" className="font-semibold text-white underline underline-offset-4">contact form</Link>.
+            </p>
             <Link
               href="/donate"
-              className="mt-6 inline-flex items-center rounded-md bg-dbc-gold-500 px-5 py-2.5 text-sm font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
+              className="btn btn-primary btn-sm mt-6"
             >
-              Donation
+              <Heart strokeWidth={2.4} aria-hidden="true" /> Donate
             </Link>
           </div>
 
@@ -80,7 +73,7 @@ export function Footer() {
               Stay Connected
             </h2>
             <p className="mt-4 text-sm text-dbc-earth-200">
-              Stories and updates from the children and communities we serve.
+              News and updates from SEDA and the communities we work with.
             </p>
             <form onSubmit={subscribe} className="mt-4 flex gap-2">
               <label htmlFor="footer-email" className="sr-only">Email address</label>
@@ -97,7 +90,7 @@ export function Footer() {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="min-h-[44px] shrink-0 rounded-md bg-dbc-gold-500 px-5 text-sm font-semibold text-dbc-green-950 hover:bg-dbc-gold-400 disabled:opacity-60"
+                className="btn btn-primary btn-sm shrink-0"
               >
                 {status === "done" ? "Done" : "Join"}
               </button>
@@ -112,7 +105,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 border-t border-dbc-green-800 pt-8 text-center text-sm text-dbc-earth-300">
-          <p>© {new Date().getFullYear()} Dream Big for Children. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Social and Economic Development for Africa Foundation (SEDA). All rights reserved.</p>
         </div>
       </div>
     </footer>

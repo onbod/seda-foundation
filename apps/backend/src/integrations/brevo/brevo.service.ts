@@ -104,33 +104,4 @@ export class BrevoService {
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isFinite(n));
   }
-
-  async sendDonationReceipt(input: {
-    to: string;
-    donorName: string;
-    amount: string;
-    currency: string;
-    reference: string;
-    campaignName?: string | null;
-  }) {
-    const campaignLine = input.campaignName
-      ? `<p>Campaign: <strong>${input.campaignName}</strong></p>`
-      : "";
-    return this.sendEmail({
-      to: input.to,
-      subject: `Thank you for your donation — ${input.reference}`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto;">
-          <h2 style="color: #1a3a2a;">Thank you, ${input.donorName}!</h2>
-          <p>Your donation to Dream Big for Children has been received.</p>
-          <table style="border-collapse: collapse; margin: 16px 0;">
-            <tr><td style="padding: 4px 12px 4px 0; color: #555;">Reference</td><td><strong>${input.reference}</strong></td></tr>
-            <tr><td style="padding: 4px 12px 4px 0; color: #555;">Amount</td><td><strong>${input.amount} ${input.currency}</strong></td></tr>
-            ${campaignLine}
-          </table>
-          <p>Every gift helps children in Bo District learn, stay safe, and thrive.</p>
-          <p>With gratitude,<br/>The Dream Big for Children team</p>
-        </div>`,
-    });
-  }
 }

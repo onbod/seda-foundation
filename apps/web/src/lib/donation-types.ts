@@ -34,7 +34,7 @@ export const DONATION_TYPE_OPTIONS: DonationTypeOption[] = [
     slug: "sponsor-child",
     title: "Sponsor an Individual Child",
     summary: "Support a child's education, healthcare, nutrition and protection.",
-    icon: "/images/individual-support.png",
+    icon: "/icons/individual-support.png",
     covers: [
       "School fees, uniforms, books and learning materials",
       "Access to healthcare and proper nutrition",
@@ -46,7 +46,7 @@ export const DONATION_TYPE_OPTIONS: DonationTypeOption[] = [
     slug: "support-family",
     title: "Support a Family",
     summary: "Help a child's family improve their living conditions and livelihood.",
-    icon: "/images/family-support.png",
+    icon: "/icons/family-support.png",
     covers: [
       "Family support and improved living conditions",
       "Livelihood opportunities for parents and caregivers",
@@ -58,7 +58,7 @@ export const DONATION_TYPE_OPTIONS: DonationTypeOption[] = [
     slug: "specific-need",
     title: "Support a Specific Need or Programme",
     summary: "Choose the area your gift goes to, from education to community development.",
-    icon: "/images/programme-support.png",
+    icon: "/icons/programme-support.png",
     covers: [
       "Your gift is used only for the area you choose",
       "School fees, learning materials, healthcare and educational activities",
@@ -75,23 +75,22 @@ export interface SupportAreaOption {
 }
 
 export const SUPPORT_AREA_OPTIONS: SupportAreaOption[] = [
-  { area: "EDUCATION", slug: "education", title: "Education", icon: "/images/Education.png" },
-  { area: "HEALTH_NUTRITION", slug: "health-nutrition", title: "Health and Nutrition", icon: "/images/Health-Nutrition.png" },
-  { area: "CHILD_PROTECTION", slug: "child-protection", title: "Child Protection", icon: "/images/child-protection.png" },
-  { area: "FAMILY_EMPOWERMENT", slug: "family-empowerment", title: "Family Empowerment", icon: "/images/family-empowerment.png" },
-  { area: "YOUTH_DEVELOPMENT", slug: "youth-development", title: "Youth Development", icon: "/images/youth-icon.png" },
-  { area: "COMMUNITY_DEVELOPMENT", slug: "community-development", title: "Community Development", icon: "/images/community-development.png" },
+  { area: "EDUCATION", slug: "education", title: "Education", icon: "/icons/Education.png" },
+  { area: "HEALTH_NUTRITION", slug: "health-nutrition", title: "Health and Nutrition", icon: "/icons/Health-Nutrition.png" },
+  { area: "CHILD_PROTECTION", slug: "child-protection", title: "Child Protection", icon: "/icons/child-protection.png" },
+  { area: "FAMILY_EMPOWERMENT", slug: "family-empowerment", title: "Family Empowerment", icon: "/icons/family-empowerment.png" },
+  { area: "YOUTH_DEVELOPMENT", slug: "youth-development", title: "Youth Development", icon: "/icons/youth-icon.png" },
+  { area: "COMMUNITY_DEVELOPMENT", slug: "community-development", title: "Community Development", icon: "/icons/community-development.png" },
 ];
 
-/** Link to the Donate page with a donation type (and area) preselected. */
-export function donateHref(type: DonationType, area?: SupportArea): string {
-  const t = DONATION_TYPE_OPTIONS.find((o) => o.type === type);
-  const a = area ? SUPPORT_AREA_OPTIONS.find((o) => o.area === area) : undefined;
-  const params = new URLSearchParams();
-  if (t && t.type !== "GENERAL") params.set("type", t.slug);
-  if (a) params.set("area", a.slug);
-  const qs = params.toString();
-  return `/donate${qs ? `?${qs}` : ""}#give`;
+/**
+ * Link to the Donate page's payment options. Donations are taken manually
+ * (mobile money or bank transfer), so the type/area are not preselected;
+ * the parameters are kept so existing callers need no change.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function donateHref(_type: DonationType, _area?: SupportArea): string {
+  return "/donate#ways-to-donate";
 }
 
 export function typeFromSlug(slug?: string | null): DonationType {

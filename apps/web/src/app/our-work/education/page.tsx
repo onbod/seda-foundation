@@ -5,124 +5,73 @@ import { ProgrammePage } from "@/components/programme-page";
 export const metadata: Metadata = pageMetadata({
   title: "Education",
   description:
-    "DBC's education programme provides school materials, uniforms and support to keep children enrolled and learning in Bo District, Sierra Leone.",
+    "Education is one of SEDA's five focus areas: supporting learners, teachers and skills development.",
   path: "/our-work/education",
 });
 
+/**
+ * Education: one of SEDA's five stated focus areas. This describes the area,
+ * not confirmed programmes: add project details only once SEDA confirms them.
+ */
 export default function EducationPage() {
   return (
     <ProgrammePage
       title="Education"
-      intro="Education is the foundation of every child's future. We help children stay in school with the materials, uniforms and support they need to learn."
+      intro="Education builds the knowledge and skills communities need for their own development. SEDA's focus is on learners, teachers and skills development."
       sections={[
         {
-          heading: "What we do",
-          image: { src: "/images/Edu101.jpg", alt: "Children in classroom" },
+          heading: "Our focus",
+          image: { src: "/images/focus-areas/education.jpg", alt: "A teacher helping learners with their work in a classroom" },
           body: (
             <>
               <p>
-                Many children in Bo District face barriers to staying in school.
-                The cost of materials, uniforms and supplies can force families to
-                choose between education and other necessities.
+                Education is one of the five focus areas of the Social and Economic
+                Development for Africa Foundation (SEDA), alongside its work across
+                Agriculture, Education, Energy, Health and Social Services.
               </p>
-              <p>
-                Our education programme works directly with schools and families to
-                remove those barriers and keep children enrolled and learning.
-              </p>
+              <p>Education and skills strengthen individuals and institutions alike, and are a foundation for sustainable social and economic development.</p>
             </>
           ),
         },
         {
-          heading: "How it helps",
-          image: { src: "/images/Edu102.jpg", alt: "Students with school supplies" },
-          body: (
-            <ul className="list-disc space-y-2 pl-6">
-              <li>School materials and learning supplies</li>
-              <li>Uniforms so children can attend with dignity</li>
-              <li>Supporting school participation and attendance</li>
-              <li>Helping children continue their education year after year</li>
-            </ul>
-          ),
-        },
-        {
-          heading: "Why it matters",
-          image: { src: "/images/Edu103.jpg", alt: "Children learning together" },
-          body: (
-            <>
-              <p>
-                Every child who stays in school is a child with more choices, more
-                opportunities and more chance to break the cycle of poverty. Education
-                is where big dreams begin.
-              </p>
-              <p>
-                When children have access to quality education, they gain the knowledge
-                and skills they need to build better futures for themselves and their
-                communities.
-              </p>
-            </>
-          ),
+          heading: "Areas of attention",
+          image: { src: "/images/development/youth-training.jpg", alt: "Students working at desks in a classroom" },
+          points: ["Learners and teachers", "Skills development", "Educational settings"],
         },
         {
           heading: "Our approach",
-          image: { src: "/images/Edu104.jpg", alt: "Teacher with students" },
+          image: { src: "/images/partnerships/workshop.jpg", alt: "A community gathering at a solar installation" },
           body: (
             <>
               <p>
-                We work closely with local schools to understand their specific needs
-                and the challenges facing their students. By collaborating with teachers,
-                parents, and community leaders, we ensure our support reaches the
-                children who need it most.
+                In line with our mission, SEDA designs and delivers programmes that
+                strengthen livelihoods, build institutional and community capacity,
+                and promote inclusive social and economic development.
               </p>
               <p>
-                Our approach is rooted in respect for local knowledge and a commitment
-                to building sustainable partnerships that strengthen the entire education
-                ecosystem.
+                Details of specific programmes in this focus area will be published
+                here as they are confirmed.
               </p>
             </>
           ),
         },
         {
-          heading: "Learning in action",
-          image: { src: "/images/Edu105.jpg", alt: "Classroom activities" },
+          heading: "Working together",
+          image: { src: "/images/focus-areas/education-learners.jpg", alt: "Schoolchildren in uniform running across a schoolyard" },
           body: (
-            <>
-              <p>
-                Through our education programme, children receive the tools they need
-                to participate fully in their education. From textbooks and notebooks
-                to uniforms and shoes, these essentials make a real difference in
-                whether a child can attend school consistently.
-              </p>
-              <p>
-                We also support after-school learning activities and tutoring programmes
-                that help children catch up, stay engaged, and develop a love for learning.
-              </p>
-            </>
-          ),
-        },
-        {
-          heading: "Building brighter futures",
-          image: { src: "/images/Edu106.jpg", alt: "Students celebrating success" },
-          body: (
-            <>
-              <p>
-                The impact of education extends far beyond the classroom. Children who
-                complete their education are better equipped to pursue higher learning,
-                secure meaningful employment, and contribute to their communities.
-              </p>
-              <p>
-                By investing in education today, we are helping to create a generation
-                of informed, skilled, and confident young people ready to lead Sierra
-                Leone toward a brighter future.
-              </p>
-            </>
+            <p>
+              SEDA welcomes partnership and collaboration with organisations,
+              institutions and communities that share its commitment to inclusive
+              development in education.
+            </p>
           ),
         },
       ]}
       cta={{
-        title: "Help us do more",
-        description: "Your support helps us reach more children and families across Bo District.",
-        linkText: "Donation",
-        linkHref: "/donate",
+        title: "Partner with us",
+        description: "Work with SEDA to advance education and inclusive development.",
+        linkText: "Partner With Us",
+        linkHref: "/get-involved",
       }}
     />
   );

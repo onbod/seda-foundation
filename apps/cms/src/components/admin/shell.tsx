@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, FileText, Newspaper, FolderKanban, MapPin, Handshake,
   Megaphone, CreditCard, BarChart3, Image, Users, Settings, ScrollText,
-  Mail, LogOut, Menu, X, TrendingUp, Heart,
+  Mail, LogOut, Menu, X, TrendingUp, Heart, MessageSquare, HandHeart,
 } from "lucide-react";
 import { authApi } from "@/lib/admin-api";
 import type { UserDto } from "@dbc/types";
@@ -20,9 +20,11 @@ const NAV = [
   { href: "/partners", label: "Partners", icon: Handshake },
   { href: "/campaigns", label: "Campaigns", icon: Megaphone },
   { href: "/donations", label: "Donations", icon: CreditCard },
+  { href: "/pledges", label: "Pledges", icon: HandHeart },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/impact-metrics", label: "Impact Metrics", icon: TrendingUp },
   { href: "/media", label: "Media", icon: Image },
+  { href: "/comments", label: "Comments", icon: MessageSquare },
   { href: "/contact", label: "Messages", icon: Mail },
   { href: "/users", label: "Users", icon: Users },
   { href: "/settings", label: "Settings", icon: Settings },

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, ChevronDown, ArrowRight } from "lucide-react";
+import { Menu, X, ChevronDown, ArrowRight, Heart } from "lucide-react";
 
 interface NavLink {
   href: string;
@@ -24,81 +24,50 @@ interface NavItem {
 }
 
 const nav: NavItem[] = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
   {
     href: "/our-work",
-    label: "What We Do",
-    intro: "Explore our programmes and impact.",
+    label: "Focus Areas",
+    intro: "SEDA's five focus areas and how we work.",
     columns: [
       {
-        heading: "Our programmes",
+        heading: "Focus areas",
         links: [
+          { href: "/our-work/agriculture", label: "Agriculture" },
           { href: "/our-work/education", label: "Education" },
-          { href: "/our-work/child-protection", label: "Child Protection" },
-          { href: "/our-work/health", label: "Health & Well-being" },
-          { href: "/our-work/empowerment", label: "Empowerment" },
-          { href: "/our-work/faith", label: "Faith & Unity" },
+          { href: "/our-work/energy", label: "Energy" },
+          { href: "/our-work/health", label: "Health" },
+          { href: "/our-work/social-services", label: "Social Services" },
         ],
       },
       {
-        heading: "Our reach",
+        heading: "More",
         links: [
           { href: "/impact", label: "Our Impact" },
-        ],
-      },
-    ],
-  },
-  {
-    href: "/about",
-    label: "Who We Are",
-  },
-  {
-    href: "/stories",
-    label: "Stories & News",
-    intro: "Read the latest stories and updates.",
-    columns: [
-      {
-        heading: "Stories",
-        links: [
-          { href: "/stories", label: "All Stories" },
-        ],
-      },
-      {
-        heading: "News",
-        links: [
-          { href: "/news", label: "Latest News" },
-        ],
-      },
-    ],
-  },
-  {
-    href: "/get-involved",
-    label: "Get Involved",
-    intro: "Join our mission by taking action or giving.",
-    columns: [
-      {
-        heading: "Ways to help",
-        links: [
+          { href: "/stories", label: "Stories" },
+          { href: "/news", label: "News" },
           { href: "/donate", label: "Donate" },
-          { href: "/child-sponsorship", label: "Child Sponsorship" },
-          { href: "/get-involved", label: "Partner With Us" },
-          { href: "/contact", label: "Contact Us" },
         ],
       },
     ],
   },
+  { href: "/our-work", label: "Our Approach" },
+  { href: "/contact", label: "Contact" },
 ];
 
 /** Section paths that belong to a top-level item but don't share its prefix. */
 const SECTION_ALIASES: Record<string, string[]> = {
-  "/our-work": ["/impact"],
-  "/stories": ["/news"],
-  "/get-involved": ["/donate", "/child-sponsorship", "/contact"],
+  "/our-work": ["/impact", "/stories", "/news", "/donate"],
 };
 
 function inSection(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
   const prefixes = [href, ...(SECTION_ALIASES[href] ?? [])];
   return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
+
+import { ThemeToggle } from "./theme-toggle";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -177,79 +146,104 @@ export function Header() {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 bg-white"
+      className="sticky top-0 z-50 bg-[#ffffff] shadow-[0_10px_30px_-12px_rgba(6,59,43,0.18)] transition-colors dark:bg-seda-ink dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]"
       onMouseLeave={() => setActiveMenu(null)}
     >
-      <div className="border-b border-dbc-earth-100">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Dream Big for Children home">
-            <Image src="/images/logo.jpeg" alt="" width={56} height={56} priority className="h-12 w-12 sm:h-14 sm:w-14" />
+      <div>
+        <div className="mx-auto flex h-24 max-w-[90rem] items-center justify-between gap-3 px-4 sm:px-6 lg:px-12">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3 lg:gap-2 xl:gap-3" aria-label="SEDA Foundation home">
+            {/* Seal logo */}
+            <Image
+              src="/assets/brand/seda-icon-512.png"
+              alt=""
+              width={512}
+              height={501}
+              priority
+              sizes="64px"
+              className="h-12 w-auto sm:h-16 lg:h-12 xl:h-16"
+            />
+            {/* Wordmark: SEDA with a swoosh, FOUNDATION set small and tracked beneath. */}
+            <span className="flex flex-col leading-none">
+              <span className="relative inline-block font-serif text-4xl font-extrabold tracking-tight text-seda-deep dark:text-white sm:text-[2.6rem] lg:text-[2.1rem] xl:text-[2.6rem]">
+                SED<span className="text-seda-lime [-webkit-text-stroke:1.5px_#063B2B] [paint-order:stroke_fill] dark:[-webkit-text-stroke:0]">A</span>
+                <svg className="absolute -bottom-2 left-0 h-3 w-[86%] text-seda-lime" viewBox="0 0 120 14" fill="none" aria-hidden="true">
+                  <path d="M2 10C30 14 70 12 118 2C80 8 40 9 2 10z" fill="currentColor" />
+                </svg>
+              </span>
+              <span className="mt-3 flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.42em] text-seda-deep dark:text-seda-lime sm:text-[0.7rem]">
+                Foundation
+              </span>
+            </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-1 lg:flex xl:gap-8" aria-label="Primary">
             {nav.map((item) => {
-              const isActive = inSection(pathname, item.href);
+              const isActive = item.columns
+                ? inSection(pathname, item.href) && pathname !== item.href
+                : item.href === "/our-work"
+                  ? pathname === "/our-work"
+                  : inSection(pathname, item.href);
               const panelId = `mega-${item.href.slice(1)}`;
               return (
                 // No `relative` here: the panel is positioned against the
                 // header so it spans the full width, but it stays next to its
                 // trigger in the DOM so the keyboard tab order is natural.
                 <div
-                  key={item.href}
-                  onMouseEnter={() => setActiveMenu(item.href)}
+                  key={item.label}
+                  onMouseEnter={() => setActiveMenu(item.label)}
                   onFocus={() => {
                     if (suppressFocusOpen.current) {
                       suppressFocusOpen.current = false;
                       return;
                     }
-                    setActiveMenu(item.href);
+                    setActiveMenu(item.label);
                   }}
                   onBlur={(e) => {
                     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                      setActiveMenu((m) => (m === item.href ? null : m));
+                      setActiveMenu((m) => (m === item.label ? null : m));
                     }
                   }}
                 >
                   <Link
                     href={item.href}
-                    data-menu-trigger={item.href}
+                    data-menu-trigger={item.label}
                     aria-current={pathname === item.href ? "page" : undefined}
                     aria-controls={item.columns ? panelId : undefined}
-                    aria-expanded={item.columns ? activeMenu === item.href : undefined}
-                    className={`relative flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors xl:px-4 ${
-                      activeMenu === item.href || isActive
-                        ? "text-dbc-green-800"
-                        : "text-stone-700 hover:text-dbc-green-800"
+                    aria-expanded={item.columns ? activeMenu === item.label : undefined}
+                    className={`relative flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-base font-semibold transition-colors xl:px-4 xl:text-lg ${
+                      isActive
+                        ? "text-seda-deep dark:text-seda-lime"
+                        : "text-seda-deep/80 hover:text-seda-deep dark:text-white dark:hover:text-seda-lime"
                     }`}
                   >
                     {item.label}
                     {item.columns && (
                       <ChevronDown
                         aria-hidden="true"
-                        className={`h-3.5 w-3.5 text-stone-500 transition-transform ${
-                          activeMenu === item.href ? "rotate-180" : ""
+                        className={`h-4 w-4 transition-transform ${
+                          activeMenu === item.label ? "rotate-180" : ""
                         }`}
                       />
                     )}
                     {isActive && (
-                      <span className="absolute inset-x-3 -bottom-[13px] h-0.5 bg-dbc-green-700 xl:inset-x-4" aria-hidden="true" />
+                      <span className="absolute inset-x-3 -bottom-1 h-1 rounded-full bg-seda-lime xl:inset-x-4" aria-hidden="true" />
                     )}
                   </Link>
 
-                  {item.columns && activeMenu === item.href && (
+                  {item.columns && activeMenu === item.label && (
                     <div
                       id={panelId}
-                      className="absolute inset-x-0 top-full border-b border-stone-200 bg-white shadow-lg"
+                      className="absolute inset-x-0 top-full border-b border-stone-200 bg-[#ffffff] shadow-lg dark:border-white/10 dark:bg-seda-ink"
                     >
                       <div className="mx-auto grid max-w-7xl gap-10 px-8 py-8 lg:grid-cols-[280px_1fr]">
                         <div>
-                          <p className="font-serif text-xl text-dbc-green-950">{item.label}</p>
+                          <p className="font-serif text-xl text-dbc-green-950 dark:text-white">{item.label}</p>
                           {item.intro && (
-                            <p className="mt-2 text-sm leading-relaxed text-stone-600">{item.intro}</p>
+                            <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-white/70">{item.intro}</p>
                           )}
                           <Link
                             href={item.href}
-                            className="mt-4 inline-flex items-center gap-2 py-1 text-sm font-semibold text-dbc-green-700 hover:text-dbc-green-900"
+                            className="mt-4 inline-flex items-center gap-2 py-1 text-sm font-semibold text-seda-deep underline decoration-seda-lime decoration-2 underline-offset-4 hover:decoration-seda-deep dark:text-seda-lime dark:hover:text-white"
                           >
                             Learn more <ArrowRight className="h-4 w-4" aria-hidden="true" />
                           </Link>
@@ -258,7 +252,7 @@ export function Header() {
                         <div className={`grid gap-8 ${item.columns.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
                           {item.columns.map((col) => (
                             <div key={col.heading}>
-                              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-white/50">
                                 {col.heading}
                               </p>
                               <ul className="mt-3 space-y-1">
@@ -269,8 +263,8 @@ export function Header() {
                                       aria-current={pathname === link.href ? "page" : undefined}
                                       onClick={() => setActiveMenu(null)}
                                       className={`block rounded px-2 py-1.5 text-sm font-medium transition-colors hover:bg-dbc-green-50 hover:text-dbc-green-800 ${
-                                        pathname === link.href ? "bg-dbc-green-50 text-dbc-green-800" : "text-stone-700"
-                                      }`}
+                                        pathname === link.href ? "bg-dbc-green-50 text-dbc-green-800 dark:bg-white/10 dark:text-seda-lime" : "text-stone-700 dark:text-white/80"
+                                      } dark:hover:bg-white/10 dark:hover:text-seda-lime`}
                                     >
                                       {link.label}
                                     </Link>
@@ -289,16 +283,18 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
+            <span className="mx-2 hidden h-9 w-px bg-seda-lime sm:block dark:bg-seda-lime/50" aria-hidden="true" />
             <Link
               href="/donate"
-              className="inline-flex min-h-[44px] items-center rounded-md bg-dbc-green-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-dbc-green-800 sm:px-5"
+              className="btn btn-primary btn-md hidden sm:inline-flex"
             >
-              Donation
+              <Heart className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" /> Donate
             </Link>
             <button
               ref={toggleRef}
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-stone-700 hover:bg-stone-100 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-stone-700 hover:bg-stone-100 dark:text-white dark:hover:bg-white/10 lg:hidden"
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -314,17 +310,17 @@ export function Header() {
       {open && (
         <nav
           id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-y-auto overscroll-contain bg-white px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-24 z-50 flex flex-col overflow-y-auto overscroll-contain bg-[#ffffff] dark:bg-seda-ink px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:hidden"
           aria-label="Mobile"
         >
           <ul className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-1">
             {nav.map((item) => (
-              <li key={item.href}>
+              <li key={item.label}>
                 {item.columns ? (
                   <>
                     <button
                       type="button"
-                      className="flex min-h-[56px] w-full items-center justify-between border-b border-stone-100 px-3 py-3 text-left text-lg font-semibold text-stone-800 hover:bg-stone-50"
+                      className="flex min-h-[56px] w-full items-center justify-between border-b border-stone-100 px-3 py-3 text-left text-lg font-semibold text-stone-800 hover:bg-stone-50 dark:border-white/10 dark:text-white dark:hover:bg-white/5"
                       onClick={() => setMobileOpen(mobileOpen === item.href ? null : item.href)}
                       aria-expanded={mobileOpen === item.href}
                       aria-controls={`mobile-${item.href.slice(1)}`}
@@ -346,7 +342,7 @@ export function Header() {
                                     href={link.href}
                                     aria-current={pathname === link.href ? "page" : undefined}
                                     className={`flex min-h-[44px] items-center rounded-md px-3 py-2 text-base hover:bg-stone-50 hover:text-dbc-green-800 ${
-                                      pathname === link.href ? "font-semibold text-dbc-green-800" : "text-stone-700"
+                                      pathname === link.href ? "font-semibold text-dbc-green-800 dark:text-seda-lime" : "text-stone-700 dark:text-white/80"
                                     }`}
                                     onClick={() => setOpen(false)}
                                   >
@@ -363,7 +359,7 @@ export function Header() {
                 ) : (
                   <Link
                     href={item.href}
-                    className="block border-b border-stone-100 px-3 py-4 text-lg font-semibold text-stone-800 hover:bg-stone-50"
+                    className="block border-b border-stone-100 px-3 py-4 text-lg font-semibold text-stone-800 hover:bg-stone-50 dark:border-white/10 dark:text-white dark:hover:bg-white/5"
                     onClick={() => setOpen(false)}
                   >
                     {item.label}
@@ -372,6 +368,12 @@ export function Header() {
               </li>
             ))}
           </ul>
+          {/* The header hides its Donate button on narrow phones, so offer it here. */}
+          <div className="mx-auto mt-6 w-full max-w-2xl sm:hidden">
+            <Link href="/donate" className="btn btn-primary btn-lg w-full" onClick={() => setOpen(false)}>
+              <Heart className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" /> Donate
+            </Link>
+          </div>
         </nav>
       )}
     </header>

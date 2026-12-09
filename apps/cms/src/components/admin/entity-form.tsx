@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button, Field, Input, Textarea, Select, Card } from "@/components/admin/ui";
 import { MediaPicker } from "@/components/admin/media-picker";
+import { GalleryPicker } from "@/components/admin/gallery-picker";
 
 export interface FieldDef {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "number" | "select" | "checkbox" | "email" | "url" | "datetime-local" | "media";
+  type?: "text" | "textarea" | "number" | "select" | "checkbox" | "email" | "url" | "datetime-local" | "media" | "gallery";
   options?: { value: string; label: string }[];
   required?: boolean;
   hint?: string;
@@ -109,6 +110,10 @@ export function EntityForm({
               ) : f.type === "media" ? (
                 <MediaPicker value={form[f.name]} previewUrl={f.previewField ? form[f.previewField] : undefined}
                   onChange={(id, item) => setForm((prev) => ({ ...prev, [f.name]: id, ...(f.previewField ? { [f.previewField]: item?.url ?? null } : {}) }))} />
+              ) : f.type === "gallery" ? (
+                // Stores the ordered media ids in `name`; `previewField` keeps the thumbnails.
+                <GalleryPicker value={(f.previewField && form[f.previewField]) || []}
+                  onChange={(items) => setForm((prev) => ({ ...prev, [f.name]: items.map((i) => i.id), ...(f.previewField ? { [f.previewField]: items } : {}) }))} />
               ) : f.type === "checkbox" ? (
                 <input type="checkbox" checked={Boolean(form[f.name])}
                   onChange={(e) => setForm({ ...form, [f.name]: e.target.checked })}

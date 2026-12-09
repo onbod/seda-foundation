@@ -1,20 +1,22 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { PageHero } from "@/components/ui/page-hero";
-import { Caption, Photo } from "@/components/ui/editorial";
-import { canBleed, imageMeta, orientationOf, type Orientation } from "@/lib/images";
+import { ArrowLeft, ArrowRight, Handshake } from "lucide-react";
+import { CategoryIcon } from "@/components/home/news-category-icon";
+import { orientationOf } from "@/lib/images";
 
 export interface ProgrammeSection {
   heading: string;
-  body: ReactNode;
+  body?: ReactNode;
+  /** Short items shown as numbered cards on a dark band (e.g. "Areas of attention"). */
+  points?: string[];
   image?: {
     src: string;
     alt: string;
     /** Use "portrait" for tall photos so they are not cropped into a landscape frame. */
     orientation?: "landscape" | "portrait";
   };
+  /** Kept for compatibility with older page definitions; layout is now automatic. */
   wide?: boolean;
   hideAccent?: boolean;
   center?: boolean;
@@ -29,204 +31,95 @@ export interface ProgrammeCta {
 
 type Img = NonNullable<ProgrammeSection["image"]>;
 
-/**
- * The page is laid out as an editorial long-read: numbered chapters of text,
- * with the photographs set between them in varied, art-directed treatments
- * (full-bleed bands, offset insets, staggered pairs, portraits, uncropped
- * graphics) chosen from each photo's real shape and resolution, instead of
- * repeating the same image-beside-text block for every section.
- */
-type Block =
-  | { kind: "chapter"; section: ProgrammeSection; n: number }
-  | { kind: "figure"; mode: "bleed" | "inset" | "portrait" | "small" | "graphic"; img: Img }
-  | { kind: "duo"; a: Img; b: Img };
+/** SEDA's focus areas, for the area badge and the "explore other areas" strip. */
+const FOCUS_AREAS = [
+  { slug: "agriculture", title: "Agriculture", image: "/images/focus-areas/agriculture.jpg", blurb: "Agricultural livelihoods, food production and rural enterprise." },
+  { slug: "education", title: "Education", image: "/images/focus-areas/education.jpg", blurb: "Learners, teachers and skills development." },
+  { slug: "energy", title: "Energy", image: "/images/focus-areas/energy.jpg", blurb: "Renewable energy and community energy access." },
+  { slug: "health", title: "Health", image: "/images/focus-areas/health.jpg", blurb: "Community health, nutrition and access to care." },
+  { slug: "social-services", title: "Social Services", image: "/images/focus-areas/social-services.jpg", blurb: "Community participation, social support and inclusion." },
+] as const;
 
-function isSmall(src: string) {
-  const m = imageMeta(src);
-  return !!m && m.width < 700;
-}
-
-function planBlocks(sections: ProgrammeSection[], heroSrc: string | undefined): Block[] {
-  const blocks: Block[] = [];
-  let pending: Img | null = null; // a landscape photo waiting to be paired
-  let cycle = 0;
-
-  sections.forEach((section, i) => {
-    blocks.push({ kind: "chapter", section, n: i + 1 });
-    const img = section.image;
-    if (!img || img.src === heroSrc) return;
-    const o: Orientation = orientationOf(img.src, img.orientation);
-
-    if (o === "graphic") {
-      blocks.push({ kind: "figure", mode: "graphic", img });
-      return;
-    }
-    if (isSmall(img.src)) {
-      blocks.push({ kind: "figure", mode: "small", img });
-      return;
-    }
-    if (pending) {
-      blocks.push({ kind: "duo", a: pending, b: img });
-      pending = null;
-      return;
-    }
-    if (o === "portrait") {
-      blocks.push({ kind: "figure", mode: "portrait", img });
-      return;
-    }
-    const step = cycle++ % 3;
-    if (step === 0 && canBleed(img.src)) blocks.push({ kind: "figure", mode: "bleed", img });
-    else if (step === 2) pending = img;
-    else blocks.push({ kind: "figure", mode: "inset", img });
-  });
-
-  if (pending) blocks.push({ kind: "figure", mode: "inset", img: pending });
-  return blocks;
-}
-
-function Chapter({ section: s, n }: { section: ProgrammeSection; n: number }) {
-  const heading = (
-    <h2 className="text-balance font-serif text-3xl/[1.12] text-dbc-green-950 sm:text-4xl/[1.12] lg:text-[2.5rem]/[1.12]">
-      {s.heading}
-    </h2>
+function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
+  return (
+    <p className={`flex items-center gap-3 text-sm font-bold uppercase tracking-[0.12em] ${light ? "text-white" : "text-seda-green dark:text-seda-lime"}`}>
+      <span className="h-1 w-10 rounded-full bg-seda-lime" aria-hidden="true" />
+      {children}
+    </p>
   );
-  const body = <div className="space-y-4 text-base leading-relaxed text-stone-700 sm:text-[1.0625rem]">{s.body}</div>;
+}
 
-  if (s.center) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        {heading}
-        <div className="mt-8 text-left sm:text-center [&_ul]:text-left">{body}</div>
+function SectionPhoto({ img, sizes, className = "" }: { img: Img; sizes: string; className?: string }) {
+  const portrait = orientationOf(img.src, img.orientation) === "portrait";
+  return (
+    <figure className={className}>
+      <div className={`relative overflow-hidden rounded-3xl bg-seda-ink shadow-[0_18px_40px_rgba(3,39,30,0.14)] ${portrait ? "aspect-[4/5]" : "aspect-[4/3]"}`}>
+        <Image src={img.src} alt={img.alt} fill sizes={sizes} className={`object-cover ${portrait ? "object-[50%_30%]" : "object-center"}`} />
       </div>
-    );
-  }
+      <figcaption className="mt-3 text-sm leading-snug text-stone-600">{img.alt}</figcaption>
+    </figure>
+  );
+}
 
-  if (s.wide) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          {heading}
+/** Text beside a photo; `flip` puts the photo on the left. */
+function SplitSection({ s, n, flip, tinted }: { s: ProgrammeSection; n: number; flip: boolean; tinted: boolean }) {
+  return (
+    <section className={tinted ? "bg-[#F7F9F6] dark:bg-seda-ink" : "bg-white dark:bg-seda-deep"} aria-labelledby={`section-${n}`}>
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-16 lg:px-8">
+        <div className={`lg:col-span-6 ${flip ? "lg:order-2" : ""}`}>
+          <Eyebrow>{String(n).padStart(2, "0")}</Eyebrow>
+          <h2 id={`section-${n}`} className="mt-4 text-balance font-serif text-[clamp(2rem,1.5rem+1.6vw,2.75rem)] font-extrabold leading-[1.1] text-seda-deep dark:text-white">
+            {s.heading}
+          </h2>
+          {s.body && <div className="mt-6 space-y-4 text-base leading-relaxed text-stone-700 sm:text-[1.0625rem]">{s.body}</div>}
         </div>
-        <div className="mt-10">{body}</div>
+        {s.image && (
+          <SectionPhoto
+            img={s.image}
+            sizes="(min-width: 1024px) 600px, 100vw"
+            className={`lg:col-span-6 ${flip ? "lg:order-1" : ""}`}
+          />
+        )}
       </div>
-    );
-  }
-
-  // Heading in a narrow column that stays in view while the reader moves
-  // through the longer text column beside it.
-  return (
-    <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-      <div className="lg:col-span-4 lg:self-start lg:sticky lg:top-28">
-        {heading}
-      </div>
-      <div className="min-w-0 max-w-2xl lg:col-span-7 lg:col-start-6 lg:pt-2">{body}</div>
-    </div>
+    </section>
   );
 }
 
-function Figure({ mode, img }: { mode: Extract<Block, { kind: "figure" }>["mode"]; img: Img }) {
-  switch (mode) {
-    case "bleed":
-      return (
-        <figure>
-          <Photo
-            src={img.src}
-            alt={img.alt}
-            aspect="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9]"
-            sizes="100vw"
-          />
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <Caption>{img.alt}</Caption>
-          </div>
-        </figure>
-      );
-    case "inset":
-      return (
-        <figure className="mx-auto grid max-w-6xl gap-4 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-          <Photo
-            src={img.src}
-            alt={img.alt}
-            aspect="aspect-[3/2]"
-            sizes="(min-width: 1024px) 760px, 100vw"
-            className="lg:col-span-8 lg:col-start-5 lg:row-start-1"
-          />
-          <figcaption className="text-sm leading-snug text-stone-600 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:self-end lg:border-t lg:border-stone-300 lg:pt-4">
-            {img.alt}
-          </figcaption>
-        </figure>
-      );
-    case "portrait":
-      return (
-        <figure className="mx-auto grid max-w-6xl gap-4 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-          <Photo
-            src={img.src}
-            alt={img.alt}
-            aspect="aspect-[4/5]"
-            sizes="(min-width: 1024px) 440px, (min-width: 640px) 480px, 100vw"
-            position="object-[50%_30%]"
-            className="mx-auto w-full max-w-md lg:col-span-5 lg:col-start-2 lg:max-w-none"
-          />
-          <figcaption className="mx-auto w-full max-w-md text-sm leading-snug text-stone-600 lg:col-span-4 lg:col-start-8 lg:mx-0 lg:max-w-none lg:self-end lg:border-t lg:border-stone-300 lg:pt-4">
-            {img.alt}
-          </figcaption>
-        </figure>
-      );
-    case "small": {
-      // Low-resolution photo: shown at a size where it stays sharp.
-      const m = imageMeta(img.src);
-      return (
-        <figure className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-md lg:ml-[41.666%] lg:mr-0">
-            <Image
-              src={img.src}
-              alt={img.alt}
-              width={m?.width ?? 400}
-              height={m?.height ?? 300}
-              sizes="(min-width: 640px) 448px, 100vw"
-              className="h-auto w-full"
-            />
-            <Caption>{img.alt}</Caption>
-          </div>
-        </figure>
-      );
-    }
-    case "graphic":
-      return (
-        <figure className="mx-auto max-w-4xl px-4 sm:px-6">
-          <Photo
-            src={img.src}
-            alt={img.alt}
-            aspect="aspect-[4/3]"
-            sizes="(min-width: 896px) 896px, 100vw"
-            contain
-            className="border border-stone-200"
-          />
-          <Caption>{img.alt}</Caption>
-        </figure>
-      );
-  }
-}
-
-function Duo({ a, b }: { a: Img; b: Img }) {
-  const bPortrait = orientationOf(b.src, b.orientation) === "portrait";
+/** Numbered cards on a dark green band, with the section photo alongside. */
+function PointsSection({ s, n }: { s: ProgrammeSection; n: number }) {
+  const points = s.points ?? [];
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:grid-cols-12 sm:gap-6 sm:px-6 lg:gap-8 lg:px-8">
-      <figure className="sm:col-span-7">
-        <Photo src={a.src} alt={a.alt} aspect="aspect-[4/3]" sizes="(min-width: 1152px) 640px, (min-width: 640px) 58vw, 100vw" />
-        <Caption>{a.alt}</Caption>
-      </figure>
-      {/* Staggered: the second photo drops below the first for rhythm. */}
-      <figure className="sm:col-span-5 sm:mt-24 lg:mt-32">
-        <Photo
-          src={b.src}
-          alt={b.alt}
-          aspect={bPortrait ? "aspect-[4/5]" : "aspect-[4/3]"}
-          position={bPortrait ? "object-[50%_30%]" : "object-center"}
-          sizes="(min-width: 1152px) 460px, (min-width: 640px) 42vw, 100vw"
-        />
-        <Caption>{b.alt}</Caption>
-      </figure>
-    </div>
+    <section className="relative overflow-hidden bg-seda-deep text-white" aria-labelledby={`section-${n}`}>
+      {/* Soft lime glow for depth */}
+      <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-seda-lime/10 blur-3xl" aria-hidden="true" />
+      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-12 lg:gap-16 lg:px-8">
+        <div className={s.image ? "lg:col-span-7" : "lg:col-span-12"}>
+          <Eyebrow light>{String(n).padStart(2, "0")}</Eyebrow>
+          <h2 id={`section-${n}`} className="mt-4 text-balance font-serif text-[clamp(2rem,1.5rem+1.6vw,2.75rem)] font-extrabold leading-[1.1]">
+            {s.heading}
+          </h2>
+          {s.body && <div className="mt-5 max-w-2xl space-y-4 text-base leading-relaxed text-white/85 sm:text-[1.0625rem]">{s.body}</div>}
+          <ol className="mt-10 grid gap-4 sm:grid-cols-2">
+            {points.map((p, i) => (
+              <li key={p} className="flex items-start gap-4 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10 transition-colors hover:bg-white/10">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-seda-lime font-serif text-lg font-extrabold text-seda-ink" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span className="pt-2 text-lg font-bold leading-snug">{p}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {s.image && (
+          <figure className="lg:col-span-5 lg:self-center">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl ring-4 ring-seda-lime/30 lg:aspect-[5/4]">
+              <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
+            </div>
+            <figcaption className="mt-3 text-sm leading-snug text-white/70">{s.image.alt}</figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -234,31 +127,107 @@ function ProgrammeHero({
   title,
   intro,
   image,
+  slug,
   backHref,
   backLabel,
+  cta,
 }: {
   title: string;
   intro: string;
-  image: { src: string; position?: string };
+  image: { src: string; position?: string } | undefined;
+  slug: string | null;
   backHref?: string;
   backLabel?: string;
+  cta?: ProgrammeCta;
 }) {
   return (
-    <section className="relative isolate flex min-h-[30rem] items-end overflow-hidden bg-dbc-green-950 text-white sm:min-h-[34rem] lg:min-h-[40rem]">
-      <Image src={image.src} alt="" fill priority sizes="100vw" className={`-z-10 object-cover ${image.position ?? "object-center"}`} />
-      {/* Scrim: keeps the headline readable over any photo. */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-dbc-green-950 via-dbc-green-950/70 to-dbc-green-950/20" aria-hidden="true" />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20">
-        {backHref && (
-          <Link
-            href={backHref}
-            className="mb-4 inline-flex min-h-[44px] items-center gap-2 text-sm text-dbc-earth-100 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {backLabel ?? "Back"}
-          </Link>
+    <section className="relative overflow-hidden bg-seda-deep text-white">
+      <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-seda-lime/10 blur-3xl" aria-hidden="true" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-24 pt-10 sm:px-6 sm:pb-28 sm:pt-14 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-32">
+        <div className="lg:col-span-6">
+          {backHref && (
+            <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-white/80 transition-colors hover:text-seda-lime">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {backLabel ?? "Back"}
+            </Link>
+          )}
+          <div className="mt-4 flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-seda-lime text-seda-ink" aria-hidden="true">
+              <CategoryIcon slug={slug} className="h-6 w-6" />
+            </span>
+            <Eyebrow light>Focus Area</Eyebrow>
+          </div>
+          <h1 className="mt-5 text-balance font-serif text-[clamp(2.75rem,1.9rem+3.6vw,5rem)] font-extrabold leading-[1.02] tracking-tight">
+            {title}
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">{intro}</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            {cta && (
+              <Link href={cta.linkHref} className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-seda-lime px-7 text-base font-bold text-seda-ink transition-colors hover:bg-[#A4F046]">
+                {cta.linkText} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            )}
+            <Link href="#explore-areas" className="inline-flex min-h-[52px] items-center rounded-xl border-2 border-white/70 px-7 text-base font-bold text-white transition-colors hover:bg-white/10">
+              Other focus areas
+            </Link>
+          </div>
+        </div>
+
+        {image && (
+          <div className="relative lg:col-span-6">
+            {/* Lime block offset behind the photo */}
+            <div className="absolute -bottom-4 -right-4 hidden h-2/3 w-2/3 rounded-3xl bg-seda-lime sm:block" aria-hidden="true" />
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-white/10">
+              <Image src={image.src} alt="" fill priority sizes="(min-width: 1024px) 620px, 100vw" className={`object-cover ${image.position ?? "object-center"}`} />
+            </div>
+          </div>
         )}
-        <h1 className="text-display-xl mt-4 max-w-4xl text-balance font-serif">{title}</h1>
-        <p className="mt-6 max-w-2xl text-base leading-relaxed text-dbc-earth-100 sm:text-lg">{intro}</p>
+      </div>
+      <svg className="absolute inset-x-0 -bottom-px h-10 w-full text-white dark:text-seda-deep sm:h-16" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 64V40C360 0 1080 0 1440 40v24z" fill="currentColor" />
+      </svg>
+    </section>
+  );
+}
+
+function ExploreAreas({ current }: { current: string | null }) {
+  const others = FOCUS_AREAS.filter((a) => a.slug !== current);
+  return (
+    <section id="explore-areas" className="scroll-mt-24 bg-[#F7F9F6] py-20 dark:bg-seda-ink sm:py-24" aria-labelledby="explore-heading">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Eyebrow>Our Work</Eyebrow>
+            <h2 id="explore-heading" className="mt-4 font-serif text-[clamp(2rem,1.5rem+1.6vw,2.75rem)] font-extrabold leading-[1.1] text-seda-deep dark:text-white">
+              Explore other <span className="text-seda-green dark:text-seda-lime">focus areas</span>
+            </h2>
+          </div>
+          <Link href="/our-work" className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-seda-deep px-5 text-sm font-bold text-seda-deep transition-colors hover:bg-seda-deep hover:text-white dark:border-white dark:text-white">
+            All focus areas <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {others.map((a) => (
+            <li key={a.slug}>
+              <Link
+                href={`/our-work/${a.slug}`}
+                className="group relative flex aspect-[16/11] flex-col justify-end overflow-hidden rounded-2xl bg-seda-ink p-6 text-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-seda-lime sm:aspect-[3/4]"
+              >
+                <Image src={a.image} alt="" fill sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="-z-0 object-cover transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B2A1C] via-[#0B2A1C]/70 to-transparent" aria-hidden="true" />
+                <div className="relative">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-seda-lime text-seda-ink" aria-hidden="true">
+                    <CategoryIcon slug={a.slug} className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 font-serif text-2xl font-extrabold">{a.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-white/85">{a.blurb}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-seda-lime">
+                    Explore <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -269,8 +238,8 @@ export function ProgrammePage({
   intro,
   sections,
   cta,
-  backHref,
-  backLabel,
+  backHref = "/our-work",
+  backLabel = "All focus areas",
   heroImage,
 }: {
   title: string;
@@ -279,55 +248,51 @@ export function ProgrammePage({
   cta?: ProgrammeCta;
   backHref?: string;
   backLabel?: string;
-  /** Hero photo to use when none of the section photos is large enough to run full-bleed. */
+  /** Hero photo; defaults to the first section photo. */
   heroImage?: { src: string; position?: string };
 }) {
-  // An explicit hero photo wins; otherwise the first sharp landscape photo leads the page.
-  const autoHero = sections
-    .map((s) => s.image)
-    .find((img): img is Img => !!img && orientationOf(img.src, img.orientation) === "landscape" && canBleed(img.src));
-  const hero = heroImage ?? autoHero;
-  const blocks = planBlocks(sections, hero?.src);
+  const slug = FOCUS_AREAS.find((a) => a.title === title)?.slug ?? null;
+  const firstImage = sections.find((s) => s.image)?.image;
+  const hero = heroImage ?? firstImage;
+  // Don't repeat the hero photo further down the page.
+  const shown = sections.map((s) => (s.image && s.image.src === hero?.src ? { ...s, image: undefined } : s));
 
+  let split = 0;
   return (
     <>
-      {hero ? (
-        <ProgrammeHero title={title} intro={intro} image={hero} backHref={backHref} backLabel={backLabel} />
-      ) : (
-        <PageHero backHref={backHref} backLabel={backLabel} title={title} description={intro} />
-      )}
+      <ProgrammeHero title={title} intro={intro} image={hero} slug={slug} backHref={backHref} backLabel={backLabel} cta={cta} />
 
-      <div className="space-y-20 bg-white py-20 sm:space-y-28 sm:py-28">
-        {blocks.map((b, i) => {
-          if (b.kind === "chapter") return <Chapter key={`c${i}`} section={b.section} n={b.n} />;
-          if (b.kind === "duo") return <Duo key={`d${i}`} a={b.a} b={b.b} />;
-          return <Figure key={`f${i}`} mode={b.mode} img={b.img} />;
-        })}
-      </div>
+      {shown.map((s, i) => {
+        const n = i + 1;
+        if (s.points?.length) return <PointsSection key={s.heading} s={s} n={n} />;
+        const idx = split++;
+        return <SplitSection key={s.heading} s={s} n={n} flip={idx % 2 === 1} tinted={idx % 2 === 1} />;
+      })}
+
+      <ExploreAreas current={slug} />
 
       {cta && (
-        <section className="relative isolate overflow-hidden bg-dbc-green-950 text-white">
-          <Image
-            src="/images/HeaderImage2.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            quality={60}
-            className="-z-10 object-cover"
-          />
-          <div className="absolute inset-0 -z-10 bg-dbc-green-950/80" aria-hidden="true" />
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-20 sm:px-6 sm:py-24 lg:grid-cols-12 lg:items-end lg:px-8 lg:py-28">
-            <div className="lg:col-span-7">
-              <h2 className="text-display-lg text-balance font-serif">{cta.title}</h2>
-            </div>
-            <div className="lg:col-span-5">
-              <p className="max-w-md text-base leading-relaxed text-dbc-earth-100 sm:text-lg">{cta.description}</p>
-              <Link
-                href={cta.linkHref}
-                className="mt-8 inline-flex min-h-[52px] items-center gap-2 bg-dbc-gold-500 px-8 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
-              >
-                {cta.linkText} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+        <section className="bg-white py-16 dark:bg-seda-deep sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="relative grid items-center gap-8 overflow-hidden rounded-3xl bg-seda-ink px-7 py-12 text-white sm:px-12 lg:grid-cols-12 lg:py-14">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-seda-lime/15 blur-3xl" aria-hidden="true" />
+              <div className="relative flex items-start gap-5 lg:col-span-7">
+                <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-seda-lime text-seda-ink sm:flex" aria-hidden="true">
+                  <Handshake className="h-7 w-7" />
+                </span>
+                <div>
+                  <h2 className="text-balance font-serif text-[clamp(1.875rem,1.4rem+1.5vw,2.75rem)] font-extrabold leading-tight">{cta.title}</h2>
+                  <p className="mt-3 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">{cta.description}</p>
+                </div>
+              </div>
+              <div className="relative flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+                <Link href={cta.linkHref} className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-seda-lime px-7 text-base font-bold text-seda-ink transition-colors hover:bg-[#A4F046]">
+                  {cta.linkText} <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </Link>
+                <Link href="/contact" className="inline-flex min-h-[52px] items-center rounded-xl border-2 border-white/70 px-7 text-base font-bold text-white transition-colors hover:bg-white/10">
+                  Contact us
+                </Link>
+              </div>
             </div>
           </div>
         </section>

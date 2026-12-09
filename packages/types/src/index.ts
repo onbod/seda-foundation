@@ -55,6 +55,15 @@ export interface UserDto {
   createdAt: string;
 }
 
+export interface GalleryImageDto {
+  id: string;
+  url: string;
+  alt: string | null;
+  caption: string | null;
+  width: number | null;
+  height: number | null;
+}
+
 /** Fields the public API adds to every story and news article it returns. */
 export interface EditorialFields {
   featuredImageAlt?: string | null;
@@ -64,6 +73,8 @@ export interface EditorialFields {
   socialImageUrl?: string | null;
   categoryName?: string | null;
   categorySlug?: string | null;
+  /** Extra photos for the article, in display order (news only). */
+  gallery?: GalleryImageDto[];
   /** Neighbouring published items, returned only by the public by-slug endpoint. */
   newer?: { title: string; slug: string } | null;
   older?: { title: string; slug: string } | null;
@@ -111,6 +122,7 @@ export interface NewsDto extends EditorialFields {
   authorName?: string | null;
   categoryId: string | null;
   tags: string[];
+  galleryImageIds: string[];
   status: NewsStatus;
   isFeatured: boolean;
   publishedAt: string | null;
@@ -251,6 +263,34 @@ export interface MediaDto {
   createdAt: string;
 }
 
+export type NewsCommentStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+/** An approved comment as shown on the website (no email). */
+export interface NewsCommentDto {
+  id: string;
+  name: string;
+  body: string;
+  createdAt: string;
+}
+
+/** Likes and approved comments for one article, for one visitor. */
+export interface NewsEngagementDto {
+  likes: number;
+  /** Whether this visitor (browser) has liked the article. */
+  liked: boolean;
+  comments: NewsCommentDto[];
+}
+
+/** A comment as moderators see it in the CMS. */
+export interface AdminNewsCommentDto extends NewsCommentDto {
+  email: string | null;
+  status: NewsCommentStatus;
+  moderatedAt: string | null;
+  newsId: string;
+  articleTitle: string;
+  articleSlug: string;
+}
+
 export interface ContactMessageDto {
   id: string;
   name: string;
@@ -260,6 +300,25 @@ export interface ContactMessageDto {
   message: string;
   isRead: boolean;
   createdAt: string;
+}
+
+export type PledgeStatus = "NEW" | "CONTACTED" | "FULFILLED" | "CANCELLED";
+
+export interface PledgeDto {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  amount: string;
+  currency: string;
+  frequency: string;
+  paymentMethod: string | null;
+  expectedDate: string | null;
+  message: string | null;
+  status: PledgeStatus;
+  adminNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ImpactMetricDto {
@@ -299,11 +358,4 @@ export interface AuthTokens {
 export interface LoginResponse {
   user: UserDto;
   tokens: AuthTokens;
-}
-
-export interface DonationCheckoutResponse {
-  donationId: string;
-  paymentId: string;
-  checkoutUrl: string;
-  reference: string;
 }

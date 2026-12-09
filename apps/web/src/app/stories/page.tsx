@@ -10,7 +10,7 @@ import { ImageCard, StoryFeature } from "@/components/editorial/previews";
 export const metadata: Metadata = pageMetadata({
   title: "Stories That Inspire Change",
   description:
-    "Discover the people, communities and experiences behind the work of Dream Big for Children in Bo District, Sierra Leone.",
+    "Discover the people, communities and experiences behind the work of the Social and Economic Development for Africa Foundation (SEDA).",
   path: "/stories",
 });
 
@@ -57,7 +57,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
       <PageHero
         title="Stories That Inspire Change"
         description="Discover the people, communities and experiences behind our work."
-        image={{ src: "/images/Agri110.jpeg", position: "object-[50%_40%]" }}
+        image={{ src: "/images/about/community-development.jpg", position: "object-[50%_40%]" }}
       />
 
       {categories.length > 0 && (list.total > 0 || category) && (
@@ -129,7 +129,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
               <p className="mt-4 text-lg leading-relaxed text-stone-600">
                 {list.failed
                   ? "We couldn't load our stories. Please try again shortly."
-                  : "We are gathering stories from the children, families and communities we work with in Bo District. They will be published here."}
+                  : "We are gathering stories from the communities we work with. They will be published here."}
               </p>
               <Link href="/our-work" className="mt-6 inline-flex min-h-[44px] items-center font-semibold text-dbc-green-800 underline underline-offset-4">
                 See what we do

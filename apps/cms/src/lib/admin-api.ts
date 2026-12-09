@@ -1,5 +1,5 @@
 import { apiFetch } from "./api";
-import type { UserDto, Paginated } from "@dbc/types";
+import type { UserDto, Paginated, PledgeDto, AdminNewsCommentDto, NewsCommentStatus } from "@dbc/types";
 
 export const authApi = {
   login: (email: string, password: string) =>
@@ -138,10 +138,26 @@ export const auditApi = {
     apiFetch<Paginated<any>>("/audit-logs", { params: qs(p as never) }),
 };
 
+export const commentsApi = {
+  list: (p: { status?: NewsCommentStatus; page?: number; pageSize?: number } = {}) =>
+    apiFetch<Paginated<AdminNewsCommentDto> & { pendingCount: number }>("/news/admin/comments", { params: qs(p as never) }),
+  moderate: (id: string, status: NewsCommentStatus) =>
+    apiFetch<{ id: string; status: NewsCommentStatus }>(`/news/admin/comments/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  remove: (id: string) => apiFetch<{ id: string; deleted: boolean }>(`/news/admin/comments/${id}`, { method: "DELETE" }),
+};
+
 export const contactApi = {
   list: (p?: { page?: number; pageSize?: number }) =>
     apiFetch<Paginated<any>>("/contact/messages", { params: qs(p as never) }),
   markRead: (id: string) => apiFetch<any>(`/contact/messages/${id}/read`, { method: "PATCH" }),
+};
+
+export const pledgesApi = {
+  list: (p?: { page?: number; pageSize?: number; status?: string; search?: string }) =>
+    apiFetch<Paginated<PledgeDto>>("/pledges", { params: qs(p as never) }),
+  update: (id: string, data: { status?: string; adminNotes?: string | null }) =>
+    apiFetch<PledgeDto>(`/pledges/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  remove: (id: string) => apiFetch<{ success: boolean }>(`/pledges/${id}`, { method: "DELETE" }),
 };
 
 export const impactApi = {

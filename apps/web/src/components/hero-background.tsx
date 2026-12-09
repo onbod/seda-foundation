@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 const IMAGES = [
-  "/images/HeaderImage1.jpeg",
-  "/images/HeaderImage2.jpg",
-  "/images/HeroImage3.jpg",
+  "/images/hero/africa-landscape.jpg",
+  "/images/hero/community-life.jpg",
+  "/images/hero/farming-community.jpg",
 ];
 
 export function HeroBackground() {

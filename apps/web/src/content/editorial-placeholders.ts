@@ -17,7 +17,7 @@ import type { CategoryDto, NewsDto, StoryDto } from "@dbc/types";
  * search engines and the sitemap. To make an article permanent, re-create it
  * in the CMS (Stories or News → New) using the text below.
  */
-export const SHOW_PLACEHOLDERS = true;
+export const SHOW_PLACEHOLDERS = false;
 
 // ─── Categories ──────────────────────────────────────────────────────────────
 

@@ -8,7 +8,7 @@ import { PageHero } from "@/components/ui/page-hero";
 export const metadata: Metadata = pageMetadata({
   title: "Get Involved",
   description:
-    "Ways to support Dream Big for Children: donate, partner as an organisation, or support skills training.",
+    "Ways to support SEDA: partner as an organisation, donate, or get in touch.",
   path: "/get-involved",
 });
 
@@ -17,8 +17,8 @@ export default function GetInvolvedPage() {
     <>
       <PageHero
         title="Get Involved"
-        description="There are many ways to support children and communities in Bo District."
-        image={{ src: "/images/community-engagement101.jpg", position: "object-[50%_50%]" }}
+        description="There are many ways to support SEDA's work across Agriculture, Education, Energy, Health and Social Services."
+        image={{ src: "/images/partnerships/stakeholder-meeting.jpg", position: "object-[50%_50%]" }}
       />
 
       {/* ─── Ways to help: bento, weighted by importance ──────────────── */}
@@ -37,8 +37,8 @@ export default function GetInvolvedPage() {
               className="group relative isolate flex min-h-[24rem] flex-col justify-end overflow-hidden bg-dbc-green-950 p-8 text-white md:col-span-2 lg:col-span-7 lg:min-h-[34rem] lg:p-10"
             >
               <Image
-                src="/images/HeaderImage2.jpg"
-                alt="Children playing together with balloons"
+                src="/images/partnerships/workshop.jpg"
+                alt="A community gathering at a solar installation"
                 fill
                 sizes="(min-width: 1024px) 58vw, 100vw"
                 className="-z-10 object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
@@ -47,10 +47,10 @@ export default function GetInvolvedPage() {
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-dbc-gold-300">Give</p>
               <h3 className="mt-3 font-serif text-[clamp(2.25rem,1.6rem+2.6vw,3.75rem)] leading-[1.02]">Give a donation</h3>
               <p className="mt-4 max-w-md text-base leading-relaxed text-dbc-earth-100">
-                Support our work directly. Your gift helps children learn, stay safe and thrive.
+                Support our work directly. Your gift helps SEDA strengthen livelihoods and communities.
               </p>
-              <span className="mt-6 inline-flex min-h-[48px] w-fit items-center gap-2 bg-dbc-gold-500 px-6 text-sm font-semibold text-dbc-green-950 transition-colors group-hover:bg-dbc-gold-400">
-                Donate Now <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <span className="btn btn-primary btn-md mt-6 w-fit group-hover:bg-[var(--btn-primary-hover)]">
+                Donate Now <ArrowRight className="btn-arrow" aria-hidden="true" />
               </span>
             </Link>
 
@@ -61,8 +61,8 @@ export default function GetInvolvedPage() {
             >
               <div className="relative aspect-[16/9] md:aspect-[21/9] lg:aspect-auto lg:min-h-[14rem] lg:flex-1">
                 <Image
-                  src="/images/child102.jpeg"
-                  alt="Children supported through child sponsorship"
+                  src="/images/about/community-development.jpg"
+                  alt="Children washing their hands at a row of water taps"
                   fill
                   sizes="(min-width: 1024px) 40vw, 100vw"
                   className="object-cover object-[50%_30%]"
@@ -117,10 +117,10 @@ export default function GetInvolvedPage() {
               supporters find us.
             </p>
             <div className="mt-6 flex flex-wrap gap-4">
-              <Link href="/stories" className="inline-flex min-h-[48px] items-center rounded-md border border-dbc-green-700 px-6 text-sm font-semibold text-dbc-green-700 hover:bg-dbc-green-50">
+              <Link href="/stories" className="btn btn-secondary btn-md">
                 Read Stories
               </Link>
-              <Link href="/news" className="inline-flex min-h-[48px] items-center rounded-md border border-dbc-green-700 px-6 text-sm font-semibold text-dbc-green-700 hover:bg-dbc-green-50">
+              <Link href="/news" className="btn btn-secondary btn-md">
                 Latest News
               </Link>
             </div>

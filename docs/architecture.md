@@ -25,23 +25,15 @@ packages/
 
 ## Key flows
 
-### Donations (Monime)
+### Donations (manual)
 
-1. `POST /api/v1/donations` validates input (Zod), creates `donations` (PENDING) + `payments` (PROCESSING) rows in one flow, creates a Monime Checkout Session (`POST /v1/checkout-sessions`, amount in minor units, `Idempotency-Key` derived from the donation reference), stores the session id in `payments.checkout_id`, and returns the session's `redirectUrl` as `checkoutUrl`.
-2. Donor pays on Monime's hosted checkout. Monime then sends them to `/api/v1/payments/monime/return?reference=…` (POST for success, `&outcome=cancel` on cancel). That endpoint re-reads the session from Monime (`GET /v1/checkout-sessions/:id`), applies a final status if there is one, and 303-redirects to `/donate/thank-you?reference=…` (or `/donate?cancelled=true`).
-3. Monime webhook (`checkout_session.completed|cancelled|expired`) → `POST /api/v1/payments/webhooks/monime` → verifies the `monime-signature` header (`t=…,v1=…`, HMAC-SHA256 of `${t}_${rawBody}`, base64, 5-minute tolerance) → inserts `payment_webhooks` row (unique `provider+eventId` = idempotency) → in a DB transaction updates payment + donation + payment_events → on SUCCESSFUL sends Brevo receipt once (`receipt_sent_at` guard).
+There is no online payment integration. The website's `/donate` page lists SEDA's mobile money numbers and bank account (`DONATION_DETAILS` in `apps/web/src/lib/site.ts`; numbers are hidden in production until `confirmed: true`). Donors pay directly. The CMS keeps read-only access to existing donation records (`GET /donations`, `GET /donations/:id`) and the finance reports (`/reports/donations/*`).
 
-### Donations from Dash (the dot in `dot/`)
-
-1. `POST /api/v1/donations/dash` records a PENDING donation (`payments.provider = monime-dash`) and returns its `reference` and amount in minor units.
-2. The dot takes the payment with Dash's payment sheet, using that reference as the order reference.
-3. `POST /api/v1/payments/dash/:reference/confirm` gets the payment's id (checkout session for card, payment code for mobile money, payment for linked account), re-reads it from Monime, checks its reference and amount, and applies the status through the same path as webhooks. Pending mobile money can be confirmed again later. Card sessions are linked to the payment so `checkout_session.*` webhooks also update it.
-
-The frontend never confirms payment; status is polled via `GET /donations/status/:reference`.
+The `payments`, `payment_events` and `payment_webhooks` tables from the former Monime integration remain in the schema so historical records are preserved.
 
 ### Email (Brevo)
 
-`BrevoService` (global module) wraps Brevo REST API v3: `sendEmail`, `subscribeContact`, `sendDonationReceipt`. Used by auth (password reset), contact, newsletter, payments.
+`BrevoService` (global module) wraps Brevo REST API v3: `sendEmail`, `subscribeContact`. Used by auth (password reset), contact, newsletter.
 
 ### Auth
 

@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
       { source: "/about/vision", destination: "/about#vision", permanent: true },
       { source: "/about/values", destination: "/about#values", permanent: true },
       { source: "/where-we-work", destination: "/about", permanent: true },
+      // Earlier programme pages now map to SEDA's four focus areas.
+      { source: "/our-work/child-protection", destination: "/our-work/social-services", permanent: false },
+      { source: "/our-work/faith", destination: "/our-work/social-services", permanent: false },
+      { source: "/our-work/empowerment", destination: "/our-work", permanent: false },
     ];
   },
 };

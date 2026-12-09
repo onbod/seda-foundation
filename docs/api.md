@@ -24,13 +24,9 @@ NestJS + Fastify. Base: `/api/v1`. Swagger: `/api/docs`.
 - `/impact-metrics` — public active list; admin CRUD under `/impact-metrics` + `/admin/all`
 
 ### Fundraising
-- `POST /donations` — create donation + Monime checkout → `{ donationId, paymentId, checkoutUrl, reference }`
-- `GET /donations/status/:reference` — public status for thank-you page
-- `GET /donations` + `GET /donations/:id` — admin (FINANCE/ADMIN/SUPER_ADMIN)
+- `GET /donations` + `GET /donations/:id` — admin (FINANCE/ADMIN/SUPER_ADMIN), read-only records. There is no online payment: donors give by mobile money or bank transfer using the details on `/donate`.
 - `/campaigns` — public list/by-slug; admin CRUD + `POST /:id/status`, `POST /:id/updates`, `DELETE /updates/:updateId`
-- `POST /donations/dash` — start a donation from the Dash dot → `{ reference, orderName, currency, amountMinor }`
-- `POST /payments/dash/:reference/confirm` — verify a Dash payment with Monime → `{ reference, status }`
-- `POST /payments/webhooks/monime` — Monime webhook (signature-verified, idempotent)
+- `POST /pledges` — public pledge form (throttled); `GET /pledges` + `PATCH /pledges/:id` (status, admin notes) for FINANCE/ADMIN/SUPER_ADMIN; `DELETE /pledges/:id` for ADMIN/SUPER_ADMIN
 - `/reports/donations/summary` + `/reports/donations/timeseries?days=` — finance reports
 
 ### Platform

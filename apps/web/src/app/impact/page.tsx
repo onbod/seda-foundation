@@ -11,7 +11,7 @@ import type { ImpactMetricDto } from "@dbc/types";
 export const metadata: Metadata = pageMetadata({
   title: "Our Impact",
   description:
-    "Verified impact of Dream Big for Children's work with children and communities in Bo District, Sierra Leone.",
+    "Verified impact of SEDA's work across Agriculture, Education, Energy, Health and Social Services.",
   path: "/impact",
 });
 
@@ -23,13 +23,13 @@ async function getMetrics(): Promise<ImpactMetricDto[]> {
   }
 }
 
-/** Photographs from each programme, shown at their natural proportions. */
+/** Photographs linked to each focus area, shown at their natural proportions. */
 const EVIDENCE = [
-  { src: "/images/Edu106.jpg", caption: "Students celebrating success", programme: "Education", href: "/our-work/education" },
-  { src: "/images/child103.jpeg", caption: "Community support for children", programme: "Child Protection", href: "/our-work/child-protection" },
-  { src: "/images/Health105.jpg", caption: "Children receiving care", programme: "Health & Well-being", href: "/our-work/health" },
-  { src: "/images/Emp003.jpg", caption: "Empowered families building a better future", programme: "Empowerment", href: "/our-work/empowerment" },
-  { src: "/images/Health102.jpg", caption: "Healthcare professional with community members", programme: "Health & Well-being", href: "/our-work/health" },
+  { src: "/images/focus-areas/education.jpg", caption: "Learning and skills", programme: "Education", href: "/our-work/education" },
+  { src: "/images/focus-areas/agriculture.jpg", caption: "Agricultural livelihoods", programme: "Agriculture", href: "/our-work/agriculture" },
+  { src: "/images/focus-areas/social-services.jpg", caption: "Community participation", programme: "Social Services", href: "/our-work/social-services" },
+  { src: "/images/development/women-empowerment.jpg", caption: "Women's empowerment", programme: "Social Services", href: "/our-work/social-services" },
+  { src: "/images/development/entrepreneurship.jpg", caption: "Rural enterprise", programme: "Agriculture", href: "/our-work/agriculture" },
 ];
 
 /** Hand-balanced columns: each holds roughly the same photo height. */
@@ -75,8 +75,8 @@ export default async function ImpactPage() {
     <>
       <PageHero
         title="Our Impact"
-        description="We measure what matters: children reached, families supported and communities strengthened."
-        image={{ src: "/images/Agri102.jpeg", position: "object-top" }}
+        description="How SEDA's work across Agriculture, Education, Energy, Health and Social Services makes a difference."
+        image={{ src: "/images/hero/africa-landscape.jpg", position: "object-top" }}
       />
 
       {/* ─── Figures: one headline number, supporting figures beside it ─ */}
@@ -105,7 +105,7 @@ export default async function ImpactPage() {
                 <h2 className="text-display-lg text-balance font-serif text-dbc-green-950">Impact figures coming soon</h2>
               </div>
               <p className="text-lg leading-relaxed text-stone-600 lg:col-span-5">
-                We&apos;re working to publish verified impact metrics from our programmes in Bo District. Check back soon or contact us to learn more.
+                We&apos;re working to publish verified impact metrics from our programmes. Check back soon or contact us to learn more.
               </p>
             </div>
           )}
@@ -115,8 +115,8 @@ export default async function ImpactPage() {
       {/* ─── Beyond the numbers: full-bleed photo with overlaid text ──── */}
       <section className="relative isolate flex min-h-[34rem] items-end overflow-hidden bg-dbc-green-950 text-white lg:min-h-[42rem]">
         <Image
-          src="/images/Impact101.jpg"
-          alt="Dream Big for Children team and community members in Bo District"
+          src="/images/about/community-development.jpg"
+          alt="Children washing their hands at a row of water taps"
           fill
           sizes="100vw"
           className="-z-10 object-cover object-[50%_40%]"
@@ -131,10 +131,10 @@ export default async function ImpactPage() {
               share what that looks like in real life.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <Link href="/stories" className="inline-flex min-h-[48px] items-center bg-dbc-gold-500 px-6 text-sm font-semibold text-dbc-green-950 hover:bg-dbc-gold-400">
+              <Link href="/stories" className="btn btn-primary btn-md">
                 Read Our Stories
               </Link>
-              <Link href="/donate" className="inline-flex min-h-[48px] items-center border border-white/60 px-6 text-sm font-semibold text-white hover:bg-white/10">
+              <Link href="/donate" className="btn btn-secondary btn-md on-dark">
                 Support Our Work
               </Link>
             </div>

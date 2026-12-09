@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Heart, MessageCircle, UserRound } from "lucide-react";
 import { dateTimeAttr, formatDate } from "@/lib/format";
 import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/site";
 import {
@@ -14,7 +14,10 @@ import {
   type EditorialItem,
 } from "@/lib/editorial";
 import { EditorialImage } from "./editorial-image";
-import { ImageCard, NewsRow } from "./previews";
+import { ArticleEngagement } from "./article-engagement";
+import { ArticleGallery, type GalleryPhoto } from "./article-gallery";
+import { CategoryIcon } from "@/components/home/news-category-icon";
+import { NewsCard } from "@/components/home/news-section";
 import { ShareLinks } from "./share-links";
 
 /** Page metadata for a published article: canonical URL, share card and article dates. */
@@ -68,7 +71,7 @@ function structuredData(item: EditorialItem): string {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/images/logo.jpeg` },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/assets/brand/seda-logo.png` },
     },
   };
   return JSON.stringify(data).replace(/</g, "\\u003c");
@@ -88,18 +91,25 @@ export function ArticlePage({ item, related }: { item: EditorialItem; related: E
   const path = hrefFor(item);
   const updated = wasUpdated(item.publishedAt, item.updatedAt);
   const categoryHref = item.categorySlug ? listingHref(k.base, { category: item.categorySlug }) : null;
-  const [firstRelated, ...moreRelated] = related;
+  const isNews = item.kind === "news";
+  // Featured photo first, then the article's gallery photos (news only).
+  const gallery: GalleryPhoto[] = [
+    ...(item.featuredImageUrl ? [{ url: item.featuredImageUrl, alt: imageAlt(item), caption: item.featuredImageCaption }] : []),
+    ...(item.gallery ?? [])
+      .filter((g) => g.url !== item.featuredImageUrl)
+      .map((g) => ({ url: g.url, alt: g.alt || `Photo from “${item.title}”`, caption: g.caption })),
+  ];
 
   return (
     <>
       <article>
-        {/* ─── Header ─────────────────────────────────────────────── */}
-        <header className="bg-white pb-10 pt-10 sm:pb-14 sm:pt-14">
+        {/* ─── Header: dark green band ────────────────────────────── */}
+        <header className="relative overflow-hidden bg-seda-deep pb-28 pt-8 text-white sm:pb-36 sm:pt-10">
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <nav aria-label="Breadcrumb">
-              <ol className="flex flex-wrap items-center gap-x-2 text-sm text-stone-600">
+              <ol className="flex flex-wrap items-center gap-x-2 text-sm text-white/70">
                 <li>
-                  <Link href={k.base} className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-dbc-green-800 hover:text-dbc-green-950">
+                  <Link href={k.base} className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-white hover:text-seda-lime">
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {k.backLabel}
                   </Link>
                 </li>
@@ -107,7 +117,7 @@ export function ArticlePage({ item, related }: { item: EditorialItem; related: E
                   <>
                     <li aria-hidden="true">/</li>
                     <li>
-                      <Link href={categoryHref} className="inline-flex min-h-[44px] items-center font-semibold uppercase tracking-[0.14em] text-dbc-green-700 hover:text-dbc-green-950">
+                      <Link href={categoryHref} className="inline-flex min-h-[44px] items-center font-semibold text-white/85 hover:text-seda-lime">
                         {item.categoryName}
                       </Link>
                     </li>
@@ -116,71 +126,91 @@ export function ArticlePage({ item, related }: { item: EditorialItem; related: E
               </ol>
             </nav>
 
-            <h1 className="mt-6 text-balance font-serif text-[clamp(2.25rem,1.6rem+3vw,4rem)] leading-[1.06] text-dbc-green-950">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#DDF3D0] px-3.5 py-1.5 text-sm font-bold text-seda-deep">
+                <CategoryIcon slug={item.categorySlug ?? null} className="h-4 w-4" />
+                {item.categoryName ?? k.singular}
+              </span>
+              {item.publishedAt && (
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold">
+                  <CalendarDays className="h-4 w-4 text-seda-lime" aria-hidden="true" />
+                  <time dateTime={dateTimeAttr(item.publishedAt, item.datePrecision)}>{formatDate(item.publishedAt, item.datePrecision)}</time>
+                </span>
+              )}
+              {item.isFeatured && (
+                <span className="rounded-full bg-seda-lime px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-[0.08em] text-seda-ink">Featured</span>
+              )}
+            </div>
+
+            <h1 className="mt-5 text-balance font-serif text-[clamp(2.1rem,1.5rem+2.8vw,3.75rem)] font-extrabold leading-[1.08] tracking-tight">
               {item.title}
             </h1>
             {item.summary && (
-              <p className="mt-6 max-w-3xl text-xl leading-relaxed text-stone-700 sm:text-[1.375rem] sm:leading-relaxed">
-                {item.summary}
-              </p>
+              <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/85 sm:text-xl sm:leading-relaxed">{item.summary}</p>
             )}
 
-            <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-stone-300 pt-5 text-sm">
-              <div>
+            <dl className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/80">
+              <div className="flex items-center gap-2">
                 <dt className="sr-only">By</dt>
-                <dd className="font-semibold text-stone-900">{item.authorName || SITE_NAME}</dd>
+                <UserRound className="h-4 w-4 text-seda-lime" aria-hidden="true" />
+                <dd className="font-semibold text-white">{item.authorName || SITE_NAME}</dd>
               </div>
-              {item.publishedAt && (
-                <div className="flex gap-1.5 text-stone-600">
-                  <dt>Published</dt>
-                  <dd>
-                    <time dateTime={dateTimeAttr(item.publishedAt, item.datePrecision)}>{formatDate(item.publishedAt, item.datePrecision)}</time>
-                  </dd>
-                </div>
-              )}
+              <div className="flex items-center gap-2">
+                <dt className="sr-only">Reading time</dt>
+                <Clock3 className="h-4 w-4 text-seda-lime" aria-hidden="true" />
+                <dd>{readingMinutes(item.body)} min read</dd>
+              </div>
               {updated && (
-                <div className="flex gap-1.5 text-stone-600">
+                <div className="flex gap-1.5">
                   <dt>Updated</dt>
                   <dd>
                     <time dateTime={item.updatedAt}>{formatDate(item.updatedAt)}</time>
                   </dd>
                 </div>
               )}
-              <div className="text-stone-600">
-                <dt className="sr-only">Reading time</dt>
-                <dd>{readingMinutes(item.body)} min read</dd>
-              </div>
+              {isNews && (
+                <div>
+                  <dt className="sr-only">Comments</dt>
+                  <dd>
+                    <a href="#comments" className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-white underline-offset-4 hover:underline">
+                      <MessageCircle className="h-4 w-4 text-seda-lime" aria-hidden="true" /> Likes &amp; comments
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
         </header>
 
-        {/* ─── Featured image ─────────────────────────────────────── */}
-        {item.featuredImageUrl && (
-          <figure className="mx-auto max-w-6xl sm:px-6 lg:px-8">
-            <div className="relative overflow-hidden bg-dbc-green-100" style={{ aspectRatio: heroAspect(item) }}>
-              <EditorialImage
-                src={item.featuredImageUrl}
-                alt={imageAlt(item)}
-                sizes="(min-width: 1280px) 1152px, 100vw"
-                priority
-              />
-            </div>
-            {item.featuredImageCaption && (
-              <figcaption className="mt-3 px-4 text-sm leading-snug text-stone-600 sm:px-0">{item.featuredImageCaption}</figcaption>
-            )}
-          </figure>
+        {/* ─── Featured image, overlapping the header ─────────────── */}
+        {gallery.length > 1 ? (
+          <div className="relative mx-auto -mt-20 max-w-5xl px-4 sm:-mt-28 sm:px-6 lg:px-8">
+            <ArticleGallery photos={gallery} />
+          </div>
+        ) : (
+        <figure className="relative mx-auto -mt-20 max-w-5xl px-4 sm:-mt-28 sm:px-6 lg:px-8">
+          <div
+            className="relative overflow-hidden rounded-3xl bg-seda-ink shadow-[0_18px_40px_rgba(3,39,30,0.18)]"
+            style={{ aspectRatio: item.featuredImageUrl ? heroAspect(item) : "21 / 9" }}
+          >
+            <EditorialImage src={item.featuredImageUrl} alt={imageAlt(item)} sizes="(min-width: 1024px) 960px, 100vw" priority />
+          </div>
+          {item.featuredImageCaption && (
+            <figcaption className="mt-3 text-sm leading-snug text-stone-600">{item.featuredImageCaption}</figcaption>
+          )}
+        </figure>
         )}
 
         {/* ─── Body ───────────────────────────────────────────────── */}
-        <div className="mx-auto max-w-[44rem] px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
+        <div className="mx-auto max-w-[44rem] px-4 pb-16 pt-12 sm:px-6 sm:pt-14">
           <div className="prose-dbc prose-article" dangerouslySetInnerHTML={{ __html: item.body }} />
 
           {item.tags && item.tags.length > 0 && (
             <div className="mt-12">
-              <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-stone-600">Topics</h2>
+              <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-stone-600">Topics</h2>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {item.tags.map((t) => (
-                  <li key={t} className="border border-stone-300 px-3 py-1 text-sm text-stone-700">
+                  <li key={t} className="rounded-full bg-[#DDF3D0] px-3.5 py-1 text-sm font-semibold text-seda-deep">
                     {t}
                   </li>
                 ))}
@@ -192,92 +222,81 @@ export function ArticlePage({ item, related }: { item: EditorialItem; related: E
             <ShareLinks url={`${SITE_URL}${path}`} title={item.title} />
           </div>
 
+          {isNews && <ArticleEngagement slug={item.slug} title={item.title} demo={item.id.startsWith("demo-")} />}
+
           {/* Previous / next in publication order */}
           {(item.newer || item.older) && (
-            <nav aria-label={`More ${item.kind === "news" ? "news" : "stories"}`} className="mt-10 grid gap-6 border-t border-stone-300 pt-8 sm:grid-cols-2">
+            <nav aria-label={`More ${isNews ? "news" : "stories"}`} className="mt-12 grid gap-4 sm:grid-cols-2">
               {item.older ? (
-                <Link href={`${k.base}/${item.older.slug}`} rel="prev" className="group block">
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-dbc-green-800">
+                <Link href={`${k.base}/${item.older.slug}`} rel="prev" className="group block rounded-2xl bg-[#F7F9F6] p-5 ring-1 ring-stone-200 transition-colors hover:bg-[#DDF3D0] dark:bg-white/5">
+                  <span className="inline-flex items-center gap-2 text-sm font-bold text-seda-green">
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Previous {k.singular.toLowerCase()}
                   </span>
-                  <span className="mt-2 block font-serif text-lg/[1.3] text-dbc-green-950 group-hover:text-dbc-green-700">{item.older.title}</span>
+                  <span className="mt-2 block font-serif text-lg/[1.3] font-extrabold text-seda-deep dark:text-white">{item.older.title}</span>
                 </Link>
               ) : (
-                <span />
+                <span className="hidden sm:block" />
               )}
               {item.newer && (
-                <Link href={`${k.base}/${item.newer.slug}`} rel="next" className="group block sm:text-right">
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-dbc-green-800">
+                <Link href={`${k.base}/${item.newer.slug}`} rel="next" className="group block rounded-2xl bg-[#F7F9F6] p-5 ring-1 ring-stone-200 transition-colors hover:bg-[#DDF3D0] dark:bg-white/5 sm:text-right">
+                  <span className="inline-flex items-center gap-2 text-sm font-bold text-seda-green">
                     Next {k.singular.toLowerCase()} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="mt-2 block font-serif text-lg/[1.3] text-dbc-green-950 group-hover:text-dbc-green-700">{item.newer.title}</span>
+                  <span className="mt-2 block font-serif text-lg/[1.3] font-extrabold text-seda-deep dark:text-white">{item.newer.title}</span>
                 </Link>
               )}
             </nav>
           )}
-
-          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-stone-300 pt-6 text-sm font-semibold">
-            <Link href={k.base} className="inline-flex min-h-[44px] items-center gap-2 text-dbc-green-800 hover:text-dbc-green-950">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {k.backLabel}
-            </Link>
-            {categoryHref && (
-              <Link href={categoryHref} className="inline-flex min-h-[44px] items-center text-dbc-green-800 hover:text-dbc-green-950">
-                More in {item.categoryName}
-              </Link>
-            )}
-          </div>
         </div>
 
         {!item.placeholder && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(item) }} />}
       </article>
 
-      {/* ─── Support band ─────────────────────────────────────────── */}
-      <section className="bg-dbc-green-950 py-16 text-white sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-end lg:px-8">
-          <div className="lg:col-span-7">
-            <h2 className="text-display-lg text-balance font-serif">Support children in Bo District</h2>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-dbc-earth-100">
-              Your gift helps Dream Big for Children reach more children and families.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-4 lg:col-span-5 lg:justify-end">
-            <Link href="/donate" className="inline-flex min-h-[48px] items-center bg-dbc-gold-500 px-7 text-sm font-semibold text-dbc-green-950 hover:bg-dbc-gold-400">
-              Donation
-            </Link>
-            <Link href="/get-involved" className="inline-flex min-h-[48px] items-center border border-white/60 px-7 text-sm font-semibold text-white hover:bg-white/10">
-              Get Involved
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* ─── Related ──────────────────────────────────────────────── */}
-      {firstRelated && (
-        <section className="bg-dbc-earth-50 py-16 sm:py-24" aria-labelledby="related-heading">
+      {related.length > 0 && (
+        <section className="bg-[#F7F9F6] py-16 dark:bg-seda-ink sm:py-20" aria-labelledby="related-heading">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="related-heading" className="text-display-lg font-serif text-dbc-green-950">
-                {item.kind === "news" ? "More news" : "More stories"}
+              <h2 id="related-heading" className="flex items-center gap-4 font-serif text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] font-extrabold text-seda-deep dark:text-white">
+                <span className="h-1 w-12 rounded-full bg-seda-lime" aria-hidden="true" />
+                {isNews ? "More news" : "More stories"}
               </h2>
-              <Link href={k.base} className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-dbc-green-800 hover:text-dbc-green-950">
+              <Link href={k.base} className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-seda-deep px-5 text-sm font-bold text-seda-deep transition-colors hover:bg-seda-deep hover:text-white dark:border-white dark:text-white">
                 View all <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-7">
-                <ImageCard item={firstRelated} aspect="aspect-[3/2]" sizes="(min-width: 1024px) 58vw, 100vw" headingClass="text-[1.75rem]/[1.15]" />
-              </div>
-              {moreRelated.length > 0 && (
-                <div className="divide-y divide-stone-300 border-y border-stone-300 lg:col-span-5 lg:self-start">
-                  {moreRelated.map((r) => (
-                    <NewsRow key={r.id} item={r} compact />
-                  ))}
-                </div>
-              )}
-            </div>
+            <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {related.slice(0, 3).map((r) => (
+                <li key={r.id}>
+                  <NewsCard item={r} stacked />
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
+
+      {/* ─── Support band ─────────────────────────────────────────── */}
+      <section className="bg-white py-16 dark:bg-seda-ink sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-6 rounded-2xl bg-seda-ink px-7 py-10 text-white sm:px-12 lg:grid-cols-12 lg:gap-8">
+            <h2 className="text-balance font-serif text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] font-extrabold leading-tight lg:col-span-5">
+              Support SEDA&apos;s work
+            </h2>
+            <p className="text-base leading-relaxed text-white/85 lg:col-span-4 lg:border-l lg:border-white/25 lg:pl-8">
+              Your support helps SEDA advance sustainable social and economic development across African communities.
+            </p>
+            <div className="flex flex-wrap gap-3 lg:col-span-3 lg:justify-end">
+              <Link href="/donate" className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-seda-lime px-6 text-base font-bold text-seda-ink transition-colors hover:bg-[#A4F046]">
+                <Heart className="h-5 w-5" aria-hidden="true" /> Donate
+              </Link>
+              <Link href="/get-involved" className="inline-flex min-h-[48px] items-center rounded-lg border-2 border-white/80 px-6 text-base font-bold text-white transition-colors hover:bg-white/10">
+                Get Involved
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

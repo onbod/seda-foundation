@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Users } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatCurrency, formatDate, campaignProgress } from "@/lib/format";
-import { DonationForm } from "@/components/donation-form";
+import Link from "next/link";
 import { PageHero } from "@/components/ui/page-hero";
 import type { CampaignDto } from "@dbc/types";
 
@@ -47,7 +47,6 @@ export default async function CampaignPage({
   const raised = Number(campaign.raisedAmount ?? 0);
   const goal = Number(campaign.goalAmount ?? 0);
   const pct = campaignProgress(raised, goal);
-  const suggested = campaign.suggestedAmounts?.length ? campaign.suggestedAmounts : [100, 250, 500, 1000];
 
   return (
     <>
@@ -118,13 +117,13 @@ export default async function CampaignPage({
                   <Users className="h-4 w-4" /> {campaign.supporterCount ?? 0} supporters
                 </p>
               </div>
-              <div className="mt-8">
-                <DonationForm
-                  campaignId={campaign.id}
-                  suggestedAmounts={suggested}
-                  currency={campaign.currency}
-                  campaignName={campaign.name}
-                />
+              <div className="mt-8 text-center">
+                <p className="text-sm text-stone-600">
+                  Give by mobile money or bank transfer. Please mention &ldquo;{campaign.name}&rdquo; with your gift.
+                </p>
+                <Link href="/donate#ways-to-donate" className="btn btn-primary btn-lg mt-5 w-full">
+                  How to donate
+                </Link>
               </div>
             </div>
           </div>

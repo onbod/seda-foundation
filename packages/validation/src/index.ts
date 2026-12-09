@@ -91,6 +91,7 @@ export const newsSchema = z.object({
   authorId: z.string().uuid().optional().nullable(),
   categoryId: z.string().uuid().optional().nullable(),
   tags: z.array(z.string().trim().min(1).max(50)).max(20).default([]),
+  galleryImageIds: z.array(z.string().uuid()).max(20).default([]),
   status: z.enum(["DRAFT", "REVIEW", "PUBLISHED", "SCHEDULED", "ARCHIVED"]).default("DRAFT"),
   isFeatured: z.boolean().default(false),
   publishedAt: z.string().datetime({ offset: true }).optional().nullable(),
@@ -188,47 +189,6 @@ export const supportAreaSchema = z.enum([
   "COMMUNITY_DEVELOPMENT",
 ]);
 
-export const donationCheckoutSchema = z
-  .object({
-    amount: z.number().positive().max(1_000_000),
-    currency: z.string().trim().length(3).default("SLE"),
-    campaignId: z.string().uuid().optional().nullable(),
-    donationType: donationTypeSchema.default("GENERAL"),
-    /** Required when donationType is SPECIFIC_NEED; ignored otherwise. */
-    supportArea: supportAreaSchema.optional().nullable(),
-    donorName: z.string().trim().min(1).max(200),
-    donorEmail: z.string().trim().email(),
-    donorPhone: z.string().trim().max(50).optional().nullable(),
-    isAnonymous: z.boolean().default(false),
-    message: z.string().trim().max(2000).optional().nullable(),
-    returnUrl: z.string().url().optional(),
-  })
-  .refine((d) => d.donationType !== "SPECIFIC_NEED" || !!d.supportArea, {
-    message: "Please choose which need or programme to support.",
-    path: ["supportArea"],
-  });
-export type DonationCheckoutInput = z.infer<typeof donationCheckoutSchema>;
-
-/** A donation started from the Dash dot (paid through Dash's payment sheet, in SLE). */
-export const dashDonationSchema = z.object({
-  amount: z.number().positive().max(1_000_000), // SLE, major units
-  campaignId: z.string().uuid().optional().nullable(),
-  donorName: z.string().trim().max(200).optional().nullable(),
-  donorEmail: z.string().trim().email().optional().nullable(),
-  isAnonymous: z.boolean().default(false),
-  message: z.string().trim().max(2000).optional().nullable(),
-});
-export type DashDonationInput = z.infer<typeof dashDonationSchema>;
-
-/** The ids from the dot's PaymentResult; which one is set depends on the method. */
-export const dashDonationConfirmSchema = z.object({
-  method: z.enum(["card", "momo", "link"]),
-  checkoutSessionId: z.string().trim().max(200).optional(),
-  paymentCodeId: z.string().trim().max(200).optional(),
-  paymentId: z.string().trim().max(200).optional(),
-});
-export type DashDonationConfirmInput = z.infer<typeof dashDonationConfirmSchema>;
-
 export const donationQuerySchema = paginationSchema.extend({
   status: z
     .enum(["PENDING", "PROCESSING", "SUCCESSFUL", "FAILED", "CANCELLED", "REFUNDED"])
@@ -240,6 +200,29 @@ export const donationQuerySchema = paginationSchema.extend({
 });
 export type DonationQueryInput = z.infer<typeof donationQuerySchema>;
 
+// ─── News comments & likes ───────────────────────────────────────────────────
+
+export const newsCommentSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name.").max(80),
+  /** Optional, seen only by moderators. */
+  email: z
+    .union([z.string().trim().email("Please enter a valid email address.").max(320), z.literal("")])
+    .optional()
+    .nullable(),
+  body: z.string().trim().min(2, "Please write a comment.").max(2000, "Comments can be up to 2,000 characters."),
+  /** Honeypot: hidden from people, so anything here means a bot. */
+  website: z.string().max(500).optional(),
+});
+export type NewsCommentInput = z.infer<typeof newsCommentSchema>;
+
+export const newsLikeSchema = z.object({ visitorId: z.string().uuid() });
+export type NewsLikeInput = z.infer<typeof newsLikeSchema>;
+
+export const newsCommentModerationSchema = z.object({
+  status: z.enum(["PENDING", "APPROVED", "REJECTED"]),
+});
+export type NewsCommentModerationInput = z.infer<typeof newsCommentModerationSchema>;
+
 // ─── Contact & Newsletter ────────────────────────────────────────────────────
 
 export const contactSchema = z.object({
@@ -250,6 +233,41 @@ export const contactSchema = z.object({
   message: z.string().trim().min(1).max(10_000),
 });
 export type ContactInput = z.infer<typeof contactSchema>;
+
+export const PLEDGE_FREQUENCIES = ["One-time", "Monthly", "Quarterly", "Annually"] as const;
+export const PLEDGE_METHODS = ["Orange Money", "Afrimoney", "Bank transfer", "Not sure yet"] as const;
+export const PLEDGE_STATUSES = ["NEW", "CONTACTED", "FULFILLED", "CANCELLED"] as const;
+
+export const pledgeSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  email: z.string().trim().email(),
+  phone: z.string().trim().max(50).optional().nullable(),
+  amount: z.number().positive().max(100_000_000),
+  currency: z.enum(["SLE", "USD"]).default("SLE"),
+  frequency: z.enum(PLEDGE_FREQUENCIES),
+  paymentMethod: z.enum(PLEDGE_METHODS).optional().nullable(),
+  expectedDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .nullable(),
+  message: z.string().trim().max(2000).optional().nullable(),
+});
+export type PledgeInput = z.infer<typeof pledgeSchema>;
+
+export const pledgeUpdateSchema = z.object({
+  status: z.enum(PLEDGE_STATUSES).optional(),
+  adminNotes: z.string().trim().max(5000).optional().nullable(),
+});
+export type PledgeUpdateInput = z.infer<typeof pledgeUpdateSchema>;
+
+export const pledgeQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.enum(PLEDGE_STATUSES).optional(),
+  search: z.string().trim().max(200).optional(),
+});
+export type PledgeQueryInput = z.infer<typeof pledgeQuerySchema>;
 
 export const newsletterSchema = z.object({
   email: z.string().trim().email(),

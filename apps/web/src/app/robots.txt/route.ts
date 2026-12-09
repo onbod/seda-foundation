@@ -6,6 +6,6 @@ import { SITE_URL as BASE } from "@/lib/site";
 export const dynamic = "force-static";
 
 export function GET() {
-  const body = ["User-Agent: *", "Allow: /", "Disallow: /donate/thank-you", "", `Sitemap: ${BASE}/sitemap.xml`, ""].join("\n");
+  const body = ["User-Agent: *", "Allow: /", "", `Sitemap: ${BASE}/sitemap.xml`, ""].join("\n");
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

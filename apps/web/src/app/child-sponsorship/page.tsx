@@ -69,12 +69,12 @@ const steps: {
 
 const sponsorRoutes = [
   {
-    icon: "/images/intl.sponspor.png",
+    icon: "/icons/intl.sponspor.png",
     title: "International sponsors",
     body: "Contact DBC to request our official Child Sponsorship Application Form. Our team will provide the necessary information, explain the requirements, and guide you through the registration process.",
   },
   {
-    icon: "/images/local.sponsor.png",
+    icon: "/icons/local.sponsor.png",
     title: "Sponsors within Sierra Leone",
     body: "Visit our office or contact our team to arrange a meeting. Where necessary, our representatives can visit your home, workplace, or organization to introduce the programme, provide the application form, and explain how you can participate.",
   },
@@ -82,19 +82,19 @@ const sponsorRoutes = [
 
 const supportOptions = [
   {
-    icon: "/images/individual-support.png",
+    icon: "/icons/individual-support.png",
     title: "Sponsor an Individual Child",
     href: donateHref("SPONSOR_CHILD"),
     body: "Provide support towards a child's education, school materials, healthcare, nutrition, protection, and other essential developmental needs.",
   },
   {
-    icon: "/images/family-support.png",
+    icon: "/icons/family-support.png",
     title: "Support a Family",
     href: donateHref("SUPPORT_FAMILY"),
     body: "Contribute towards improving the living conditions and well-being of a child's family through family support, livelihood opportunities, skills development, and other empowerment initiatives.",
   },
   {
-    icon: "/images/programme-support.png",
+    icon: "/icons/programme-support.png",
     title: "Support a Specific Need or Programme",
     href: donateHref("SPECIFIC_NEED"),
     body: "Contribute towards a particular area of need, such as school fees, learning materials, healthcare, educational activities, or other approved child-focused programmes.",
@@ -102,12 +102,12 @@ const supportOptions = [
 ];
 
 const supportAreas = [
-  { icon: "/images/Education.png", title: "Education", href: donateHref("SPECIFIC_NEED", "EDUCATION"), body: "School fees, uniforms, books, and learning materials." },
-  { icon: "/images/Health-Nutrition.png", title: "Health and Nutrition", href: donateHref("SPECIFIC_NEED", "HEALTH_NUTRITION"), body: "Access to healthcare and proper nutrition." },
-  { icon: "/images/child-protection.png", title: "Child Protection", href: donateHref("SPECIFIC_NEED", "CHILD_PROTECTION"), body: "Promoting children's safety, rights, and well-being." },
-  { icon: "/images/family-empowerment.png", title: "Family Empowerment", href: donateHref("SPECIFIC_NEED", "FAMILY_EMPOWERMENT"), body: "Helping parents and caregivers strengthen their families." },
-  { icon: "/images/youth-icon.png", title: "Youth Development", href: donateHref("SPECIFIC_NEED", "YOUTH_DEVELOPMENT"), body: "Creating opportunities for young people to develop skills and confidence." },
-  { icon: "/images/community-development.png", title: "Community Development", href: donateHref("SPECIFIC_NEED", "COMMUNITY_DEVELOPMENT"), body: "Supporting initiatives that improve children's living conditions." },
+  { icon: "/icons/Education.png", title: "Education", href: donateHref("SPECIFIC_NEED", "EDUCATION"), body: "School fees, uniforms, books, and learning materials." },
+  { icon: "/icons/Health-Nutrition.png", title: "Health and Nutrition", href: donateHref("SPECIFIC_NEED", "HEALTH_NUTRITION"), body: "Access to healthcare and proper nutrition." },
+  { icon: "/icons/child-protection.png", title: "Child Protection", href: donateHref("SPECIFIC_NEED", "CHILD_PROTECTION"), body: "Promoting children's safety, rights, and well-being." },
+  { icon: "/icons/family-empowerment.png", title: "Family Empowerment", href: donateHref("SPECIFIC_NEED", "FAMILY_EMPOWERMENT"), body: "Helping parents and caregivers strengthen their families." },
+  { icon: "/icons/youth-icon.png", title: "Youth Development", href: donateHref("SPECIFIC_NEED", "YOUTH_DEVELOPMENT"), body: "Creating opportunities for young people to develop skills and confidence." },
+  { icon: "/icons/community-development.png", title: "Community Development", href: donateHref("SPECIFIC_NEED", "COMMUNITY_DEVELOPMENT"), body: "Supporting initiatives that improve children's living conditions." },
 ];
 
 const faqs: { q: string; a: string[] }[] = [
@@ -193,15 +193,15 @@ export default function ChildSponsorshipPage() {
       <PageHero
         title="Child Sponsorship"
         description="Together, we empower children, strengthen families, and build brighter futures for communities, breaking the cycle of poverty for generations to come."
-        image={{ src: "/images/Agri107.jpeg", position: "object-[50%_30%]" }}
+        image={{ src: "/images/hero/africa-landscape.jpg", position: "object-[50%_30%]" }}
       />
 
       {/* ─── What is child sponsorship ─────────────────────────────── */}
       <section className="bg-white py-20 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
           <ImageFrame
-            src="/images/Child101.jpeg"
-            alt="Children supported through Dream Big for Children"
+            src="/images/about/community-development.jpg"
+            alt="Children washing their hands at a row of water taps"
             className="shadow-lg"
           />
           <div>
@@ -310,7 +310,7 @@ export default function ChildSponsorshipPage() {
 
                     {step.extra === "sponsor-routes" && (
                       <>
-                        <div className="mt-6 grid gap-4 md:grid-cols-2">
+                        <div className="mt-6 grid gap-4 lg:grid-cols-2">
                           {sponsorRoutes.map((r) => (
                             <IconCard key={r.title} {...r} />
                           ))}
@@ -325,7 +325,7 @@ export default function ChildSponsorshipPage() {
 
                     {step.extra === "support-options" && (
                       <>
-                        <div className="mt-6 grid gap-4 md:grid-cols-3">
+                        <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
                           {supportOptions.map((o) => (
                             <IconCard key={o.title} {...o} />
                           ))}
@@ -350,8 +350,8 @@ export default function ChildSponsorshipPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
           <div className="lg:order-2">
             <ImageFrame
-              src="/images/child105.jpeg"
-              alt="Working alongside families and communities"
+              src="/images/development/youth-training.jpg"
+              alt="Students working at desks in a classroom"
               className="shadow-lg"
             />
           </div>
@@ -443,8 +443,8 @@ export default function ChildSponsorshipPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-2xl bg-dbc-green-950 px-6 py-12 text-center text-white sm:px-14 sm:py-14">
             <Image
-              src="/images/HeaderImage2.jpg"
-              alt=""
+              src="/images/hero/community-life.jpg"
+              alt="Community members standing together outside thatched homes"
               aria-hidden="true"
               fill
               sizes="(min-width: 1152px) 1152px, 100vw"
@@ -473,9 +473,9 @@ export default function ChildSponsorshipPage() {
               </div>
               <Link
                 href="/contact"
-                className="mt-8 inline-flex items-center gap-2 bg-dbc-gold-500 px-8 py-4 text-base font-semibold text-dbc-green-950 transition-colors hover:bg-dbc-gold-400"
+                className="btn btn-primary btn-lg mt-8"
               >
-                Request an Application Form <ArrowRight className="h-4 w-4" />
+                Request an Application Form <ArrowRight className="btn-arrow" aria-hidden="true" />
               </Link>
               <p className="mt-8 font-serif text-lg font-bold text-dbc-gold-300">
                 Together, we empower children, strengthen families, and build brighter futures for

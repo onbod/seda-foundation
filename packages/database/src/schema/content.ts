@@ -122,6 +122,8 @@ export const news = pgTable(
     authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
     categoryId: uuid("category_id").references(() => newsCategories.id, { onDelete: "set null" }),
     tags: jsonb("tags").$type<string[]>().notNull().default([]),
+    /** Extra photos (media ids, in display order) shown beside the featured image. */
+    galleryImageIds: jsonb("gallery_image_ids").$type<string[]>().notNull().default([]),
     status: newsStatusEnum("status").notNull().default("DRAFT"),
     isFeatured: boolean("is_featured").notNull().default(false),
     publishedAt: timestamp("published_at", { withTimezone: true }),
@@ -139,6 +141,49 @@ export const news = pgTable(
     index("news_category_idx").on(t.categoryId),
     index("news_featured_idx").on(t.isFeatured),
   ],
+);
+
+// ─── News comments & likes ──────────────────────────────────────────────────
+
+export const newsCommentStatusEnum = pgEnum("news_comment_status", [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+]);
+
+/** Visitor comments on news articles. Shown publicly only once APPROVED in the CMS. */
+export const newsComments = pgTable(
+  "news_comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    newsId: uuid("news_id")
+      .notNull()
+      .references(() => news.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 80 }).notNull(),
+    /** Optional, for moderators only; never shown on the website. */
+    email: varchar("email", { length: 320 }),
+    body: text("body").notNull(),
+    status: newsCommentStatusEnum("status").notNull().default("PENDING"),
+    moderatedAt: timestamp("moderated_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("news_comments_news_status_idx").on(t.newsId, t.status, t.createdAt),
+    index("news_comments_status_created_idx").on(t.status, t.createdAt),
+  ],
+);
+
+/** One like per article per browser (an anonymous random id kept in the visitor's browser). */
+export const newsLikes = pgTable(
+  "news_likes",
+  {
+    newsId: uuid("news_id")
+      .notNull()
+      .references(() => news.id, { onDelete: "cascade" }),
+    visitorId: uuid("visitor_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.newsId, t.visitorId] })],
 );
 
 // ─── Programs ────────────────────────────────────────────────────────────────
@@ -386,6 +431,35 @@ export const contactMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("contact_messages_created_idx").on(t.createdAt)],
+);
+
+export const pledgeStatusEnum = pgEnum("pledge_status", [
+  "NEW",
+  "CONTACTED",
+  "FULFILLED",
+  "CANCELLED",
+]);
+
+/** A promise to give later, made through the website's pledge form. No payment is taken online. */
+export const pledges = pgTable(
+  "pledges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 200 }).notNull(),
+    email: varchar("email", { length: 320 }).notNull(),
+    phone: varchar("phone", { length: 50 }),
+    amount: numeric("amount", { precision: 14, scale: 2 }).notNull(),
+    currency: varchar("currency", { length: 3 }).notNull().default("SLE"),
+    frequency: varchar("frequency", { length: 30 }).notNull(),
+    paymentMethod: varchar("payment_method", { length: 50 }),
+    expectedDate: varchar("expected_date", { length: 10 }),
+    message: text("message"),
+    status: pledgeStatusEnum("status").notNull().default("NEW"),
+    adminNotes: text("admin_notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("pledges_created_idx").on(t.createdAt), index("pledges_status_idx").on(t.status)],
 );
 
 export const newsletterSubscribers = pgTable(
