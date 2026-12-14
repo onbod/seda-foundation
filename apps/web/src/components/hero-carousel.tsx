@@ -1,8 +1,13 @@
 "use client";
 
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const INTERVAL_MS = 4000;
+
+/** Round previous/next buttons beside the dots. */
+const ARROW =
+  "mx-1 flex h-10 w-10 items-center justify-center rounded-full bg-white text-seda-deep shadow-md ring-1 ring-stone-200 transition-colors hover:bg-seda-lime hover:text-seda-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seda-sky dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-seda-lime dark:hover:text-seda-ink";
 
 /**
  * Crossfading hero slides. All slides share one grid cell, so the hero keeps
@@ -46,6 +51,9 @@ export function HeroCarousel({ children, labels }: { children: ReactNode; labels
     return () => clearTimeout(t);
   }, [ready, paused, active, slides.length]);
 
+  /** Step one slide back (-1) or forward (1), wrapping around. */
+  const go = (step: number) => setActive((i) => (i + step + slides.length) % slides.length);
+
   return (
     <div
       ref={root}
@@ -78,7 +86,15 @@ export function HeroCarousel({ children, labels }: { children: ReactNode; labels
       ))}
 
       {slides.length > 1 && (
-        <div className="absolute inset-x-0 bottom-4 z-10 flex justify-center gap-2 lg:bottom-[14rem]">
+        <div className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2 lg:bottom-[14rem]">
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous slide"
+            className={ARROW}
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
           {slides.map((_, i) => (
             <button
               key={i}
@@ -91,6 +107,14 @@ export function HeroCarousel({ children, labels }: { children: ReactNode; labels
               }`}
             />
           ))}
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next slide"
+            className={ARROW}
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
       )}
     </div>
