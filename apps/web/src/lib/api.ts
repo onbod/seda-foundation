@@ -51,16 +51,23 @@ export async function apiFetch<T>(
     }
   }
 
+  const onServer = typeof window === "undefined";
+  const cacheableRead = onServer && (init.method ?? "GET").toUpperCase() === "GET" && init.cache === undefined;
   const res = await fetch(url.toString(), {
     ...init,
     headers: {
       "Content-Type": "application/json",
       ...init.headers,
     },
-    cache: init.cache ?? "no-store",
+    // Server-side reads of public content are cached for 60 s, so pages can be
+    // pre-rendered and served instantly instead of rendered on every visit;
+    // new CMS content appears within a minute. Writes and browser calls are never cached.
+    ...(cacheableRead
+      ? { next: init.next ?? { revalidate: 60 } }
+      : { cache: init.cache ?? "no-store" }),
     // On the server, give up after 5 s so a slow or missing backend can't hold
     // a page render: callers fall back (e.g. news to content/news.json).
-    signal: init.signal ?? (typeof window === "undefined" ? AbortSignal.timeout(5000) : undefined),
+    signal: init.signal ?? (onServer ? AbortSignal.timeout(5000) : undefined),
   });
 
   const body = (await res.json().catch(() => null)) as
