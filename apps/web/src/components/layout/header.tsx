@@ -53,6 +53,7 @@ const nav: NavItem[] = [
   },
   { href: "/our-work", label: "Our Approach" },
   { href: "/news", label: "News & Updates" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact" },
 ];
 

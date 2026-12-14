@@ -25,6 +25,7 @@ const ROUTES = [
   "/impact",
   "/stories",
   "/news",
+  "/gallery",
   "/get-involved",
   "/contact",
   "/donate",

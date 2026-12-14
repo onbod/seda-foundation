@@ -39,6 +39,7 @@ export function Footer() {
                   ["Focus Areas", "/our-work"],
                   ["Our Impact", "/impact"],
                   ["News", "/news"],
+                  ["Gallery", "/gallery"],
                   ["Get Involved", "/get-involved"],
                   ["Contact", "/contact"],
                 ] as [string, string][]
