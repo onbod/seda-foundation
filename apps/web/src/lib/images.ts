@@ -47,6 +47,7 @@ const META: Record<string, ImageMeta> = {
   "/images/field/outreach-mother-child.jpg": { width: 1024, height: 682 },
   "/images/field/partnership-handover.jpg": { width: 1600, height: 1528 },
   "/images/field/elder-handshake-meeting.jpg": { width: 1600, height: 900 },
+  "/images/field/pupils-seda-signs.jpg": { width: 1600, height: 1067 },
   "/images/field/planning-meeting.jpg": { width: 1600, height: 1067 },
   "/images/field/community-meeting-banner.jpg": { width: 1600, height: 1067 },
   "/images/field/pupils-seda-banner.jpg": { width: 1600, height: 1067 },

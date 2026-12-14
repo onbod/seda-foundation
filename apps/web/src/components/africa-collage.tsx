@@ -17,9 +17,9 @@ const PANELS: {
   zoom?: { scale: number; origin: string };
 }[] = [
   {
-    src: "/images/field/elder-handshake-meeting.jpg",
-    alt: "A community elder greeting a SEDA Foundation staff member across the table at a meeting",
-    position: "object-[45%_50%]",
+    src: "/images/field/pupils-seda-signs.jpg",
+    alt: "Pupils holding SEDA signs with SEDA Foundation staff in front of the SEDA banner at a school visit",
+    position: "object-[45%_80%]",
     poly: [[0, 0], [52.8, 0], [37.9, 45.2], [0, 52.7]],
   },
   {
