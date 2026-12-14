@@ -5,9 +5,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const INTERVAL_MS = 4000;
 
-/** Round previous/next buttons beside the dots. */
+/** Large green previous/next chevrons at the screen edges, no background. */
 const ARROW =
-  "mx-1 flex h-10 w-10 items-center justify-center rounded-full bg-white text-seda-deep shadow-md ring-1 ring-stone-200 transition-colors hover:bg-seda-lime hover:text-seda-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seda-sky dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-seda-lime dark:hover:text-seda-ink";
+  "absolute top-1/2 z-10 flex -translate-y-1/2 items-center justify-center rounded-full p-1 text-seda-green transition-[color,transform] duration-200 hover:scale-110 hover:text-seda-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seda-sky motion-reduce:transition-none motion-reduce:hover:scale-100 dark:text-seda-lime dark:hover:text-white";
 
 /**
  * Crossfading hero slides. All slides share one grid cell, so the hero keeps
@@ -86,15 +86,24 @@ export function HeroCarousel({ children, labels }: { children: ReactNode; labels
       ))}
 
       {slides.length > 1 && (
-        <div className="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2 lg:bottom-[14rem]">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            aria-label="Previous slide"
-            className={ARROW}
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
+        <>
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          aria-label="Previous slide"
+          className={`${ARROW} left-0 sm:left-1 lg:left-2`}
+        >
+          <ChevronLeft className="h-8 w-8 sm:h-12 sm:w-12 lg:h-16 lg:w-16" strokeWidth={2.25} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          aria-label="Next slide"
+          className={`${ARROW} right-0 sm:right-1 lg:right-2`}
+        >
+          <ChevronRight className="h-8 w-8 sm:h-12 sm:w-12 lg:h-16 lg:w-16" strokeWidth={2.25} aria-hidden="true" />
+        </button>
+        <div className="absolute inset-x-0 bottom-4 z-10 flex justify-center gap-2 lg:bottom-[14rem]">
           {slides.map((_, i) => (
             <button
               key={i}
@@ -107,15 +116,8 @@ export function HeroCarousel({ children, labels }: { children: ReactNode; labels
               }`}
             />
           ))}
-          <button
-            type="button"
-            onClick={() => go(1)}
-            aria-label="Next slide"
-            className={ARROW}
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
         </div>
+        </>
       )}
     </div>
   );

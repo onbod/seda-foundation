@@ -47,7 +47,7 @@ const HERO_ZOOM =
   "transition-transform duration-0 delay-700 ease-out group-data-[zoom=in]/slide:scale-[1.08] group-data-[zoom=in]/slide:duration-[5000ms] group-data-[zoom=in]/slide:delay-0 motion-reduce:!scale-100 motion-reduce:!transition-none";
 
 const SLIDE_GRID =
-  "relative mx-auto grid w-full max-w-[90rem] flex-1 content-center items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-[13rem] lg:pt-8";
+  "relative mx-auto grid w-full max-w-[90rem] flex-1 content-center items-center gap-10 px-10 pb-16 pt-10 sm:px-16 lg:grid-cols-12 lg:gap-8 lg:px-20 lg:pb-[13rem] xl:px-24 lg:pt-8";
 
 /** Slides 2 and 3: SEDA's own photos, each with its own message. */
 const STORY_SLIDES = [
