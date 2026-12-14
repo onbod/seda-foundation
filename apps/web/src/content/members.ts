@@ -19,8 +19,8 @@ export interface Member {
 }
 
 export const MEMBERS: Member[] = [
-  { name: "Alhaji Sesay", role: "Chairman", photo: "/images/members/alhaji-sesay.jpg" },
+  { name: "Alhaji Sesay", role: "Chairman", photo: "/images/members/alhaji-sesay-2026.jpg" },
   { name: "Michele Maria Valenti", role: "Board Member", photo: "/images/members/michele-maria-valenti.jpg" },
-  { name: "Yusmeli Gonzalez", role: "Board Member", photo: "/images/members/yusmeli-gonzalez.jpg" },
-  { name: "Mandla Reginald Gama", role: "Board Member", photo: "/images/members/mandla-reginald-gama.jpg" },
+  { name: "Yusmeli Gonzalez", role: "Board Member", photo: "/images/members/yusmeli-gonzalez-2026.jpg" },
+  { name: "Mandla Reginald Gama", role: "Board Member", photo: "/images/members/mandla-reginald-gama-2026.jpg" },
 ];

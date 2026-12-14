@@ -24,17 +24,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Unhashed photos and logos in /public/images: cache for a week, then
-        // revalidate in the background so replaced files still roll out.
-        source: "/images/:path*",
+        // Unhashed photos, videos and logos: browsers recheck after an hour, so a
+        // file replaced under the same name shows within the hour; the CDN keeps
+        // them for a week (Vercel refreshes its copy on every deploy).
+        source: "/:dir(images|videos|assets)/:path*",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
-        ],
-      },
-      {
-        source: "/:dir(videos|assets)/:path*",
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+          { key: "Cache-Control", value: "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400" },
         ],
       },
       {
