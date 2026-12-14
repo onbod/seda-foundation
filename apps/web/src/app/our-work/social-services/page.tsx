@@ -22,7 +22,7 @@ export default function SocialServicesPage() {
       sections={[
         {
           heading: "Our focus",
-          image: { src: "/images/field/meeting-address.jpg", alt: "A SEDA Foundation representative addressing a community meeting" },
+          image: { src: "/images/field/community-meeting-banner.jpg", alt: "A SEDA Foundation representative addressing a community meeting in front of the SEDA banner" },
           body: (
             <>
               <p>
@@ -41,7 +41,7 @@ export default function SocialServicesPage() {
         },
         {
           heading: "Our approach",
-          image: { src: "/images/field/team-outreach.jpg", alt: "SEDA Foundation team members talking with teachers during a school visit" },
+          image: { src: "/images/field/planning-meeting.jpg", alt: "SEDA Foundation staff and community members planning together around a table" },
           body: (
             <>
               <p>

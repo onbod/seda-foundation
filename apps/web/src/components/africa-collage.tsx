@@ -8,11 +8,18 @@ type Pt = [number, number];
  * focal point lands inside its slice. The gaps between polygons form the thin
  * white dividing lines.
  */
-const PANELS: { src: string; alt: string; position: string; poly: Pt[] }[] = [
+const PANELS: {
+  src: string;
+  alt: string;
+  position: string;
+  poly: Pt[];
+  /** Zoom into the photo around `origin` (CSS transform-origin), e.g. to bring a face lower in its slice. */
+  zoom?: { scale: number; origin: string };
+}[] = [
   {
-    src: "/images/hero/farming-community.jpg",
-    alt: "Women tending crops in a green field",
-    position: "object-[25%_40%]",
+    src: "/images/field/elder-handshake-meeting.jpg",
+    alt: "A community elder greeting a SEDA Foundation staff member across the table at a meeting",
+    position: "object-[45%_50%]",
     poly: [[0, 0], [52.8, 0], [37.9, 45.2], [0, 52.7]],
   },
   {
@@ -20,6 +27,9 @@ const PANELS: { src: string; alt: string; position: string; poly: Pt[] }[] = [
     alt: "SEDA Foundation staff walking among pupils outside their school",
     position: "object-[70%_50%]",
     poly: [[54.4, 0], [100, 0], [100, 33.2], [39.5, 45.1]],
+    // The woman's face sits near the top of the photo, under the map's northern
+    // edge: zoom in from the top so it moves down into view.
+    zoom: { scale: 1.45, origin: "43% 0%" },
   },
   {
     src: "/images/focus-areas/energy.jpg",
@@ -28,9 +38,9 @@ const PANELS: { src: string; alt: string; position: string; poly: Pt[] }[] = [
     poly: [[0, 54.3], [100, 34.8], [100, 66], [0, 54.9]],
   },
   {
-    src: "/images/development/women-empowerment.jpg",
-    alt: "Women and children seated together at a community gathering",
-    position: "object-[40%_35%]",
+    src: "/images/news/seda-boosts-healthcare/handover-meeting.jpg",
+    alt: "A SEDA Foundation representative handing over SEDA items to a community elder at a meeting",
+    position: "object-[50%_15%]",
     poly: [[0, 56.5], [100, 67.6], [100, 100], [0, 100]],
   },
 ];
@@ -81,7 +91,15 @@ export function AfricaCollage({ priority = false }: { priority?: boolean }) {
                 clipPath: `polygon(${b.clip})`,
               }}
             >
-              <Image src={p.src} alt={p.alt} fill priority={priority} sizes="(min-width: 1024px) 480px, 90vw" className={`object-cover ${p.position}`} />
+              <Image
+                src={p.src}
+                alt={p.alt}
+                fill
+                priority={priority}
+                sizes="(min-width: 1024px) 480px, 90vw"
+                className={`object-cover ${p.position}`}
+                style={p.zoom ? { transform: `scale(${p.zoom.scale})`, transformOrigin: p.zoom.origin } : undefined}
+              />
             </div>
           );
         })}

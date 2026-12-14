@@ -38,7 +38,7 @@ const VISION =
 const MISSION =
   "To design and deliver programmes that strengthen livelihoods, build institutional and community capacity, and promote inclusive social and economic development across the communities in which we operate.";
 
-/** Photo gallery. The feature and field/ photos are SEDA's own; the others illustrate SEDA's focus areas. */
+/** Photo gallery: SEDA's own field photographs. */
 const GALLERY = {
   feature: {
     src: "/images/field/outreach-mother-child.jpg",
@@ -47,8 +47,8 @@ const GALLERY = {
   },
   tiles: [
     { src: "/images/field/school-visit-pupils.jpg", alt: "SEDA Foundation staff walking among pupils outside their school", position: "object-center" },
-    { src: "/images/focus-areas/energy.jpg", alt: "Solar panels installed beside homes in a village", position: "object-[60%_60%]" },
-    { src: "/images/development/water-sanitation.jpg", alt: "A child drinking from a community water tap", position: "object-[50%_40%]" },
+    { src: "/images/field/school-visit-laughter.jpg", alt: "SEDA Foundation staff sharing a laugh with pupils during a school visit", position: "object-[30%_40%]" },
+    { src: "/images/field/planning-meeting.jpg", alt: "SEDA Foundation staff and community members planning together around a table", position: "object-[35%_40%]" },
     { src: "/images/field/team-outreach.jpg", alt: "SEDA Foundation team members talking with teachers during a school visit", position: "object-center" },
   ],
 };
@@ -202,7 +202,7 @@ export default function AboutPage() {
           <SectionHeading id="gallery-heading">Our Work in Action</SectionHeading>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-stone-700 sm:text-lg">
             The communities, people and everyday priorities behind SEDA&apos;s work in agriculture, education,
-            health, energy, social services and infrastructure. Some photographs are illustrative.
+            health, energy, social services and infrastructure.
           </p>
 
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-2">

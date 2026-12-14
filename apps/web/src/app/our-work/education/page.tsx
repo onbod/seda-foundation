@@ -21,7 +21,7 @@ export default function EducationPage() {
       sections={[
         {
           heading: "Our focus",
-          image: { src: "/images/field/school-visit-group.jpg", alt: "SEDA Foundation staff with pupils in green school uniforms during a school visit" },
+          image: { src: "/images/field/pupils-seda-banner.jpg", alt: "Pupils holding SEDA signs with SEDA Foundation staff in front of the SEDA banner at their school" },
           body: (
             <>
               <p>
