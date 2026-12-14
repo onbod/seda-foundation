@@ -58,6 +58,9 @@ export async function apiFetch<T>(
       ...init.headers,
     },
     cache: init.cache ?? "no-store",
+    // On the server, give up after 5 s so a slow or missing backend can't hold
+    // a page render: callers fall back (e.g. news to content/news.json).
+    signal: init.signal ?? (typeof window === "undefined" ? AbortSignal.timeout(5000) : undefined),
   });
 
   const body = (await res.json().catch(() => null)) as

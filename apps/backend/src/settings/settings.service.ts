@@ -18,7 +18,7 @@ export class SettingsService {
     if (row) return row;
     const [created] = await this.db
       .insert(siteSettings)
-      .values({ organisationName: "Dream Big for Children" })
+      .values({ organisationName: "Social and Economic Development for Africa Foundation" })
       .returning();
     return created;
   }

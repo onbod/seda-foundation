@@ -16,9 +16,9 @@ import { CopyButton } from "@/components/copy-button";
 import { PledgeButton } from "@/components/pledge-dialog";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Donate",
+  title: "Donate to SEDA: Support Communities in Sierra Leone",
   description:
-    "Support the work of the Social and Economic Development for Africa Foundation (SEDA) across Agriculture, Education, Energy, Health and Social Services.",
+    "Donate to the SEDA Foundation to support agriculture, education, renewable energy, healthcare and social services for communities in Sierra Leone.",
   path: "/donate",
 });
 
@@ -74,7 +74,7 @@ export default function DonatePage() {
       <section className="relative isolate overflow-hidden bg-seda-deep text-white">
         <div className="absolute inset-y-0 right-0 -z-10 hidden w-[52%] lg:block">
           <Image
-            src="/images/focus-areas/education-learners.jpg"
+            src="/images/field/pupils-with-staff.jpg"
             alt=""
             fill
             priority

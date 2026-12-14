@@ -26,9 +26,9 @@ import { AfricaCollage } from "@/components/africa-collage";
 import { BoardGrid } from "@/components/board-members";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About Us",
+  title: "About SEDA: NGO in Sierra Leone since 2017",
   description:
-    "Social and Economic Development for Africa (SEDA) is a non-governmental, non-profit organisation advancing sustainable social and economic development in Sierra Leone and across Africa since 2017.",
+    "SEDA (Social and Economic Development for Africa) is a non-profit NGO in Freetown advancing sustainable development in Sierra Leone and Africa since 2017.",
   path: "/about",
 });
 
@@ -38,20 +38,38 @@ const VISION =
 const MISSION =
   "To design and deliver programmes that strengthen livelihoods, build institutional and community capacity, and promote inclusive social and economic development across the communities in which we operate.";
 
-/** Photo gallery. These photographs illustrate SEDA's focus areas; they are not records of SEDA projects. */
+/** Photo gallery. The feature and field/ photos are SEDA's own; the others illustrate SEDA's focus areas. */
 const GALLERY = {
   feature: {
-    src: "/images/hero/farming-community.jpg",
-    alt: "Women tending leafy crops in a green field",
-    position: "object-[30%_45%]",
+    src: "/images/field/outreach-mother-child.jpg",
+    alt: "SEDA Foundation team members greeting a mother carrying her baby during a community visit",
+    position: "object-[55%_40%]",
   },
   tiles: [
-    { src: "/images/development/youth-training.jpg", alt: "Students working at desks in a classroom", position: "object-center" },
+    { src: "/images/field/school-visit-pupils.jpg", alt: "SEDA Foundation staff walking among pupils outside their school", position: "object-center" },
     { src: "/images/focus-areas/energy.jpg", alt: "Solar panels installed beside homes in a village", position: "object-[60%_60%]" },
     { src: "/images/development/water-sanitation.jpg", alt: "A child drinking from a community water tap", position: "object-[50%_40%]" },
-    { src: "/images/partnerships/stakeholder-meeting.jpg", alt: "Community members meeting with facilitators under the trees", position: "object-center" },
+    { src: "/images/field/team-outreach.jpg", alt: "SEDA Foundation team members talking with teachers during a school visit", position: "object-center" },
   ],
 };
+
+/** SEDA's own group photographs, shown whole (never cropped) in the "Together on the Ground" section. */
+const GROUP_PHOTOS = [
+  {
+    src: "/images/field/seda-team-group.jpg",
+    width: 1600,
+    height: 1102,
+    alt: "Group photo of the SEDA Foundation team and partners standing together in a community hall",
+    caption: "The SEDA Foundation team with partners and community leaders.",
+  },
+  {
+    src: "/images/field/community-meeting-group.jpg",
+    width: 1600,
+    height: 1200,
+    alt: "Community members and SEDA staff gathered behind a table with a SEDA banner at a community meeting",
+    caption: "A SEDA community meeting, bringing residents and local stakeholders together.",
+  },
+];
 
 /** The six interconnected development areas. */
 const AREAS = [
@@ -184,7 +202,7 @@ export default function AboutPage() {
           <SectionHeading id="gallery-heading">Our Work in Action</SectionHeading>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-stone-700 sm:text-lg">
             The communities, people and everyday priorities behind SEDA&apos;s work in agriculture, education,
-            health, energy, social services and infrastructure. Photographs are illustrative.
+            health, energy, social services and infrastructure. Some photographs are illustrative.
           </p>
 
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-2">
@@ -201,6 +219,34 @@ export default function AboutPage() {
               <div key={t.src} className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm lg:col-span-3 lg:aspect-auto">
                 <Image src={t.src} alt={t.alt} fill sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 50vw" className={`object-cover ${t.position}`} />
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── B2. Together on the Ground (group photos) ──────────────────── */}
+      <section className="bg-white pt-16 sm:pt-20" aria-labelledby="together-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading id="together-heading">Together on the Ground</SectionHeading>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-stone-700 sm:text-lg">
+            SEDA&apos;s team, partners and community members, working side by side in Sierra Leone.
+          </p>
+
+          <div className="mt-10 space-y-6 sm:space-y-8">
+            {GROUP_PHOTOS.map((p) => (
+              <figure key={p.src} className="overflow-hidden rounded-2xl bg-[#F7F9F6] shadow-sm ring-1 ring-stone-200/70">
+                <Image
+                  src={p.src}
+                  alt={p.alt}
+                  width={p.width}
+                  height={p.height}
+                  sizes="(min-width: 1280px) 1216px, 100vw"
+                  className="h-auto w-full"
+                />
+                <figcaption className="px-5 py-4 text-sm font-semibold text-stone-700 sm:px-6 sm:text-base">
+                  {p.caption}
+                </figcaption>
+              </figure>
             ))}
           </div>
         </div>

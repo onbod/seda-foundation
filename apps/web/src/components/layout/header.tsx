@@ -154,10 +154,10 @@ export function Header() {
           <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3 lg:gap-2 xl:gap-3" aria-label="SEDA Foundation home">
             {/* Seal logo */}
             <Image
-              src="/assets/brand/seda-icon-512.png"
+              src="/assets/brand/seda-icon-192.png"
               alt=""
-              width={512}
-              height={501}
+              width={192}
+              height={188}
               priority
               sizes="64px"
               className="h-12 w-auto sm:h-16 lg:h-12 xl:h-16"

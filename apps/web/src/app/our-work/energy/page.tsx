@@ -3,9 +3,9 @@ import { pageMetadata } from "@/lib/site";
 import { ProgrammePage } from "@/components/programme-page";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Energy",
+  title: "Renewable Energy and Solar Power in Sierra Leone",
   description:
-    "Energy is one of SEDA's five focus areas: advancing renewable energy and community energy access.",
+    "SEDA promotes affordable, reliable renewable energy in Sierra Leone: solar power, rural electrification and clean energy for communities.",
   path: "/our-work/energy",
 });
 
@@ -21,7 +21,7 @@ export default function EnergyPage() {
       sections={[
         {
           heading: "Our focus",
-          image: { src: "/images/focus-areas/energy.jpg", alt: "Solar panels installed beside homes in a village" },
+          image: { src: "/images/field/site-assessment.jpg", alt: "SEDA Foundation staff walking a community site together" },
           body: (
             <>
               <p>
@@ -35,12 +35,12 @@ export default function EnergyPage() {
         },
         {
           heading: "Areas of attention",
-          image: { src: "/images/development/infrastructure.jpg", alt: "Aerial view of buildings with rooftop and ground solar panels" },
+          image: { src: "/images/field/team-group.jpg", alt: "The SEDA Foundation team and local partners standing together" },
           points: ["Renewable energy", "Community energy access"],
         },
         {
           heading: "Our approach",
-          image: { src: "/images/development/environment.jpg", alt: "A solar array in open countryside" },
+          image: { src: "/images/field/team-outreach.jpg", alt: "SEDA Foundation team members talking with teachers during a school visit" },
           body: (
             <>
               <p>
@@ -57,7 +57,7 @@ export default function EnergyPage() {
         },
         {
           heading: "Working together",
-          image: { src: "/images/partnerships/stakeholder-meeting.jpg", alt: "Community members meeting with facilitators under the trees" },
+          image: { src: "/images/field/elder-greeting.jpg", alt: "A community elder greeting SEDA Foundation staff at a meeting" },
           body: (
             <p>
               SEDA welcomes partnership and collaboration with organisations,

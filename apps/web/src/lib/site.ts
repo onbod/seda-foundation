@@ -6,7 +6,27 @@ export const SITE_NAME = "Social and Economic Development for Africa Foundation"
 export const SITE_SHORT_NAME = "SEDA";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sedaafricafoundation.org";
 export const DEFAULT_DESCRIPTION =
-  "The Social and Economic Development for Africa Foundation (SEDA) works across five focus areas: Agriculture, Education, Energy, Health and Social Services.";
+  "SEDA Foundation is a non-profit NGO in Freetown, Sierra Leone, working since 2017 in agriculture, education, renewable energy, healthcare and social services.";
+/** Default page title: the name people search for, plus what and where. */
+export const DEFAULT_TITLE = "SEDA Foundation | NGO in Sierra Leone: Social and Economic Development for Africa";
+/** Search terms for the site (used in metadata and structured data). */
+export const SITE_KEYWORDS = [
+  "SEDA",
+  "SEDA Foundation",
+  "SEDA Sierra Leone",
+  "Social and Economic Development for Africa",
+  "NGO in Sierra Leone",
+  "non-profit organisation Sierra Leone",
+  "charity Sierra Leone",
+  "Freetown NGO",
+  "community development Sierra Leone",
+  "agriculture Sierra Leone",
+  "education Sierra Leone",
+  "healthcare Sierra Leone",
+  "renewable energy Sierra Leone",
+  "social services Sierra Leone",
+  "development organisation Africa",
+];
 /** The supplied SEDA logo (transparent PNG, 1268×1241). */
 export const LOGO_SRC = "/assets/brand/seda-logo.png";
 /** Photo used when a page has no image of its own to share. */

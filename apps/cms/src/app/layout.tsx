@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "DBC Admin", template: "%s | DBC Admin" },
+  title: { default: "SEDA Admin", template: "%s | SEDA Admin" },
   robots: { index: false, follow: false },
 };
 

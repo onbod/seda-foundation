@@ -3,9 +3,9 @@ import { pageMetadata } from "@/lib/site";
 import { ProgrammePage } from "@/components/programme-page";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Health",
+  title: "Community Healthcare in Sierra Leone",
   description:
-    "SEDA boosts the healthcare sector of Sierra Leone: improving community wellbeing, with particular attention to vulnerable populations and underserved communities.",
+    "SEDA is boosting healthcare in Sierra Leone: community health, maternal and child health and disease prevention for underserved communities.",
   path: "/our-work/health",
 });
 
@@ -18,11 +18,11 @@ export default function HealthPage() {
     <ProgrammePage
       title="Health"
       intro="SEDA boosts the healthcare sector of Sierra Leone, improving the wellbeing of communities with particular attention to vulnerable populations and underserved communities."
-      heroImage={{ src: "/images/focus-areas/health.jpg", position: "object-[50%_45%]" }}
+      heroImage={{ src: "/images/field/health-mother-baby.jpg", position: "object-[50%_40%]" }}
       sections={[
         {
           heading: "Our commitment to health",
-          image: { src: "/images/focus-areas/social-services.jpg", alt: "A health worker caring for a mother and her baby" },
+          image: { src: "/images/field/community-gathering.jpg", alt: "Parents, carers and pupils gathered for a SEDA Foundation community meeting" },
           body: (
             <>
               <p>
@@ -64,7 +64,7 @@ export default function HealthPage() {
         },
         {
           heading: "A comprehensive approach",
-          image: { src: "/images/about/community-development.jpg", alt: "Schoolchildren washing their hands at a row of water taps" },
+          image: { src: "/images/field/school-distribution.jpg", alt: "SEDA Foundation staff handing out supplies to pupils at their school" },
           body: (
             <>
               <p>
@@ -83,7 +83,7 @@ export default function HealthPage() {
         },
         {
           heading: "Areas of attention",
-          image: { src: "/images/development/women-empowerment.jpg", alt: "Women and children seated together at a community gathering" },
+          image: { src: "/images/field/community-address.jpg", alt: "A SEDA Foundation representative speaking to parents and pupils at a community gathering" },
           points: [
             "Maternal and child health",
             "Disease prevention and public health awareness",
@@ -94,7 +94,7 @@ export default function HealthPage() {
         },
         {
           heading: "Working in partnership",
-          image: { src: "/images/partnerships/stakeholder-meeting.jpg", alt: "Facilitators sitting with a mother and her children in a village" },
+          image: { src: "/images/field/partnership-handover.jpg", alt: "A SEDA Foundation representative handing over SEDA items to a community elder at a meeting" },
           body: (
             <>
               <p>
@@ -157,6 +157,13 @@ export default function HealthPage() {
           ),
         },
       ]}
+      video={{
+        src: "/videos/health-in-action.mp4",
+        poster: "/videos/health-in-action-poster.jpg",
+        heading: "Health in action",
+        description: "A look at the SEDA Foundation's work in health.",
+        label: "Video about the SEDA Foundation's work in health",
+      }}
       cta={{
         title: "Partner with us",
         description: "Work with SEDA to strengthen healthcare and community wellbeing across Sierra Leone.",

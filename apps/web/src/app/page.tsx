@@ -9,12 +9,17 @@ import { AboutIntro } from "@/components/home/about-intro";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { NewsSection } from "@/components/home/news-section";
 import { BoardGrid } from "@/components/board-members";
-import { DEMO_NEWS, SHOW_NEWS_DEMO } from "@/content/news-demo";
+import { VideoFeature } from "@/components/home/video-feature";
+import { STATIC_NEWS } from "@/content/static-news";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE } from "@/lib/site";
 import { listItems } from "@/lib/editorial-data";
 import type { CampaignDto, ImpactMetricDto, PartnerDto } from "@dbc/types";
 
 export const metadata: Metadata = {
+  title: { absolute: DEFAULT_TITLE },
+  description: DEFAULT_DESCRIPTION,
   alternates: { canonical: "/" },
+  openGraph: { url: "/", title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
 };
 
 /**
@@ -29,29 +34,29 @@ const PROGRAMMES = {
     title: "Agriculture",
     href: "/our-work/agriculture",
     focus: "Strengthening agricultural livelihoods, food production and rural enterprise.",
-    image: "/images/focus-areas/agriculture.jpg",
-    alt: "Farmers and an extension worker talking together outdoors",
+    image: "/images/hero/seda-community-meeting.jpg",
+    alt: "Community members and SEDA Foundation staff gathered behind a SEDA banner at a community meeting",
   },
   education: {
     title: "Education",
     href: "/our-work/education",
     focus: "Supporting learners, teachers and skills development so communities can build capacity.",
-    image: "/images/focus-areas/education.jpg",
-    alt: "A teacher helping learners with their work in a classroom",
+    image: "/images/field/pupils-with-staff.jpg",
+    alt: "Pupils in green school uniforms gathered with a SEDA Foundation staff member outside their school",
   },
   socialServices: {
     title: "Social Services",
     href: "/our-work/social-services",
     focus: "Promoting community participation, social support and inclusion in local development.",
-    image: "/images/development/women-empowerment.jpg",
-    alt: "Women and children seated together at a community gathering",
+    image: "/images/field/community-address.jpg",
+    alt: "A SEDA Foundation representative speaking to parents and pupils at a community gathering",
   },
   health: {
     title: "Health",
     href: "/our-work/health",
     focus: "Supporting community health, nutrition and access to care.",
-    image: "/images/focus-areas/health.jpg",
-    alt: "Mothers and young children waiting at a health clinic",
+    image: "/images/field/health-mother-baby.jpg",
+    alt: "SEDA Foundation team members in branded caps meeting a mother and her baby",
   },
   energy: {
     title: "Energy",
@@ -306,8 +311,8 @@ export default async function HomePage() {
            is an empty frame the photo shows through. ─────────────────────── */}
       <section className="relative isolate overflow-hidden bg-seda-deep text-white">
         <Image
-          src="/images/hero/community-life.jpg"
-          alt="Community members standing together outside thatched homes"
+          src="/images/field/school-distribution.jpg"
+          alt="SEDA Foundation staff handing out supplies to pupils at their school"
           fill
           sizes="100vw"
           quality={60}
@@ -340,6 +345,9 @@ export default async function HomePage() {
           <div className="hidden rounded-lg border border-white/80 lg:block" aria-hidden="true" />
         </div>
       </section>
+
+      {/* ─── Featured video (content/home-video.ts) ─────────────────── */}
+      <VideoFeature />
 
       {/* ─── Campaigns (only when the CMS has active ones) ────────────── */}
       {activeCampaigns.length > 0 && (
@@ -400,8 +408,8 @@ export default async function HomePage() {
       )}
 
       {/* ─── 7. News & Updates: featured carousel + latest (hidden until something is published) */}
-      {SHOW_NEWS_DEMO && latestNews.items.length === 0 ? (
-        <NewsSection featured={DEMO_NEWS.filter((i) => i.isFeatured)} latest={DEMO_NEWS} />
+      {latestNews.items.length === 0 ? (
+        <NewsSection featured={STATIC_NEWS.filter((i) => i.isFeatured)} latest={STATIC_NEWS} />
       ) : (
         <NewsSection featured={featuredNews.items} latest={latestNews.items} />
       )}

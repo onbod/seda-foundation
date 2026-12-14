@@ -28,7 +28,7 @@ export class ContactService {
     // Notify the organisation.
     const adminEmail = process.env.CONTACT_NOTIFY_EMAIL;
     await this.brevo.sendEmail({
-      to: adminEmail ?? process.env.BREVO_FROM_EMAIL ?? "dreambigforchildren@gmail.com",
+      to: adminEmail ?? process.env.BREVO_FROM_EMAIL ?? "info@sedaafricafoundation.org",
       replyTo: input.email,
       subject: `Website enquiry: ${input.subject}`,
       html: `
@@ -41,8 +41,8 @@ export class ContactService {
     // Optional confirmation to the visitor.
     await this.brevo.sendEmail({
       to: input.email,
-      subject: "We received your message — Dream Big for Children",
-      html: `<p>Hi ${input.name},</p><p>Thank you for contacting Dream Big for Children. We've received your message and will get back to you soon.</p><p>With gratitude,<br/>The DBC team</p>`,
+      subject: "We received your message — SEDA Foundation",
+      html: `<p>Hi ${input.name},</p><p>Thank you for contacting the SEDA Foundation. We've received your message and will get back to you soon.</p><p>With gratitude,<br/>The SEDA Foundation team</p>`,
     });
 
     return { id: message.id, received: true };

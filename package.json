@@ -2,7 +2,7 @@
   "name": "dream-big-for-children",
   "version": "0.1.0",
   "private": true,
-  "description": "Dream Big for Children — digital platform (web, api, cms)",
+  "description": "SEDA Foundation (Social and Economic Development for Africa) — digital platform (web, api, cms)",
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=20.0.0",

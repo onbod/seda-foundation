@@ -22,8 +22,8 @@ export class BrevoService {
 
   private get from() {
     return {
-      email: this.config.get<string>("BREVO_FROM_EMAIL") ?? "noreply@dreambigforchildren.org",
-      name: this.config.get<string>("BREVO_FROM_NAME") ?? "Dream Big for Children",
+      email: this.config.get<string>("BREVO_FROM_EMAIL") ?? "noreply@sedaafricafoundation.org",
+      name: this.config.get<string>("BREVO_FROM_NAME") ?? "SEDA Foundation",
     };
   }
 

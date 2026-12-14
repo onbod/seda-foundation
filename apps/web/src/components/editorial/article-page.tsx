@@ -222,7 +222,7 @@ export function ArticlePage({ item, related }: { item: EditorialItem; related: E
             <ShareLinks url={`${SITE_URL}${path}`} title={item.title} />
           </div>
 
-          {isNews && <ArticleEngagement slug={item.slug} title={item.title} demo={item.id.startsWith("demo-")} />}
+          {isNews && <ArticleEngagement slug={item.slug} title={item.title} demo={item.id.startsWith("static-")} />}
 
           {/* Previous / next in publication order */}
           {(item.newer || item.older) && (

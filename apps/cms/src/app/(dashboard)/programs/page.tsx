@@ -8,7 +8,7 @@ export default function ProgramsPage() {
   return (
     <CrudList
       title="Programmes"
-      description="Manage DBC's programme areas."
+      description="Manage SEDA's programme areas."
       newHref="/programs/new" editBase="/programs"
       onDelete={programsApi.remove}
       fetcher={(p) => programsApi.list(p)}

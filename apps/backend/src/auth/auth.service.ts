@@ -200,7 +200,7 @@ export class AuthService {
     const resetUrl = `${process.env.NEXT_PUBLIC_CMS_URL ?? "http://localhost:3001"}/reset-password?token=${token}`;
     await this.brevo.sendEmail({
       to: user.email,
-      subject: "Reset your Dream Big for Children CMS password",
+      subject: "Reset your SEDA Foundation CMS password",
       html: `<p>Hi ${user.name},</p><p>Reset your password: <a href="${resetUrl}">${resetUrl}</a></p><p>This link expires in 1 hour.</p>`,
     });
     return { success: true };

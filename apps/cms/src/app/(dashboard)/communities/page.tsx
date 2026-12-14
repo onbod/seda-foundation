@@ -8,7 +8,7 @@ export default function CommunitiesPage() {
   return (
     <CrudList
       title="Communities"
-      description="Manage the communities where DBC works."
+      description="Manage the communities where SEDA works."
       newHref="/communities/new" editBase="/communities"
       onDelete={communitiesApi.remove}
       fetcher={async () => {

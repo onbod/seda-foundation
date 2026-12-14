@@ -46,8 +46,8 @@ export class NewsletterService {
     if (!existing) {
       await this.brevo.sendEmail({
         to: email,
-        subject: "Welcome to Dream Big for Children",
-        html: `<p>Hi ${input.name ?? "friend"},</p><p>Thank you for subscribing to updates from Dream Big for Children. We'll share stories and news about the children and communities we serve in Bo District, Sierra Leone.</p><p>With gratitude,<br/>The DBC team</p>`,
+        subject: "Welcome to the SEDA Foundation",
+        html: `<p>Hi ${input.name ?? "friend"},</p><p>Thank you for subscribing to updates from the SEDA Foundation (Social and Economic Development for Africa). We'll share news and stories about the communities we serve across Sierra Leone.</p><p>With gratitude,<br/>The SEDA Foundation team</p>`,
       });
     }
 

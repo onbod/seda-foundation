@@ -3,9 +3,9 @@ import { pageMetadata } from "@/lib/site";
 import { ProgrammePage } from "@/components/programme-page";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Agriculture",
+  title: "Agriculture and Food Security in Sierra Leone",
   description:
-    "Agriculture is one of SEDA's five focus areas: strengthening agricultural livelihoods, food production and rural enterprise.",
+    "SEDA supports farmers and rural communities in Sierra Leone through sustainable agriculture, food security, agribusiness and access to markets.",
   path: "/our-work/agriculture",
 });
 
@@ -18,11 +18,11 @@ export default function AgriculturePage() {
     <ProgrammePage
       title="Agriculture"
       intro="Agriculture is central to livelihoods across Sierra Leone. SEDA's focus is on strengthening agricultural livelihoods, food production and rural enterprise."
-      heroImage={{ src: "/images/focus-areas/agriculture.jpg", position: "object-[50%_55%]" }}
+      heroImage={{ src: "/images/hero/seda-community-meeting.jpg", position: "object-[50%_50%]" }}
       sections={[
         {
           heading: "Our focus",
-          image: { src: "/images/development/entrepreneurship.jpg", alt: "A trader at her market stall" },
+          image: { src: "/images/field/site-visit.jpg", alt: "SEDA Foundation staff visiting open community land" },
           body: (
             <>
               <p>
@@ -36,12 +36,12 @@ export default function AgriculturePage() {
         },
         {
           heading: "Areas of attention",
-          image: { src: "/images/development/environment.jpg", alt: "A solar array in open countryside" },
+          image: { src: "/images/field/community-gathering.jpg", alt: "Parents, carers and pupils gathered for a SEDA Foundation community meeting" },
           points: ["Agricultural livelihoods", "Food production", "Rural enterprise"],
         },
         {
           heading: "Our approach",
-          image: { src: "/images/partnerships/workshop.jpg", alt: "A community gathering at a solar installation" },
+          image: { src: "/images/field/meeting-address.jpg", alt: "A SEDA Foundation representative addressing a community meeting" },
           body: (
             <>
               <p>
@@ -58,7 +58,7 @@ export default function AgriculturePage() {
         },
         {
           heading: "Working together",
-          image: { src: "/images/partnerships/stakeholder-meeting.jpg", alt: "Community members meeting with facilitators under the trees" },
+          image: { src: "/images/hero/seda-presentation.jpg", alt: "SEDA Foundation staff presenting branded shirts and caps to a community elder" },
           body: (
             <p>
               SEDA welcomes partnership and collaboration with organisations,

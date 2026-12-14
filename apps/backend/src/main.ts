@@ -59,8 +59,8 @@ async function bootstrap() {
   app.useGlobalInterceptors(new TransformInterceptor());
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle("Dream Big for Children API")
-    .setDescription("Backend API for the DBC platform")
+    .setTitle("SEDA Foundation API")
+    .setDescription("Backend API for the SEDA Foundation platform")
     .setVersion("1.0")
     .addBearerAuth()
     .build();

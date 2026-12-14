@@ -7,12 +7,14 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { PageHero } from "@/components/ui/page-hero";
 import { donateHref } from "@/lib/donation-types";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Child Sponsorship",
-  description:
-    "Invest in a child's future through Dream Big for Children's family-centred, community-based child sponsorship programme.",
-  path: "/child-sponsorship",
-});
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: "Child Sponsorship in Sierra Leone",
+    description:
+      "Invest in a child's future in Sierra Leone through SEDA's family-centred, community-based child sponsorship programme.",
+    path: "/child-sponsorship",
+  }),
+};
 
 const steps: {
   title: string;
@@ -22,45 +24,45 @@ const steps: {
   {
     title: "Community and Child Assessment",
     body: [
-      "Our sponsorship process begins with understanding the needs of children and families in the communities where we work. DBC conducts community assessments to identify vulnerable children, understand their family circumstances, and determine the challenges affecting their education, health, protection, and general well-being.",
+      "Our sponsorship process begins with understanding the needs of children and families in the communities where we work. SEDA conducts community assessments to identify vulnerable children, understand their family circumstances, and determine the challenges affecting their education, health, protection, and general well-being.",
       "These assessments help us establish priorities and identify the most appropriate forms of support for each child and family. They also allow us to understand the wider needs of the community and identify opportunities for longer-term support.",
     ],
   },
   {
     title: "Becoming a Sponsor",
     body: [
-      "Individuals, families, and organizations interested in supporting children through DBC are invited to contact our organization to begin the registration process. We welcome sponsors from within Sierra Leone and from other countries.",
+      "Individuals, families, and organizations interested in supporting children through SEDA are invited to contact our organization to begin the registration process. We welcome sponsors from within Sierra Leone and from other countries.",
     ],
     extra: "sponsor-routes",
   },
   {
     title: "Choosing How You Want to Support",
     body: [
-      "We understand that every sponsor has different interests, resources, and ways they would like to contribute. DBC therefore provides different sponsorship opportunities to accommodate these preferences while responding to the needs identified through our assessments. Depending on the programme arrangements, you may choose to:",
+      "We understand that every sponsor has different interests, resources, and ways they would like to contribute. SEDA therefore provides different sponsorship opportunities to accommodate these preferences while responding to the needs identified through our assessments. Depending on the programme arrangements, you may choose to:",
     ],
     extra: "support-options",
   },
   {
     title: "Sponsorship Requirements and Agreement",
     body: [
-      "Before a sponsorship begins, DBC takes prospective sponsors through the necessary requirements and documentation. This helps ensure that both the sponsor and the organization clearly understand their respective responsibilities.",
+      "Before a sponsorship begins, SEDA takes prospective sponsors through the necessary requirements and documentation. This helps ensure that both the sponsor and the organization clearly understand their respective responsibilities.",
       "Sponsors will be asked to complete the appropriate forms, indicating the child or area they wish to support, the type of assistance they intend to provide, and the proposed sponsorship period.",
-      "Sponsorship arrangements are finalized following the necessary assessments, verification, and approval procedures. All arrangements are guided by DBC's commitment to transparency, accountability, and the protection of children's rights and best interests.",
+      "Sponsorship arrangements are finalized following the necessary assessments, verification, and approval procedures. All arrangements are guided by SEDA's commitment to transparency, accountability, and the protection of children's rights and best interests.",
     ],
   },
   {
     title: "Building a Meaningful Connection",
     body: [
       "We believe that sponsorship can be more meaningful when children feel encouraged, valued, and supported.",
-      "Depending on the agreed arrangements, sponsors may receive updates about the child's education, development, and general progress. Opportunities for communication and interaction may also be facilitated through DBC in accordance with our child safeguarding procedures.",
-      "We also recognize that some sponsors may wish to spend time with the children they support, particularly during special occasions such as Christmas and other school holidays. Where appropriate, DBC can help arrange approved visits and activities that allow children and sponsors to interact and build positive relationships.",
-      "Any such arrangements must be discussed and approved in advance by DBC, with the necessary parental or guardian consent and safeguarding measures in place. The safety, dignity, and best interests of every child will always come first.",
+      "Depending on the agreed arrangements, sponsors may receive updates about the child's education, development, and general progress. Opportunities for communication and interaction may also be facilitated through SEDA in accordance with our child safeguarding procedures.",
+      "We also recognize that some sponsors may wish to spend time with the children they support, particularly during special occasions such as Christmas and other school holidays. Where appropriate, SEDA can help arrange approved visits and activities that allow children and sponsors to interact and build positive relationships.",
+      "Any such arrangements must be discussed and approved in advance by SEDA, with the necessary parental or guardian consent and safeguarding measures in place. The safety, dignity, and best interests of every child will always come first.",
     ],
   },
   {
     title: "Monitoring, Communication and Follow-Up",
     body: [
-      "Our responsibility does not end when a sponsorship begins. DBC continues to work with sponsored children, their families, and relevant community members to monitor progress and understand how the support is making a difference.",
+      "Our responsibility does not end when a sponsorship begins. SEDA continues to work with sponsored children, their families, and relevant community members to monitor progress and understand how the support is making a difference.",
       "We maintain communication with sponsors and provide appropriate updates on the progress of the children and the activities supported through the programme. We also review sponsorship arrangements as needs change, ensuring that the assistance provided remains relevant and beneficial.",
       "Through regular follow-up and engagement, we aim to build trust with sponsors while ensuring that children and families receive meaningful and responsible support.",
     ],
@@ -71,7 +73,7 @@ const sponsorRoutes = [
   {
     icon: "/icons/intl.sponspor.png",
     title: "International sponsors",
-    body: "Contact DBC to request our official Child Sponsorship Application Form. Our team will provide the necessary information, explain the requirements, and guide you through the registration process.",
+    body: "Contact SEDA to request our official Child Sponsorship Application Form. Our team will provide the necessary information, explain the requirements, and guide you through the registration process.",
   },
   {
     icon: "/icons/local.sponsor.png",
@@ -114,7 +116,7 @@ const faqs: { q: string; a: string[] }[] = [
   {
     q: "How are children selected for sponsorship?",
     a: [
-      "At Dream Big for Children Organization (DBC), children are identified through community assessments in collaboration with parents, guardians, and community leaders. We consider each child's family situation, educational needs, and general well-being before selecting them for sponsorship. Parents or guardians must also give their consent before a child is enrolled.",
+      "At the SEDA Foundation, children are identified through community assessments in collaboration with parents, guardians, and community leaders. We consider each child's family situation, educational needs, and general well-being before selecting them for sponsorship. Parents or guardians must also give their consent before a child is enrolled.",
     ],
   },
   {
@@ -126,11 +128,11 @@ const faqs: { q: string; a: string[] }[] = [
   {
     q: "Are there better ways to support children in need?",
     a: [
-      "At DBC, we believe the best way to support children is to work with their families and communities. We do not want people to depend on assistance forever. Instead, we support families to develop the skills, resources, and opportunities they need to improve their lives and provide a better future for their children.",
+      "At SEDA, we believe the best way to support children is to work with their families and communities. We do not want people to depend on assistance forever. Instead, we support families to develop the skills, resources, and opportunities they need to improve their lives and provide a better future for their children.",
     ],
   },
   {
-    q: "How does DBC ensure respect and equality in child sponsorship?",
+    q: "How does SEDA ensure respect and equality in child sponsorship?",
     a: [
       "We treat every child and family with dignity and respect. We do not see sponsorship as an act of charity, but as a way of working together to create opportunities. We listen to families, involve communities in decisions, and respect their ideas and contributions. Our aim is to help children succeed while giving families and communities the support they need to build a better future.",
     ],
@@ -138,7 +140,7 @@ const faqs: { q: string; a: string[] }[] = [
   {
     q: "How do sponsors receive updates and reports?",
     a: [
-      "At Dream Big for Children Organization (DBC), we keep sponsors informed about the progress of the children they support. Sponsors receive regular updates and reports on children's education, well-being, activities, and the impact of their support.",
+      "At the SEDA Foundation, we keep sponsors informed about the progress of the children they support. Sponsors receive regular updates and reports on children's education, well-being, activities, and the impact of their support.",
       "Reports may include photographs, progress updates, and information about the child's achievements and ongoing needs. These updates help sponsors understand how their contributions are making a difference.",
       "We share reports through email and other agreed communication channels.",
     ],
@@ -200,8 +202,8 @@ export default function ChildSponsorshipPage() {
       <section className="bg-white py-20 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
           <ImageFrame
-            src="/images/about/community-development.jpg"
-            alt="Children washing their hands at a row of water taps"
+            src="/images/field/community-gathering.jpg"
+            alt="Parents, carers and pupils gathered for a SEDA Foundation community meeting"
             className="shadow-lg"
           />
           <div>
@@ -210,7 +212,7 @@ export default function ChildSponsorshipPage() {
             </h2>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-stone-600">
               <p>
-                At Dream Big for Children Organization (DBC), we view child sponsorship as a
+                At the SEDA Foundation, we view child sponsorship as a
                 long-term investment in children&apos;s well-being, development, and future
                 opportunities. We believe every child deserves the opportunity to grow up in a
                 safe, supportive, and empowering environment where they can learn, develop their
@@ -238,7 +240,7 @@ export default function ChildSponsorshipPage() {
           </p>
           <p>
             Through meaningful collaboration with sponsors, families, local leaders, and community
-            stakeholders, DBC seeks to build an environment where children are supported, families
+            stakeholders, SEDA seeks to build an environment where children are supported, families
             are empowered, and communities are equipped to contribute to lasting positive change.
           </p>
           <blockquote className="border-l-4 border-dbc-gold-500 pl-5 font-serif text-xl font-bold leading-snug text-dbc-green-900">
@@ -258,7 +260,7 @@ export default function ChildSponsorshipPage() {
             </h2>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-stone-600">
               <p>
-                At Dream Big for Children Organization (DBC), we believe every child deserves the
+                At the SEDA Foundation, we believe every child deserves the
                 opportunity to grow up in a supportive environment, receive a good education, and
                 build a better future. Our Child Sponsorship Programme brings together individuals,
                 families, and organizations who want to make a meaningful difference in the lives
@@ -271,7 +273,7 @@ export default function ChildSponsorshipPage() {
                 and communities that can provide opportunities for their growth and development.
               </p>
               <p>
-                For this reason, DBC takes a family-centred and community-based approach to child
+                For this reason, SEDA takes a family-centred and community-based approach to child
                 sponsorship. We begin by understanding the needs of children and their communities,
                 then work with sponsors to identify appropriate ways of providing support. Every
                 sponsorship is guided by an assessment process to ensure that assistance reaches
@@ -345,23 +347,23 @@ export default function ChildSponsorshipPage() {
         </div>
       </section>
 
-      {/* ─── What makes DBC unique ─────────────────────────────────── */}
+      {/* ─── What makes SEDA unique ─────────────────────────────────── */}
       <section className="bg-white py-20 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
           <div className="lg:order-2">
             <ImageFrame
-              src="/images/development/youth-training.jpg"
-              alt="Students working at desks in a classroom"
+              src="/images/field/school-visit-pupils.jpg"
+              alt="SEDA Foundation staff walking among pupils outside their school"
               className="shadow-lg"
             />
           </div>
           <div className="lg:order-1">
             <h2 className="font-serif text-3xl/[1.15] text-dbc-green-950 sm:text-4xl/[1.15]">
-              What Makes DBC&apos;s Approach Unique?
+              What Makes SEDA&apos;s Approach Unique?
             </h2>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-stone-600">
               <p>
-                At Dream Big for Children Organization (DBC), we believe that every child deserves
+                At the SEDA Foundation, we believe that every child deserves
                 the opportunity to grow, learn, and have a brighter future. Our experience has
                 taught us that supporting a child also means supporting their family and the
                 community around them.
@@ -385,7 +387,7 @@ export default function ChildSponsorshipPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="font-serif text-3xl/[1.15] text-dbc-green-950 sm:text-4xl/[1.15]">
-              What Does It Mean to Be a DBC Child Sponsor?
+              What Does It Mean to Be a SEDA Child Sponsor?
             </h2>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-stone-600">
               <p>
@@ -443,8 +445,8 @@ export default function ChildSponsorshipPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-2xl bg-dbc-green-950 px-6 py-12 text-center text-white sm:px-14 sm:py-14">
             <Image
-              src="/images/hero/community-life.jpg"
-              alt="Community members standing together outside thatched homes"
+              src="/images/field/school-distribution.jpg"
+              alt="SEDA Foundation staff handing out supplies to pupils at their school"
               aria-hidden="true"
               fill
               sizes="(min-width: 1152px) 1152px, 100vw"
@@ -459,14 +461,14 @@ export default function ChildSponsorshipPage() {
                 <p>
                   You can help create opportunities that change a child&apos;s future. Whether you
                   are an individual, a family, a company, an institution, or an international
-                  supporter, DBC welcomes you to become part of our Child Sponsorship Programme.
+                  supporter, SEDA welcomes you to become part of our Child Sponsorship Programme.
                   Your support can help a child continue their education, access essential
                   services, develop their talents, and pursue their dreams.
                 </p>
                 <p>
                   By extending that support to families and communities, you also contribute to
                   creating a stronger foundation for children&apos;s futures. To get started, contact
-                  Dream Big for Children Organization to request a Child Sponsorship Application
+                  the SEDA Foundation to request a Child Sponsorship Application
                   Form, learn about the requirements, and discuss the type and duration of support
                   you would like to provide.
                 </p>

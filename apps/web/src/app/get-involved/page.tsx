@@ -6,9 +6,9 @@ import { pageMetadata } from "@/lib/site";
 import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Get Involved",
+  title: "Get Involved: Partner with SEDA in Sierra Leone",
   description:
-    "Ways to support SEDA: partner as an organisation, donate, or get in touch.",
+    "Support community development in Sierra Leone: partner with SEDA as an organisation, donate to our programmes or contact our team in Freetown.",
   path: "/get-involved",
 });
 
@@ -18,7 +18,7 @@ export default function GetInvolvedPage() {
       <PageHero
         title="Get Involved"
         description="There are many ways to support SEDA's work across Agriculture, Education, Energy, Health and Social Services."
-        image={{ src: "/images/partnerships/stakeholder-meeting.jpg", position: "object-[50%_50%]" }}
+        image={{ src: "/images/field/team-outreach.jpg", position: "object-[50%_50%]" }}
       />
 
       {/* ─── Ways to help: bento, weighted by importance ──────────────── */}
@@ -61,8 +61,8 @@ export default function GetInvolvedPage() {
             >
               <div className="relative aspect-[16/9] md:aspect-[21/9] lg:aspect-auto lg:min-h-[14rem] lg:flex-1">
                 <Image
-                  src="/images/about/community-development.jpg"
-                  alt="Children washing their hands at a row of water taps"
+                  src="/images/field/community-gathering.jpg"
+                  alt="Parents, carers and pupils gathered for a SEDA Foundation community meeting"
                   fill
                   sizes="(min-width: 1024px) 40vw, 100vw"
                   className="object-cover object-[50%_30%]"

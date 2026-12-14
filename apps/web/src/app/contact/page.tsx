@@ -8,9 +8,9 @@ import { ContactForm } from "@/components/contact-form";
 import { api } from "@/lib/api";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Contact Us",
+  title: "Contact SEDA Foundation, Freetown, Sierra Leone",
   description:
-    "Contact the Social and Economic Development for Africa Foundation (SEDA) with questions, partnership enquiries or requests for information.",
+    "Contact the SEDA Foundation at 13 Walpole Street, Freetown, Sierra Leone, about partnerships, donations or information on our work.",
   path: "/contact",
 });
 
@@ -86,8 +86,8 @@ export default async function ContactPage() {
             <div className="absolute inset-y-0 -right-3 left-0 rounded-[1.5rem] rounded-br-[7rem] rounded-tr-[2rem] bg-seda-lime" aria-hidden="true" />
             <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] rounded-br-[7rem] rounded-tr-[2rem]">
               <Image
-                src="/images/focus-areas/education-learners.jpg"
-                alt="Smiling schoolchildren in green uniforms running across a schoolyard"
+                src="/images/field/pupils-with-staff.jpg"
+                alt="Pupils in green uniforms gathered with a SEDA Foundation visitor outside their school"
                 fill
                 priority
                 sizes="(min-width: 1024px) 480px, 100vw"

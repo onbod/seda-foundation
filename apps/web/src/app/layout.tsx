@@ -8,7 +8,19 @@ import { AppLoader } from "@/components/layout/app-loader";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { ScrollReveal } from "@/components/layout/scroll-reveal";
 import { api } from "@/lib/api";
-import { SITE_NAME, SITE_SHORT_NAME, SITE_URL, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, LOGO_SRC } from "@/lib/site";
+import {
+  SITE_NAME,
+  SITE_SHORT_NAME,
+  SITE_URL,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TITLE,
+  SITE_KEYWORDS,
+  LOGO_SRC,
+  CONTACT_ADDRESS,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+} from "@/lib/site";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const display = Manrope({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600", "700", "800"], display: "swap" });
@@ -20,7 +32,7 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  let title = `${SITE_NAME} (${SITE_SHORT_NAME})`;
+  let title = DEFAULT_TITLE;
   let description = DEFAULT_DESCRIPTION;
   try {
     const settings = await api.settings.public();
@@ -34,8 +46,24 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: SITE_NAME,
     // The template must apply whether or not the CMS answers, so every page
     // title carries the organisation's name.
-    title: { default: title, template: `%s | ${SITE_SHORT_NAME}` },
+    title: { default: title, template: `%s | ${SITE_SHORT_NAME} Foundation` },
     description,
+    keywords: SITE_KEYWORDS,
+    authors: [{ name: SITE_NAME, url: SITE_URL }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    category: "Non-profit organisation",
+    alternates: { canonical: "/" },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    },
+    // Google Search Console "HTML tag" verification: set GOOGLE_SITE_VERIFICATION
+    // to the content="..." value Google gives you (not needed for DNS verification).
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+      : {}),
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
@@ -48,16 +76,44 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Public organisation details. Add email, telephone and address once SEDA confirms them. */
+/** Structured data so Google can show SEDA as an organisation (knowledge panel, sitelinks). */
 const organizationLd = {
   "@context": "https://schema.org",
-  "@type": "NGO",
-  name: SITE_NAME,
-  alternateName: SITE_SHORT_NAME,
-  url: SITE_URL,
-  logo: `${SITE_URL}${LOGO_SRC}`,
-  description: DEFAULT_DESCRIPTION,
-  areaServed: "Sierra Leone",
+  "@graph": [
+    {
+      "@type": "NGO",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      alternateName: [SITE_SHORT_NAME, "SEDA Foundation", "Social and Economic Development for Africa"],
+      url: SITE_URL,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}${LOGO_SRC}` },
+      image: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
+      description: DEFAULT_DESCRIPTION,
+      foundingDate: "2017",
+      email: CONTACT_EMAIL,
+      telephone: CONTACT_PHONE,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: CONTACT_ADDRESS[0],
+        addressLocality: "Freetown",
+        addressCountry: "SL",
+      },
+      areaServed: [
+        { "@type": "Country", name: "Sierra Leone" },
+        { "@type": "Place", name: "Africa" },
+      ],
+      knowsAbout: ["Agriculture", "Education", "Renewable energy", "Healthcare", "Social services", "Community development"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "SEDA Foundation",
+      alternateName: SITE_NAME,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en",
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

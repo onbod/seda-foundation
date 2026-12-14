@@ -65,7 +65,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-dbc-gold-500/20 text-dbc-gold-300">
           <Heart className="h-4 w-4" fill="currentColor" />
         </span>
-        <span className="font-serif font-bold text-white">DBC Admin</span>
+        <span className="font-serif font-bold text-white">SEDA Admin</span>
       </div>
       <nav className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="space-y-1">

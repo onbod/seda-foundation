@@ -14,7 +14,7 @@ PostgreSQL (Neon) + Drizzle ORM. All tables use UUID PKs (`defaultRandom`) and `
 - `stories` / `story_categories` / `story_tags` / `story_tag_assignments` — editorial stories (DRAFT→REVIEW→PUBLISHED→ARCHIVED)
 - `news` / `news_categories` — news articles (+ SCHEDULED status, jsonb tags)
 - `programs` — programme areas (education, child protection, health, empowerment)
-- `communities` + `community_programs` — where DBC works
+- `communities` + `community_programs` — where SEDA works
 - `partners` — partner organisations
 
 ## Fundraising

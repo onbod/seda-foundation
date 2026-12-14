@@ -9,9 +9,9 @@ import { PageHero } from "@/components/ui/page-hero";
 import type { ImpactMetricDto } from "@dbc/types";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Our Impact",
+  title: "Our Impact in Sierra Leone",
   description:
-    "Verified impact of SEDA's work across Agriculture, Education, Energy, Health and Social Services.",
+    "The impact of SEDA's work across agriculture, education, energy, health and social services in communities in Sierra Leone.",
   path: "/impact",
 });
 
@@ -25,7 +25,7 @@ async function getMetrics(): Promise<ImpactMetricDto[]> {
 
 /** Photographs linked to each focus area, shown at their natural proportions. */
 const EVIDENCE = [
-  { src: "/images/focus-areas/education.jpg", caption: "Learning and skills", programme: "Education", href: "/our-work/education" },
+  { src: "/images/field/school-visit-group.jpg", caption: "Learning and skills", programme: "Education", href: "/our-work/education" },
   { src: "/images/focus-areas/agriculture.jpg", caption: "Agricultural livelihoods", programme: "Agriculture", href: "/our-work/agriculture" },
   { src: "/images/focus-areas/social-services.jpg", caption: "Community participation", programme: "Social Services", href: "/our-work/social-services" },
   { src: "/images/development/women-empowerment.jpg", caption: "Women's empowerment", programme: "Social Services", href: "/our-work/social-services" },
@@ -115,8 +115,8 @@ export default async function ImpactPage() {
       {/* ─── Beyond the numbers: full-bleed photo with overlaid text ──── */}
       <section className="relative isolate flex min-h-[34rem] items-end overflow-hidden bg-dbc-green-950 text-white lg:min-h-[42rem]">
         <Image
-          src="/images/about/community-development.jpg"
-          alt="Children washing their hands at a row of water taps"
+          src="/images/field/community-gathering.jpg"
+          alt="Parents, carers and pupils gathered for a SEDA Foundation community meeting"
           fill
           sizes="100vw"
           className="-z-10 object-cover object-[50%_40%]"

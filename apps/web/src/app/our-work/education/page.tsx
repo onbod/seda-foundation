@@ -3,9 +3,9 @@ import { pageMetadata } from "@/lib/site";
 import { ProgrammePage } from "@/components/programme-page";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Education",
+  title: "Education and Skills Development in Sierra Leone",
   description:
-    "Education is one of SEDA's five focus areas: supporting learners, teachers and skills development.",
+    "SEDA supports learners, teachers and skills development in Sierra Leone, from school visits and educational support to vocational training.",
   path: "/our-work/education",
 });
 
@@ -21,7 +21,7 @@ export default function EducationPage() {
       sections={[
         {
           heading: "Our focus",
-          image: { src: "/images/focus-areas/education.jpg", alt: "A teacher helping learners with their work in a classroom" },
+          image: { src: "/images/field/school-visit-group.jpg", alt: "SEDA Foundation staff with pupils in green school uniforms during a school visit" },
           body: (
             <>
               <p>
@@ -35,12 +35,12 @@ export default function EducationPage() {
         },
         {
           heading: "Areas of attention",
-          image: { src: "/images/development/youth-training.jpg", alt: "Students working at desks in a classroom" },
+          image: { src: "/images/field/school-visit-pupils.jpg", alt: "SEDA Foundation staff walking among pupils outside their school" },
           points: ["Learners and teachers", "Skills development", "Educational settings"],
         },
         {
           heading: "Our approach",
-          image: { src: "/images/partnerships/workshop.jpg", alt: "A community gathering at a solar installation" },
+          image: { src: "/images/field/school-distribution.jpg", alt: "SEDA Foundation staff handing out supplies to pupils at their school" },
           body: (
             <>
               <p>
@@ -57,7 +57,7 @@ export default function EducationPage() {
         },
         {
           heading: "Working together",
-          image: { src: "/images/focus-areas/education-learners.jpg", alt: "Schoolchildren in uniform running across a schoolyard" },
+          image: { src: "/images/field/pupils-with-staff.jpg", alt: "Pupils in green uniforms gathered with a SEDA Foundation visitor outside their school" },
           body: (
             <p>
               SEDA welcomes partnership and collaboration with organisations,
@@ -67,6 +67,13 @@ export default function EducationPage() {
           ),
         },
       ]}
+      video={{
+        src: "/videos/education-school-visit.mp4",
+        poster: "/videos/education-school-visit-poster.jpg",
+        heading: "Education in action",
+        description: "A look at the SEDA Foundation's work in education.",
+        label: "Video about the SEDA Foundation's work in education",
+      }}
       cta={{
         title: "Partner with us",
         description: "Work with SEDA to advance education and inclusive development.",

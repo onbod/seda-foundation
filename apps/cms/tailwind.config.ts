@@ -8,7 +8,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // DBC brand palette — deep forest green + warm earth + gold accent
+        // Brand palette (kept under the legacy `dbc` name) — deep forest green + warm earth + gold accent
         dbc: {
           green: {
             50: "#f0f7f2",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Handshake } from "lucide-react";
 import { CategoryIcon } from "@/components/home/news-category-icon";
 import { orientationOf } from "@/lib/images";
+import { AutoplayVideo } from "@/components/autoplay-video";
 
 export interface ProgrammeSection {
   heading: string;
@@ -22,6 +23,44 @@ export interface ProgrammeSection {
   center?: boolean;
 }
 
+/** A video shown in its own section after the first content section. */
+export interface ProgrammeVideo {
+  src: string;
+  /** Still shown before the video plays (and while it loads). */
+  poster?: string;
+  heading: string;
+  description?: string;
+  /** Short description of the video for screen readers. */
+  label: string;
+}
+
+/** Large video player that plays (muted) when it scrolls into view. */
+function VideoSection({ video }: { video: ProgrammeVideo }) {
+  return (
+    <section className="bg-seda-ink py-16 text-white sm:py-20" aria-labelledby="programme-video-heading">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <p className="flex items-center gap-3 text-sm font-bold uppercase tracking-[0.12em] text-seda-lime">
+          <span className="h-1 w-8 rounded-full bg-seda-lime" aria-hidden="true" />
+          Watch
+        </p>
+        <h2 id="programme-video-heading" className="mt-4 text-balance font-serif text-[clamp(1.75rem,1.3rem+1.5vw,2.5rem)] font-extrabold leading-tight">
+          {video.heading}
+        </h2>
+        {video.description && <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/80 sm:text-lg">{video.description}</p>}
+        <div className="relative mt-10">
+          <div className="absolute -bottom-3 -right-3 -z-0 h-2/3 w-2/3 rounded-3xl bg-seda-lime sm:-bottom-4 sm:-right-4" aria-hidden="true" />
+          <AutoplayVideo
+            src={video.src}
+            poster={video.poster}
+            label={video.label}
+            className="relative aspect-video w-full rounded-3xl bg-black object-contain shadow-2xl ring-1 ring-white/15"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export interface ProgrammeCta {
   title: string;
   description: string;
@@ -33,11 +72,11 @@ type Img = NonNullable<ProgrammeSection["image"]>;
 
 /** SEDA's focus areas, for the area badge and the "explore other areas" strip. */
 const FOCUS_AREAS = [
-  { slug: "agriculture", title: "Agriculture", image: "/images/focus-areas/agriculture.jpg", blurb: "Agricultural livelihoods, food production and rural enterprise." },
-  { slug: "education", title: "Education", image: "/images/focus-areas/education.jpg", blurb: "Learners, teachers and skills development." },
-  { slug: "energy", title: "Energy", image: "/images/focus-areas/energy.jpg", blurb: "Renewable energy and community energy access." },
-  { slug: "health", title: "Health", image: "/images/focus-areas/health.jpg", blurb: "Community health, nutrition and access to care." },
-  { slug: "social-services", title: "Social Services", image: "/images/focus-areas/social-services.jpg", blurb: "Community participation, social support and inclusion." },
+  { slug: "agriculture", title: "Agriculture", image: "/images/hero/seda-community-meeting.jpg", blurb: "Agricultural livelihoods, food production and rural enterprise." },
+  { slug: "education", title: "Education", image: "/images/field/pupils-with-staff.jpg", blurb: "Learners, teachers and skills development." },
+  { slug: "energy", title: "Energy", image: "/images/field/site-assessment.jpg", blurb: "Renewable energy and community energy access." },
+  { slug: "health", title: "Health", image: "/images/field/health-mother-baby.jpg", blurb: "Community health, nutrition and access to care." },
+  { slug: "social-services", title: "Social Services", image: "/images/field/community-address.jpg", blurb: "Community participation, social support and inclusion." },
 ] as const;
 
 function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
@@ -241,6 +280,7 @@ export function ProgrammePage({
   backHref = "/our-work",
   backLabel = "All focus areas",
   heroImage,
+  video,
 }: {
   title: string;
   intro: string;
@@ -250,6 +290,8 @@ export function ProgrammePage({
   backLabel?: string;
   /** Hero photo; defaults to the first section photo. */
   heroImage?: { src: string; position?: string };
+  /** Optional video, shown after the first section. */
+  video?: ProgrammeVideo;
 }) {
   const slug = FOCUS_AREAS.find((a) => a.title === title)?.slug ?? null;
   const firstImage = sections.find((s) => s.image)?.image;
@@ -266,7 +308,9 @@ export function ProgrammePage({
         const n = i + 1;
         if (s.points?.length) return <PointsSection key={s.heading} s={s} n={n} />;
         const idx = split++;
-        return <SplitSection key={s.heading} s={s} n={n} flip={idx % 2 === 1} tinted={idx % 2 === 1} />;
+        const section = <SplitSection key={s.heading} s={s} n={n} flip={idx % 2 === 1} tinted={idx % 2 === 1} />;
+        if (i === 0 && video) return [section, <VideoSection key="programme-video" video={video} />];
+        return section;
       })}
 
       <ExploreAreas current={slug} />

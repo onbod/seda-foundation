@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 const IMAGES = [
   "/images/hero/africa-landscape.jpg",
-  "/images/hero/community-life.jpg",
+  "/images/field/school-distribution.jpg",
   "/images/hero/farming-community.jpg",
 ];
 

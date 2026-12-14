@@ -16,8 +16,8 @@ const PANELS: { src: string; alt: string; position: string; poly: Pt[] }[] = [
     poly: [[0, 0], [52.8, 0], [37.9, 45.2], [0, 52.7]],
   },
   {
-    src: "/images/development/youth-training.jpg",
-    alt: "Students working at desks in a classroom",
+    src: "/images/field/school-visit-pupils.jpg",
+    alt: "SEDA Foundation staff walking among pupils outside their school",
     position: "object-[70%_50%]",
     poly: [[54.4, 0], [100, 0], [100, 33.2], [39.5, 45.1]],
   },

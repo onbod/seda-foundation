@@ -1,6 +1,7 @@
 import { SITE_URL as BASE } from "@/lib/site";
 import { listItems } from "@/lib/editorial-data";
 import { hrefFor, type EditorialItem, type EditorialKind } from "@/lib/editorial";
+import { STATIC_NEWS } from "@/content/static-news";
 
 // Served as a route handler rather than app/sitemap.ts: Next's metadata-route
 // loader embeds the absolute file path in generated code, which breaks the
@@ -34,7 +35,8 @@ const MAX_PAGES = 40;
 
 function priority(path: string): string {
   if (path === "") return "1.0";
-  if (path.startsWith("/donate") || path === "/child-sponsorship") return "0.9";
+  if (path === "/about" || path.startsWith("/our-work")) return "0.9";
+  if (path.startsWith("/donate") || path === "/news") return "0.8";
   return "0.7";
 }
 
@@ -57,7 +59,9 @@ function entry(loc: string, lastmod: string, changefreq: string, prio: string) {
 
 export async function GET() {
   const now = new Date().toISOString();
-  const [news, stories] = await Promise.all([allPublished("news"), allPublished("stories")]);
+  const [cmsNews, stories] = await Promise.all([allPublished("news"), allPublished("stories")]);
+  // Until the CMS publishes news, the site shows content/news.json: list those.
+  const news = cmsNews.length ? cmsNews : STATIC_NEWS;
 
   const urls = [
     ...ROUTES.map((path) => entry(`${BASE}${path}`, now, "weekly", priority(path))),

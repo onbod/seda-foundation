@@ -9,9 +9,9 @@ import { ArrowRight } from "lucide-react";
 import type { ProgramDto } from "@dbc/types";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Focus Areas",
+  title: "Our Focus Areas: Agriculture, Education, Energy, Health and Social Services",
   description:
-    "SEDA's five focus areas: Agriculture, Education, Energy, Health and Social Services.",
+    "SEDA works across Sierra Leone in five focus areas: agriculture and food security, education, renewable energy, healthcare and social services.",
   path: "/our-work",
 });
 
@@ -50,11 +50,11 @@ const PROGRAM_INFO: Record<string, { title: string; summary: string; points: str
 
 /** Focus area photos used when the CMS has no image. */
 const FALLBACK_IMAGES: Record<string, { src: string; alt: string; position?: string }> = {
-  agriculture: { src: "/images/focus-areas/agriculture.jpg", alt: "Farmers and an extension worker talking together outdoors" },
-  education: { src: "/images/focus-areas/education.jpg", alt: "A teacher helping learners with their work in a classroom" },
-  energy: { src: "/images/focus-areas/energy.jpg", alt: "Solar panels installed beside homes in a village" },
-  health: { src: "/images/focus-areas/health.jpg", alt: "Mothers and young children waiting at a health clinic" },
-  "social-services": { src: "/images/focus-areas/social-services.jpg", alt: "A health worker caring for a mother and her baby" },
+  agriculture: { src: "/images/hero/seda-community-meeting.jpg", alt: "Community members and SEDA Foundation staff gathered behind a SEDA banner at a community meeting" },
+  education: { src: "/images/field/pupils-with-staff.jpg", alt: "Pupils in green school uniforms gathered with a SEDA Foundation staff member outside their school" },
+  energy: { src: "/images/field/site-assessment.jpg", alt: "SEDA Foundation staff walking a community site together" },
+  health: { src: "/images/field/health-mother-baby.jpg", alt: "SEDA Foundation team members in branded caps meeting a mother and her baby" },
+  "social-services": { src: "/images/field/community-address.jpg", alt: "A SEDA Foundation representative speaking to parents and pupils at a community gathering" },
 };
 
 const DEFAULT_PROGRAMS = [
@@ -93,7 +93,7 @@ export default async function OurWorkPage() {
       <PageHero
         title="Focus Areas"
         description="SEDA's five focus areas for sustainable social and economic development: Agriculture, Education, Energy, Health and Social Services."
-        image={{ src: "/images/hero/africa-landscape.jpg", position: "object-[50%_55%]" }}
+        image={{ src: "/images/field/team-group.jpg", position: "object-[50%_45%]" }}
       />
 
       <section className="bg-white py-20">

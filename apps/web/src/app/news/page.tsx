@@ -10,12 +10,12 @@ import { NewsCarousel } from "@/components/home/news-carousel";
 import { NewsCard, selectHomeNews, toSlide } from "@/components/home/news-section";
 import { CategoryIcon } from "@/components/home/news-category-icon";
 import { NewsletterForm } from "@/components/newsletter-form";
-import { DEMO_NEWS, SHOW_NEWS_DEMO } from "@/content/news-demo";
+import { STATIC_NEWS } from "@/content/static-news";
 
 export const metadata: Metadata = pageMetadata({
-  title: "News & Updates",
+  title: "News and Updates",
   description:
-    "News, announcements and updates from the Social and Economic Development for Africa Foundation (SEDA).",
+    "The latest news, announcements and community updates from the SEDA Foundation's development work in Sierra Leone.",
   path: "/news",
 });
 
@@ -33,15 +33,15 @@ type Data = {
   demo: boolean;
 };
 
-/** Local demo data (development only) filtered the way the API would. */
+/** Articles from content/news.json, filtered the way the API would. */
 function demoData(q: string | undefined, category: string | undefined, sort: string, page: number): Data {
-  let items = DEMO_NEWS;
+  let items = STATIC_NEWS;
   const term = q?.toLowerCase();
   if (term) items = items.filter((i) => `${i.title} ${i.summary ?? ""} ${plainText(i.body)}`.toLowerCase().includes(term));
   if (category) items = items.filter((i) => i.categorySlug === category);
   if (sort === "oldest") items = [...items].reverse();
   const seen = new Map<string, CategoryDto>();
-  for (const i of DEMO_NEWS) {
+  for (const i of STATIC_NEWS) {
     if (i.categorySlug && !seen.has(i.categorySlug)) {
       seen.set(i.categorySlug, { id: i.categorySlug, name: i.categoryName ?? i.categorySlug, slug: i.categorySlug } as CategoryDto);
     }
@@ -51,7 +51,7 @@ function demoData(q: string | undefined, category: string | undefined, sort: str
     total: items.length,
     totalPages: Math.ceil(items.length / PAGE_SIZE),
     failed: false,
-    featured: DEMO_NEWS.filter((i) => i.isFeatured),
+    featured: STATIC_NEWS.filter((i) => i.isFeatured),
     categories: [...seen.values()],
     demo: true,
   };
@@ -63,8 +63,8 @@ async function loadNews(q: string | undefined, category: string | undefined, sor
     front ? listItems("news", { featured: true, pageSize: 5 }) : null,
     listCategories("news"),
   ]);
-  // Development only: with no published news (or no backend running), preview demo articles.
-  if (SHOW_NEWS_DEMO && list.total === 0) {
+  // With no published news in the CMS (or no backend running), show content/news.json.
+  if (list.total === 0) {
     const probe = (q || category) && !list.failed ? await listItems("news", { pageSize: 1 }) : list;
     if (probe.total === 0) return demoData(q, category, sort, page);
   }
@@ -150,12 +150,6 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
 
       <section className="bg-[#F7F9F6] pb-20 pt-10 dark:bg-seda-ink sm:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {data.demo && (
-            <p className="mb-6 rounded-xl border border-dashed border-seda-green/50 bg-white px-4 py-3 text-sm text-stone-700 dark:bg-white/5">
-              <strong>Demo preview:</strong> these sample articles show only on your local development site until real news is published in the CMS.
-            </p>
-          )}
-
           {/* Category chips */}
           {data.categories.length > 0 && (
             <nav aria-label="News categories">

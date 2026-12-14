@@ -10,7 +10,7 @@ import { ImageCard, StoryFeature } from "@/components/editorial/previews";
 export const metadata: Metadata = pageMetadata({
   title: "Stories That Inspire Change",
   description:
-    "Discover the people, communities and experiences behind the work of the Social and Economic Development for Africa Foundation (SEDA).",
+    "Stories of the people and communities in Sierra Leone behind the work of the Social and Economic Development for Africa Foundation (SEDA).",
   path: "/stories",
 });
 
@@ -57,7 +57,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
       <PageHero
         title="Stories That Inspire Change"
         description="Discover the people, communities and experiences behind our work."
-        image={{ src: "/images/about/community-development.jpg", position: "object-[50%_40%]" }}
+        image={{ src: "/images/field/community-gathering.jpg", position: "object-[50%_40%]" }}
       />
 
       {categories.length > 0 && (list.total > 0 || category) && (

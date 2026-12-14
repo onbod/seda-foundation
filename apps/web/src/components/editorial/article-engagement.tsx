@@ -226,7 +226,7 @@ function CommentForm({ slug, demo }: { slug: string; demo: boolean }) {
           <p className="font-bold">Thank you for your comment.</p>
           <p className="mt-1 text-sm">
             {demo
-              ? "This is a demo article, so comments are not saved."
+              ? "Comments are not open on this article yet."
               : "It will appear here once our team has approved it."}
           </p>
           <button type="button" onClick={() => setSent(false)} className="mt-2 text-sm font-bold underline underline-offset-4">

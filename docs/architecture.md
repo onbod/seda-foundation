@@ -1,4 +1,4 @@
-# Dream Big for Children — Architecture
+# SEDA Foundation — Architecture
 
 ## Overview
 

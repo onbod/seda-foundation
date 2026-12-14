@@ -3,9 +3,9 @@ import { pageMetadata } from "@/lib/site";
 import { ProgrammePage } from "@/components/programme-page";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Social Services",
+  title: "Social Services and Community Development in Sierra Leone",
   description:
-    "Social Services is one of SEDA's five focus areas: community participation, social support and inclusion in local development.",
+    "SEDA empowers women, young people and vulnerable groups in Sierra Leone through social protection, community support and youth development.",
   path: "/our-work/social-services",
 });
 
@@ -18,11 +18,11 @@ export default function SocialServicesPage() {
     <ProgrammePage
       title="Social Services"
       intro="Strong, inclusive communities are the basis of lasting development. SEDA's focus is on community participation, social support and inclusion in local development."
-      heroImage={{ src: "/images/focus-areas/social-services.jpg", position: "object-[50%_50%]" }}
+      heroImage={{ src: "/images/field/community-gathering.jpg", position: "object-[50%_40%]" }}
       sections={[
         {
           heading: "Our focus",
-          image: { src: "/images/development/women-empowerment.jpg", alt: "Women and children seated together at a community gathering" },
+          image: { src: "/images/field/meeting-address.jpg", alt: "A SEDA Foundation representative addressing a community meeting" },
           body: (
             <>
               <p>
@@ -36,12 +36,12 @@ export default function SocialServicesPage() {
         },
         {
           heading: "Areas of attention",
-          image: { src: "/images/development/water-sanitation.jpg", alt: "A child drinking from a community water tap" },
+          image: { src: "/images/field/community-address.jpg", alt: "A SEDA Foundation representative speaking to parents and pupils at a community gathering" },
           points: ["Community participation", "Social support", "Inclusion and local development"],
         },
         {
           heading: "Our approach",
-          image: { src: "/images/focus-areas/health.jpg", alt: "Mothers and young children waiting at a health clinic" },
+          image: { src: "/images/field/team-outreach.jpg", alt: "SEDA Foundation team members talking with teachers during a school visit" },
           body: (
             <>
               <p>
@@ -58,7 +58,7 @@ export default function SocialServicesPage() {
         },
         {
           heading: "Working together",
-          image: { src: "/images/partnerships/workshop.jpg", alt: "A community gathering at a solar installation" },
+          image: { src: "/images/hero/seda-presentation.jpg", alt: "SEDA Foundation staff presenting branded shirts and caps to a community elder" },
           body: (
             <p>
               SEDA welcomes partnership and collaboration with organisations,

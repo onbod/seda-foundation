@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { ArrowRight, BookOpen, Heart, Play, HeartPulse, Sprout, UsersRound } from "lucide-react";
 
 /**
@@ -9,15 +10,15 @@ import { ArrowRight, BookOpen, Heart, Play, HeartPulse, Sprout, UsersRound } fro
  */
 const TILES = [
   {
-    src: "/images/focus-areas/agriculture.jpg",
-    alt: "Farmers working in a green field",
+    src: "/images/hero/seda-community-meeting.jpg",
+    alt: "Community members and SEDA Foundation staff gathered behind a SEDA banner at a community meeting",
     clip: "polygon(0 0, 53.5% 0, 51% 51%, 0 51%)",
     sizes: "(min-width: 1024px) 34vw, 55vw",
     priority: true,
   },
   {
-    src: "/images/focus-areas/education.jpg",
-    alt: "Children learning in a classroom",
+    src: "/images/field/school-visit-group.jpg",
+    alt: "SEDA Foundation staff with pupils in green school uniforms during a school visit",
     clip: "polygon(54.5% 0, 100% 0, 100% 48%, 52.1% 48%)",
     sizes: "(min-width: 1024px) 30vw, 50vw",
     priority: true,
@@ -30,13 +31,51 @@ const TILES = [
     priority: false,
   },
   {
-    src: "/images/focus-areas/health.jpg",
-    alt: "A health worker caring for a mother and children",
+    src: "/images/hero/seda-presentation.jpg",
+    alt: "SEDA Foundation staff presenting branded shirts and caps at a community meeting",
     clip: "polygon(52.2% 49.5%, 100% 49.5%, 100% 100%, 44.8% 100%)",
     sizes: "(min-width: 1024px) 34vw, 56vw",
     priority: false,
   },
 ];
+
+/**
+ * Slow zoom for images in the active slide. Zooms in over 5s; once the slide
+ * has faded out (700ms) it snaps back unseen, ready for its next turn.
+ */
+const HERO_ZOOM =
+  "transition-transform duration-0 delay-700 ease-out group-data-[zoom=in]/slide:scale-[1.08] group-data-[zoom=in]/slide:duration-[5000ms] group-data-[zoom=in]/slide:delay-0 motion-reduce:!scale-100 motion-reduce:!transition-none";
+
+const SLIDE_GRID =
+  "relative mx-auto grid w-full max-w-[90rem] flex-1 content-center items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-[13rem] lg:pt-8";
+
+/** Slides 2 and 3: SEDA's own photos, each with its own message. */
+const STORY_SLIDES = [
+  {
+    src: "/images/field/community-gathering.jpg",
+    alt: "Parents, carers and pupils gathered for a SEDA Foundation community meeting",
+    position: "object-center",
+    eyebrow: "Community first",
+    title: "Listening First.",
+    highlight: "Building Together.",
+    body: "Every programme begins in the community. We sit down with parents, pupils and local leaders so that what we build answers the needs they name.",
+    primary: { label: "Get Involved", href: "/get-involved" },
+    secondary: { label: "Our Approach", href: "/our-work" },
+  },
+  {
+    src: "/images/hero/seda-presentation.jpg",
+    alt: "SEDA Foundation staff presenting branded shirts and caps at a community meeting",
+    position: "object-[50%_30%]",
+    eyebrow: "Partnership",
+    title: "Hand in Hand",
+    highlight: "With Local Leaders.",
+    body: "Lasting change is built on trust. We work alongside elders, families and community leaders to bring education, empowerment and opportunity where they are needed most.",
+    primary: { label: "Partner With Us", href: "/get-involved" },
+    secondary: { label: "About SEDA", href: "/about" },
+  },
+];
+
+const SLIDE_LABELS = ["Empowering communities", "Listening first", "Hand in hand with local leaders"];
 
 /** Bounding box of each tile (left, top, width, height in %) so each image only covers its own area. */
 const BOXES = [
@@ -102,7 +141,8 @@ export function HomeHero() {
         <path d="M260 0C190 30 120 50 0 60h260z" fill="currentColor" />
       </svg>
 
-      <div className="relative mx-auto grid w-full max-w-[90rem] flex-1 content-center items-center gap-10 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-[13rem] lg:pt-8">
+      <HeroCarousel labels={SLIDE_LABELS}>
+        <div className={SLIDE_GRID}>
         <div className="lg:col-span-5">
           <h1 data-hero-item style={{ "--i": 0 } as React.CSSProperties} className="font-serif text-5xl font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-7xl">
             Empowering Communities.{" "}
@@ -134,13 +174,43 @@ export function HomeHero() {
                 style={{ clipPath: t.clip }}
               >
                 <div className="absolute" style={BOXES[i]}>
-                  <Image src={t.src} alt={t.alt} fill sizes={t.sizes} priority={t.priority} className="object-cover" />
+                  <Image src={t.src} alt={t.alt} fill sizes={t.sizes} priority={t.priority} className={`object-cover ${HERO_ZOOM}`} />
                 </div>
               </div>
             ))}
           </div>
         </div>
       </div>
+
+        {STORY_SLIDES.map((slide) => (
+          <div key={slide.src} className={SLIDE_GRID}>
+            <div className="lg:col-span-5">
+              <p className="inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em] text-[#147F47] dark:text-seda-lime">
+                <span className="h-1 w-8 rounded-full bg-seda-lime" aria-hidden="true" />
+                {slide.eyebrow}
+              </p>
+              <h2 className="mt-5 font-serif text-5xl font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-7xl">
+                {slide.title}{" "}
+                <span className="bg-[linear-gradient(transparent_62%,#8FEA20_62%,#8FEA20_90%,transparent_90%)] px-1 -mx-1 [box-decoration-break:clone] dark:bg-none dark:text-seda-lime">{slide.highlight}</span>
+              </h2>
+              <p className="mt-8 max-w-lg text-lg leading-relaxed text-stone-700 dark:text-white/90 sm:text-xl">{slide.body}</p>
+              <div className="mt-10 flex flex-wrap gap-4">
+                <Link href={slide.primary.href} className="btn btn-primary btn-lg">
+                  {slide.primary.label} <ArrowRight className="btn-arrow" aria-hidden="true" />
+                </Link>
+                <Link href={slide.secondary.href} className="btn btn-secondary btn-lg">
+                  {slide.secondary.label}
+                </Link>
+              </div>
+            </div>
+            <div className="lg:col-span-7">
+              <div className="relative aspect-[1045/655] w-full overflow-hidden rounded-2xl shadow-[0_24px_60px_-30px_rgba(6,59,43,0.45)]">
+                <Image src={slide.src} alt={slide.alt} fill sizes="(min-width: 1024px) 58vw, 100vw" className={`object-cover ${slide.position} ${HERO_ZOOM}`} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </HeroCarousel>
 
     </section>
     <div className="hidden h-[4.5rem] lg:block lg:motion-reduce:hidden" aria-hidden="true" />

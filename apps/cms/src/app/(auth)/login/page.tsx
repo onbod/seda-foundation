@@ -34,7 +34,7 @@ export default function LoginPage() {
             <Heart className="h-5 w-5" fill="currentColor" />
           </div>
           <h1 className="mt-4 font-serif text-2xl font-bold text-dbc-green-950">
-            Dream Big for Children
+            SEDA Foundation
           </h1>
           <p className="mt-1 text-sm text-stone-500">Admin sign in</p>
         </div>
