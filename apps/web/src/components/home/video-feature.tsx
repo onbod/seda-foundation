@@ -4,7 +4,7 @@ import { HOME_VIDEO } from "@/content/home-video";
 import { AutoplayVideo } from "@/components/autoplay-video";
 
 /**
- * Home page featured video: a large 16:9 player that plays (muted) when it
+ * Home page featured video: a large 16:9 player that plays when it
  * scrolls into view.
  * Configure it in content/home-video.ts.
  */

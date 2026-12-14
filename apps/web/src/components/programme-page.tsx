@@ -34,7 +34,7 @@ export interface ProgrammeVideo {
   label: string;
 }
 
-/** Large video player that plays (muted) when it scrolls into view. */
+/** Large video player that plays when it scrolls into view. */
 function VideoSection({ video }: { video: ProgrammeVideo }) {
   return (
     <section className="bg-seda-ink py-16 text-white sm:py-20" aria-labelledby="programme-video-heading">
