@@ -91,7 +91,7 @@ export default async function ContactPage() {
                 fill
                 priority
                 sizes="(min-width: 1024px) 480px, 100vw"
-                className="object-cover object-[55%_50%]"
+                className="kenburns object-cover object-[55%_50%]"
               />
             </div>
           </div>

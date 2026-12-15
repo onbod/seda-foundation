@@ -1,8 +1,12 @@
 import Image from "next/image";
 import { UserRound } from "lucide-react";
 import { MEMBERS } from "@/content/members";
+import { MemberProfileButton } from "./member-profile-dialog";
 
 const BOARD_PLACEHOLDERS = 4;
+/** Card widths: 2 per row on mobile, 4 on large screens, 5 on extra-large; a short last row is centred. */
+const CARD_WIDTH =
+  "w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.3125rem)] xl:w-[calc(20%-1.4rem)]";
 
 /**
  * Board member cards (portrait photo, name, role), shared by the About page
@@ -13,12 +17,12 @@ export function BoardGrid({ headingLevel = "h3" }: { headingLevel?: "h3" | "h4" 
   const H = headingLevel;
   return (
     <>
-      <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:gap-7">
+      <ul className="flex flex-wrap justify-center gap-4 sm:gap-6 lg:gap-7">
         {MEMBERS.length > 0
           ? MEMBERS.map((m) => (
               <li
                 key={m.name}
-                className="card-lift group overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,59,43,0.08)] ring-1 ring-stone-200/70"
+                className={`${CARD_WIDTH} card-lift group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_rgba(6,59,43,0.08)] ring-1 ring-stone-200/70`}
               >
                 <div className="relative aspect-[4/5] overflow-hidden bg-[#F7F9F6]">
                   {m.photo ? (
@@ -26,7 +30,7 @@ export function BoardGrid({ headingLevel = "h3" }: { headingLevel?: "h3" | "h4" 
                       src={m.photo}
                       alt={`Portrait of ${m.name}`}
                       fill
-                      sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 50vw"
+                      sizes="(min-width: 1280px) 240px, (min-width: 1024px) 25vw, 50vw"
                       className="object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     />
                   ) : (
@@ -38,15 +42,16 @@ export function BoardGrid({ headingLevel = "h3" }: { headingLevel?: "h3" | "h4" 
                     </span>
                   )}
                 </div>
-                <div className="px-4 py-5 text-center sm:px-6 sm:py-6">
+                <div className="flex flex-1 flex-col items-center px-4 py-5 text-center sm:px-6 sm:py-6 xl:px-4">
                   <H className="font-serif text-lg font-extrabold leading-snug text-stone-900 sm:text-xl">{m.name}</H>
                   <p className="mt-1.5 text-sm font-semibold text-seda-green sm:text-base">{m.role}</p>
-                  {m.bio && <p className="mt-3 text-sm leading-relaxed text-stone-700">{m.bio}</p>}
+                  {m.bio && <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-stone-700">{m.bio}</p>}
+                  <MemberProfileButton member={m} />
                 </div>
               </li>
             ))
           : Array.from({ length: BOARD_PLACEHOLDERS }, (_, i) => (
-              <li key={i} className="overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 bg-white">
+              <li key={i} className={`${CARD_WIDTH} overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 bg-white`}>
                 <div className="flex aspect-[4/5] items-center justify-center bg-[#F7F9F6] dark:bg-white/5">
                   <UserRound className="h-16 w-16 text-stone-400" strokeWidth={1.25} aria-hidden="true" />
                 </div>

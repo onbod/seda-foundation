@@ -3,7 +3,7 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const INTERVAL_MS = 4000;
+const INTERVAL_MS = 2000;
 
 /** Large green previous/next chevrons at the screen edges, no background. */
 const ARROW =
@@ -23,7 +23,7 @@ export function HeroCarousel({ children, labels }: { children: ReactNode; labels
   const [ready, setReady] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
-  // Wait for the splash screen so the first slide gets its full 4 seconds.
+  // Wait for the splash screen so the first slide gets its full time.
   useEffect(() => {
     const html = document.documentElement;
     if (html.hasAttribute("data-loaded")) return setReady(true);

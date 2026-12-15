@@ -613,6 +613,90 @@ html[data-loaded] #app-loader {
   to { transform: scaleX(1); }
 }
 
+/* ── Motion and effects ─────────────────────────────────────────────────
+ * All of it is skipped for visitors who prefer reduced motion.
+ *
+ * .kenburns      slow, continuous drift and zoom on a hero photo.
+ * .hero-parallax wrapper that moves its photo slower than the page scrolls,
+ *                inside a .hero-parallax-scope section (scroll-driven;
+ *                browsers without support just show it still).
+ * .img-zoom      container whose photo zooms gently on hover or focus.
+ * .float-slow    gentle up-and-down float (the Africa map collage).
+ * .btn-primary   a light sheen sweeps across on hover.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .kenburns {
+    animation: kenburns 22s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  @supports (animation-timeline: view()) {
+    .hero-parallax-scope { view-timeline-name: --hero; }
+    .hero-parallax {
+      animation: hero-parallax linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+
+  .float-slow {
+    animation: float-slow 6s ease-in-out infinite alternate;
+  }
+
+  .img-zoom img {
+    transition: transform 900ms var(--ease-out-soft), filter 600ms var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    .img-zoom:hover img,
+    .img-zoom:focus-within img {
+      transform: scale(1.06);
+      filter: saturate(1.08) brightness(1.03);
+    }
+  }
+
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+  .btn-primary:hover::after {
+    transform: translateX(120%);
+    transition: transform 750ms var(--ease-out-soft);
+  }
+
+  /* Scroll reveal for photos: a soft zoom-out as they come into view. */
+  .rv-img {
+    transition:
+      opacity 700ms var(--ease-out-soft) var(--rv-delay, 0ms),
+      transform 1100ms var(--ease-out-soft) var(--rv-delay, 0ms);
+  }
+  .rv-img:not(.rv-in) {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes kenburns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+@keyframes float-slow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -12px, 0); }
+}
+@keyframes hero-parallax {
+  to { transform: translate3d(0, 18%, 0); }
+}
+
 /* Card hover: a small lift with a soft shadow (used on cards without an image zoom of their own). */
 .card-lift {
   transition: transform 300ms var(--ease-out-soft), box-shadow 300ms var(--ease-out-soft);

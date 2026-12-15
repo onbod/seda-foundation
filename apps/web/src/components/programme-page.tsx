@@ -92,7 +92,7 @@ function SectionPhoto({ img, sizes, className = "" }: { img: Img; sizes: string;
   const portrait = orientationOf(img.src, img.orientation) === "portrait";
   return (
     <figure className={className}>
-      <div className={`relative overflow-hidden rounded-3xl bg-seda-ink shadow-[0_18px_40px_rgba(3,39,30,0.14)] ${portrait ? "aspect-[4/5]" : "aspect-[4/3]"}`}>
+      <div className={`img-zoom relative overflow-hidden rounded-3xl bg-seda-ink shadow-[0_18px_40px_rgba(3,39,30,0.14)] ${portrait ? "aspect-[4/5]" : "aspect-[4/3]"}`}>
         <Image src={img.src} alt={img.alt} fill sizes={sizes} className={`object-cover ${portrait ? "object-[50%_30%]" : "object-center"}`} />
       </div>
       <figcaption className="mt-3 text-sm leading-snug text-stone-600">{img.alt}</figcaption>
@@ -151,7 +151,7 @@ function PointsSection({ s, n }: { s: ProgrammeSection; n: number }) {
         </div>
         {s.image && (
           <figure className="lg:col-span-5 lg:self-center">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl ring-4 ring-seda-lime/30 lg:aspect-[5/4]">
+            <div className="img-zoom relative aspect-[4/3] overflow-hidden rounded-3xl ring-4 ring-seda-lime/30 lg:aspect-[5/4]">
               <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
             </div>
             <figcaption className="mt-3 text-sm leading-snug text-white/70">{s.image.alt}</figcaption>
@@ -216,7 +216,7 @@ function ProgrammeHero({
             {/* Lime block offset behind the photo */}
             <div className="absolute -bottom-4 -right-4 hidden h-2/3 w-2/3 rounded-3xl bg-seda-lime sm:block" aria-hidden="true" />
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-white/10">
-              <Image src={image.src} alt="" fill priority sizes="(min-width: 1024px) 620px, 100vw" className={`object-cover ${image.position ?? "object-center"}`} />
+              <Image src={image.src} alt="" fill priority sizes="(min-width: 1024px) 620px, 100vw" className={`kenburns object-cover ${image.position ?? "object-center"}`} />
             </div>
           </div>
         )}

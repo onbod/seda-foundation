@@ -181,7 +181,7 @@ export default function AboutPage() {
               </Link>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[16rem] sm:max-w-[20rem] md:max-w-[24rem] lg:col-span-5 lg:max-w-[28rem]">
+          <div className="float-slow mx-auto w-full max-w-[16rem] sm:max-w-[20rem] md:max-w-[24rem] lg:col-span-5 lg:max-w-[28rem]">
             <AfricaCollage priority />
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function AboutPage() {
           </p>
 
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-2">
-            <div className="relative col-span-2 aspect-[4/3] overflow-hidden rounded-2xl shadow-sm lg:col-span-6 lg:row-span-2 lg:aspect-auto lg:min-h-[26rem]">
+            <div className="img-zoom relative col-span-2 aspect-[4/3] overflow-hidden rounded-2xl shadow-sm lg:col-span-6 lg:row-span-2 lg:aspect-auto lg:min-h-[26rem]">
               <Image
                 src={GALLERY.feature.src}
                 alt={GALLERY.feature.alt}
@@ -216,7 +216,7 @@ export default function AboutPage() {
               />
             </div>
             {GALLERY.tiles.map((t) => (
-              <div key={t.src} className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm lg:col-span-3 lg:aspect-auto">
+              <div key={t.src} className="img-zoom relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm lg:col-span-3 lg:aspect-auto">
                 <Image src={t.src} alt={t.alt} fill sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 50vw" className={`object-cover ${t.position}`} />
               </div>
             ))}

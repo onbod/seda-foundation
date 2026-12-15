@@ -34,15 +34,18 @@ export function PageHero({
 
   if (image) {
     return (
-      <section className="relative isolate flex min-h-[30rem] items-end overflow-hidden bg-dbc-green-950 text-white sm:min-h-[34rem] lg:min-h-[40rem]">
-        <Image
-          src={image.src}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className={`-z-10 object-cover ${image.position ?? "object-center"}`}
-        />
+      <section className="hero-parallax-scope relative isolate flex min-h-[30rem] items-end overflow-hidden bg-dbc-green-950 text-white sm:min-h-[34rem] lg:min-h-[40rem]">
+        {/* Taller than the hero so the parallax never shows a gap at the top. */}
+        <div className="hero-parallax absolute inset-x-0 -top-[18%] bottom-0 -z-10 overflow-hidden">
+          <Image
+            src={image.src}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className={`kenburns object-cover ${image.position ?? "object-center"}`}
+          />
+        </div>
         {/* Scrim: keeps the headline readable over any photo. */}
         <div
           className="absolute inset-0 -z-10 bg-gradient-to-t from-dbc-green-950 via-dbc-green-950/70 to-dbc-green-950/20"
