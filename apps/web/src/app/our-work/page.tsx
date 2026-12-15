@@ -31,20 +31,34 @@ const PROGRAM_INFO: Record<string, { title: string; summary: string; points: str
   energy: {
     title: "Energy",
     href: "/our-work/energy",
-    summary: "Advancing renewable energy and community energy access as a foundation for development.",
+    summary: "Advocating for inclusive energy access and supporting community-led renewable energy initiatives to improve livelihoods and advance sustainable development.",
     points: ["Renewable energy", "Community energy access"],
   },
   health: {
     title: "Health",
     href: "/our-work/health",
-    summary: "Supporting community health, nutrition and access to care.",
-    points: ["Community health", "Nutrition", "Access to care"],
+    summary: "Promoting community health and well-being through public health education, disease prevention, nutrition programmes and community-based health initiatives, while facilitating access to essential healthcare services through partnerships with government institutions and accredited healthcare providers.",
+    points: [
+      "Public health education and disease prevention",
+      "Maternal, child health and nutrition support",
+      "Community health awareness and outreach",
+      "Water, sanitation and hygiene (WASH)",
+      "Mental health awareness and psychosocial support",
+      "Improved access to essential healthcare services",
+    ],
   },
   "social-services": {
     title: "Social Services",
     href: "/our-work/social-services",
-    summary: "Promoting community participation, social support and inclusion in local development.",
-    points: ["Community participation", "Social support", "Inclusion and local development"],
+    summary: "Promoting inclusive, community-led development by supporting vulnerable and disadvantaged populations, strengthening social protection initiatives and advancing equal opportunities, social inclusion and community participation.",
+    points: [
+      "Support for vulnerable and disadvantaged communities",
+      "Women, children and youth empowerment",
+      "Social protection and community-based support initiatives",
+      "Gender equality and social inclusion",
+      "Community participation and local development",
+      "Advocacy for equal rights and access to essential social services",
+    ],
   },
 };
 

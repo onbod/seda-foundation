@@ -16,8 +16,8 @@ export const metadata: Metadata = pageMetadata({
 export default function SocialServicesPage() {
   return (
     <ProgrammePage
-      title="Social Services"
-      intro="Strong, inclusive communities are the basis of lasting development. SEDA's focus is on community participation, social support and inclusion in local development."
+      title="Social Services and Community Development"
+      intro="Advancing inclusive and community-led development by empowering vulnerable and disadvantaged populations, promoting social protection, strengthening community support systems and facilitating equal opportunities, social inclusion and active participation in development processes."
       heroImage={{ src: "/images/field/community-gathering.jpg", position: "object-[50%_40%]" }}
       sections={[
         {
@@ -37,7 +37,14 @@ export default function SocialServicesPage() {
         {
           heading: "Areas of attention",
           image: { src: "/images/field/community-address.jpg", alt: "A SEDA Foundation representative speaking to parents and pupils at a community gathering" },
-          points: ["Community participation", "Social support", "Inclusion and local development"],
+          points: [
+            "Support and empowerment of vulnerable and disadvantaged communities",
+            "Women, children and youth development",
+            "Social protection and community-based support programmes",
+            "Gender equality, human rights and social inclusion",
+            "Community mobilisation, participation and empowerment",
+            "Advocacy for equal opportunities and access to essential social services",
+          ],
         },
         {
           heading: "Our approach",

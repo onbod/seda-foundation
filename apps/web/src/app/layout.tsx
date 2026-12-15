@@ -89,7 +89,7 @@ const organizationLd = {
       logo: { "@type": "ImageObject", url: `${SITE_URL}${LOGO_SRC}` },
       image: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
       description: DEFAULT_DESCRIPTION,
-      foundingDate: "2017",
+      foundingDate: "2016",
       email: CONTACT_EMAIL,
       telephone: CONTACT_PHONE,
       address: {

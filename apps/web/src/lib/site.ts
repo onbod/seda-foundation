@@ -6,7 +6,7 @@ export const SITE_NAME = "Social and Economic Development for Africa Foundation"
 export const SITE_SHORT_NAME = "SEDA";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sedaafricafoundation.org";
 export const DEFAULT_DESCRIPTION =
-  "SEDA Foundation is a non-profit NGO in Freetown, Sierra Leone, working since 2017 in agriculture, education, renewable energy, healthcare and social services.";
+  "SEDA Foundation is a non-profit NGO in Freetown, Sierra Leone, working since 2016 in agriculture, education, renewable energy, healthcare and social services.";
 /** Default page title: the name people search for, plus what and where. */
 export const DEFAULT_TITLE = "SEDA Foundation | NGO in Sierra Leone: Social and Economic Development for Africa";
 /** Search terms for the site (used in metadata and structured data). */

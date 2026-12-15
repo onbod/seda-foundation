@@ -73,7 +73,7 @@ export const MEMBERS: Member[] = [
       ],
     },
   },
-  { name: "Yusmeli Gonzalez", role: "Board Member", photo: "/images/members/yusmeli-gonzalez-2026.jpg" },
+  { name: "Dr Yusmelis Gonzalez", role: "Board Member", photo: "/images/members/yusmeli-gonzalez-2026.jpg" },
   {
     name: "Michele Maria Valenti",
     role: "Board Member",

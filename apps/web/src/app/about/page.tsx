@@ -26,9 +26,9 @@ import { AfricaCollage } from "@/components/africa-collage";
 import { BoardGrid } from "@/components/board-members";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About SEDA: NGO in Sierra Leone since 2017",
+  title: "About SEDA: NGO in Sierra Leone since 2016",
   description:
-    "SEDA (Social and Economic Development for Africa) is a non-profit NGO in Freetown advancing sustainable development in Sierra Leone and Africa since 2017.",
+    "SEDA (Social and Economic Development for Africa) is a non-profit NGO in Freetown advancing sustainable development in Sierra Leone and Africa since 2016.",
   path: "/about",
 });
 
@@ -85,23 +85,23 @@ const AREAS = [
   },
   {
     icon: HeartPulse,
-    title: "Health and Well-being",
-    body: "Supporting community healthcare, disease prevention, maternal and child health, health education, nutrition, sanitation and improved access to essential healthcare services.",
+    title: "Health, Public Health and Community Well-being",
+    body: "Promoting community health and well-being through public health awareness, disease prevention, health education, nutrition programmes, maternal and child health support, sanitation, hygiene and community-based health initiatives. Facilitating access to essential healthcare services through partnerships with government health departments, public health institutions and accredited healthcare providers, with particular focus on vulnerable and underserved communities.",
   },
   {
     icon: Sun,
     title: "Energy and Renewable Solutions",
-    body: "Promoting access to affordable, reliable and sustainable energy through renewable energy solutions, solar power, rural electrification, clean cooking and energy-efficient technologies.",
+    body: "Facilitating access, promoting energy equity, supporting community-led energy initiatives and improving energy access through renewable energy solutions, solar power, rural electrification, clean cooking and energy-efficient technologies.",
   },
   {
     icon: Users,
     title: "Social Services and Community Development",
-    body: "Empowering women, young people and vulnerable populations through social protection, community support, youth development, gender equality and improved access to essential services.",
+    body: "Supporting and empowering vulnerable communities, including women, children, young people and disadvantaged populations, through inclusive social protection programmes, community-based support initiatives, youth development, gender equality and improved access to essential services. Promoting social inclusion, equal opportunities, community participation and improved living conditions for all.",
   },
   {
     icon: Building2,
-    title: "Infrastructure and Institutional Development",
-    body: "Supporting community infrastructure, institutional strengthening, capacity building and development initiatives that improve public services and local economic opportunities.",
+    title: "Community-Led Development and Institutional Capacity",
+    body: "Promoting community-led infrastructure development and institutional strengthening through partnerships, capacity building and collaborative development initiatives. Supporting communities and local institutions in identifying development priorities, mobilising resources and advancing sustainable infrastructure projects that improve access to essential services, strengthen local governance and create opportunities for socio-economic development.",
   },
 ];
 
@@ -157,11 +157,12 @@ export default function AboutPage() {
             </p>
             <div className="mt-5 max-w-xl space-y-4 text-lg leading-relaxed text-white/85">
               <p>
-                Social and Economic Development for Africa (SEDA) is a non-governmental, non-profit organisation
-                committed to advancing sustainable social and economic development in Sierra Leone and across Africa.
+                The SEDA Foundation is a non-governmental organisation (NGO) established in 2016 to support vulnerable
+                communities. It exists to give back to these communities, creating sustainable development and adding
+                lasting value to society as a whole.
               </p>
               <p>
-                Established in 2017, SEDA works to improve livelihoods, expand opportunities and strengthen communities
+                SEDA works to improve livelihoods, expand opportunities and strengthen communities
                 through strategic interventions in agriculture, education, healthcare, renewable energy, infrastructure
                 and essential social services.
               </p>
@@ -297,6 +298,64 @@ export default function AboutPage() {
               <p className="mt-3 text-base leading-relaxed text-seda-deep/85">{MISSION}</p>
             </article>
           </div>
+        </div>
+      </section>
+
+      {/* ─── D2. Our Founder and Our Leadership ─────────────────────────── */}
+      <section id="founder-leadership" className="bg-white pb-16 sm:pb-20" aria-labelledby="founder-heading">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8">
+          {[
+            {
+              id: "founder-heading",
+              heading: "Our Founder",
+              photo: "/images/members/alhaji-sesay-2026.jpg",
+              alt: "Alhaji Abu Sesay, Chairman and founder of the SEDA Foundation",
+              name: "Alhaji Abu Sesay",
+              role: "Chairman and Founder",
+              paragraphs: [
+                "The Foundation was founded by its Chairman, Alhaji Abu Sesay, a respected black entrepreneur and established businessman in Sierra Leone. Raised in a vulnerable community himself, he credits the role models in his family with instilling in him the values of community, family and social responsibility.",
+                "Alhaji Sesay, who hails from Magburaka, has long been a strong advocate for the development of his home region. Through his business interests and his personal involvement, he has contributed to many community-based projects. For the past ten years he has campaigned for an integrated development project combining a school, agriculture and energy to serve the people of Magburaka.",
+              ],
+            },
+            {
+              id: "leadership-heading",
+              heading: "Our Leadership",
+              photo: "/images/members/yusmeli-gonzalez-2026.jpg",
+              alt: "Dr Yusmelis Gonzalez, head of the SEDA Foundation",
+              name: "Dr Yusmelis Gonzalez",
+              role: "Head of the Foundation",
+              paragraphs: [
+                "The Foundation is headed by Dr Yusmelis Gonzalez, Alhaji Sesay's partner. Dr Gonzalez has a special interest in community health and education. Her experience with vulnerable communities in other African countries and in Latin America enables her to direct funding strategically towards projects that deliver a measurable impact where they are based.",
+                "She is also committed to eradicating illiteracy and widening access to basic education. Her firm belief that knowledge is the key not only to individual success but to the wider development of communities is reflected in the Foundation's funding of tertiary education bursaries.",
+              ],
+            },
+          ].map((p) => (
+            <article
+              key={p.id}
+              aria-labelledby={p.id}
+              className="rounded-2xl bg-[#F7F9F6] p-6 ring-1 ring-stone-200/70 sm:p-8"
+            >
+              <SectionHeading id={p.id}>{p.heading}</SectionHeading>
+              <div className="mt-6 flex items-center gap-4">
+                <Image
+                  src={p.photo}
+                  alt={p.alt}
+                  width={128}
+                  height={128}
+                  className="h-24 w-24 shrink-0 rounded-full sm:h-32 sm:w-32 object-cover object-top ring-2 ring-seda-lime"
+                />
+                <div>
+                  <p className="font-serif text-lg font-extrabold text-stone-900">{p.name}</p>
+                  <p className="text-sm font-semibold text-seda-green">{p.role}</p>
+                </div>
+              </div>
+              <div className="mt-5 space-y-4 text-base leading-relaxed text-stone-700 sm:text-lg sm:leading-relaxed">
+                {p.paragraphs.map((t) => (
+                  <p key={t.slice(0, 24)}>{t}</p>
+                ))}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
