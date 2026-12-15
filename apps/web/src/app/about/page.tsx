@@ -259,7 +259,7 @@ export default function AboutPage() {
             <SectionHeading id="who-heading">Who We Are</SectionHeading>
             <div className="mt-6 space-y-4 text-base leading-relaxed text-stone-700 sm:text-lg sm:leading-relaxed">
               <p>
-                SEDA is a Sierra Leone-registered development organisation with a vision of a more prosperous, inclusive
+                SEDA is a Sierra Leone-registered non-governmental organisation with a vision of a more prosperous, inclusive
                 and sustainable Africa.
               </p>
               <p>
@@ -308,7 +308,7 @@ export default function AboutPage() {
             <p>
               Through partnerships, community engagement and sustainable development initiatives, we seek to address
               pressing social and economic challenges while creating opportunities for individuals and communities to
-              achieve lasting progress.
+              achieve long-term sustainable impact.
             </p>
             <p>SEDA focuses on six interconnected development areas:</p>
           </div>

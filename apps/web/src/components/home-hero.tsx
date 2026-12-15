@@ -156,7 +156,7 @@ const STORY_SLIDES = [
     position: "object-[50%_55%]",
     eyebrow: "Women's empowerment",
     title: "Strong Women.",
-    highlight: "Strong Communities.",
+    highlight: "Strong Community.",
     body: "When women have a voice and the means to act, whole communities move forward. We bring women together to learn, plan and lead.",
     primary: { label: "Our Work", href: "/our-work" },
     secondary: { label: "Partner With Us", href: "/get-involved" },
@@ -186,7 +186,7 @@ const STORY_SLIDES = [
 ];
 
 const SLIDE_LABELS = [
-  "Empowering communities",
+  "Empowering community",
   "Listening first",
   "Hand in hand with local leaders",
   "Learning today, leading tomorrow",
@@ -196,7 +196,7 @@ const SLIDE_LABELS = [
   "Every child deserves a chance",
   "Opening books, opening doors",
   "Nourishing families",
-  "Strong women, strong communities",
+  "Strong women, strong community",
   "Delivering on our promise",
   "One team, one mission",
 ];
@@ -268,8 +268,8 @@ export function HomeHero() {
       <HeroCarousel labels={SLIDE_LABELS}>
         <div className={SLIDE_GRID}>
         <div className="lg:col-span-5">
-          <h1 data-hero-item style={{ "--i": 0 } as React.CSSProperties} className="font-serif text-5xl font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-7xl">
-            Empowering Communities.{" "}
+          <h1 data-hero-item style={{ "--i": 0 } as React.CSSProperties} className="font-serif text-5xl font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-[3.75rem] 2xl:text-7xl">
+            Empowering Community.{" "}
             <span className="bg-[linear-gradient(transparent_62%,#8FEA20_62%,#8FEA20_90%,transparent_90%)] px-1 -mx-1 [box-decoration-break:clone] dark:bg-none dark:text-seda-lime">Transforming</span> Lives.
           </h1>
           <svg data-hero-item style={{ "--i": 1 } as React.CSSProperties} className="mt-5 h-3 w-56 text-seda-lime" viewBox="0 0 220 12" fill="none" aria-hidden="true">
@@ -313,7 +313,7 @@ export function HomeHero() {
                 <span className="h-1 w-8 rounded-full bg-seda-lime" aria-hidden="true" />
                 {slide.eyebrow}
               </p>
-              <h2 className="mt-5 font-serif text-5xl font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-7xl">
+              <h2 className="mt-5 font-serif text-5xl font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-[3.75rem] 2xl:text-7xl">
                 {slide.title}{" "}
                 <span className="bg-[linear-gradient(transparent_62%,#8FEA20_62%,#8FEA20_90%,transparent_90%)] px-1 -mx-1 [box-decoration-break:clone] dark:bg-none dark:text-seda-lime">{slide.highlight}</span>
               </h2>
