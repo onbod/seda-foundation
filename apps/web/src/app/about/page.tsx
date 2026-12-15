@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ExpandableText } from "@/components/expandable-text";
 import {
   ArrowRight,
   Award,
@@ -381,7 +382,7 @@ export default function AboutPage() {
                   </span>
                 </div>
                 <h3 className="mt-4 text-lg font-bold leading-snug text-stone-900">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-700">{body}</p>
+                <ExpandableText text={body} className="mt-2 text-sm leading-relaxed text-stone-700" />
               </li>
             ))}
           </ol>
