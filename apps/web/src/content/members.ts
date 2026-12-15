@@ -74,7 +74,64 @@ export const MEMBERS: Member[] = [
     },
   },
   { name: "Yusmeli Gonzalez", role: "Board Member", photo: "/images/members/yusmeli-gonzalez-2026.jpg" },
-  { name: "Michele Maria Valenti", role: "Board Member", photo: "/images/members/michele-maria-valenti.jpg" },
+  {
+    name: "Michele Maria Valenti",
+    role: "Board Member",
+    photo: "/images/members/michele-maria-valenti.jpg",
+    bio: "European-African diplomat, Special Envoy and philanthropist working on Africa–Europe relations.",
+    profile: {
+      tagline: "Known as L'Architecte d'Afrique and L'Homme des Présidents.",
+      sections: [
+        {
+          paragraphs: [
+            "Ambassador Michele Maria Valenti is a prominent figure in Sierra Leone and West Africa as a European-African diplomat, Special Envoy and philanthropist working on Africa–Europe relations.",
+            "In the complex geopolitical landscape of modern Africa, where global powers and emerging actors vie for influence, few figures have shaped the continent's future with the same discretion and effectiveness. Known as L'Architecte d'Afrique or L'Homme des Présidents, Valenti is a critical reference point for African political leaders navigating the web of international dynamics. Despite his low public profile, his influence behind the scenes remains crucial in negotiations that affect Africa's stability and growth.",
+          ],
+        },
+        {
+          kicker: "The approach",
+          title: "Autonomy, integration and sustainable development",
+          paragraphs: [
+            "Africa's growing prominence has attracted the attention of the United States, China, the European Union and Russia, all seeking strategic partnerships, natural resources and control over critical infrastructure. The challenge for Africa is to keep its political and economic autonomy while engaging with these powers.",
+            "Valenti has worked tirelessly to help African leaders avoid the pitfalls of economic neocolonialism and financial dependency. His approach rests on three pillars:",
+            "Autonomy in decision-making: advisory support for African nations to negotiate fair deals with global powers.",
+            "Regional integration: agreements between African nations that strengthen intra-African trade and cooperation.",
+            "Sustainable development: long-term growth projects that foster independence without exploitation.",
+          ],
+        },
+        {
+          kicker: "Behind the scenes",
+          title: "A trusted mediator",
+          paragraphs: [
+            "What sets Valenti apart is his ability to engage with all African leaders, whether in government or in opposition. Over the years he has built an extensive network that lets him mediate between differing political and strategic visions, often behind the scenes.",
+            "His work has helped broker trade agreements between African states and global powers, ease diplomatic tensions between neighbouring countries and bring partners together on critical infrastructure. Although rarely cited in official statements, those in Africa's political circles understand that his involvement signifies balance, stability and long-term foresight.",
+          ],
+        },
+        {
+          kicker: "Long-term strategy",
+          title: "Building a self-sufficient Africa",
+          paragraphs: [
+            "African governments often face decisions that shape their economic and political futures: choosing investments, negotiating with major powers and building infrastructure without compromising sovereignty. Valenti has guided countries towards infrastructure financing on favourable terms, international cooperation agreements that respect local needs and priorities, and dialogue platforms where African states and global partners can engage constructively.",
+            "His goal is clear: a self-sufficient, resilient Africa that leads its own development, free of external aid that carries hidden agendas.",
+          ],
+        },
+        {
+          kicker: "Stability and security",
+          title: "Economic diplomacy as prevention",
+          paragraphs: [
+            "Valenti recognises that development cannot flourish in unstable environments. He has facilitated collaboration between African governments and international organisations on managing strategic resources in unstable regions, preventing economic crises that can trigger internal conflict, and putting in place development policies that ease social tensions.",
+            "Although he has never publicly engaged in defence or intelligence matters, his work in fostering stability has been pivotal where economic diplomacy serves as a safeguard against conflict.",
+          ],
+        },
+        {
+          kicker: "Looking ahead",
+          paragraphs: [
+            "His discreet yet highly effective approach has made him one of the most influential figures in African geopolitics. As Africa's future is forged in the choices made today, Michele Maria Valenti remains a key architect of that future, working towards a continent of sovereignty, growth and stability.",
+          ],
+        },
+      ],
+    },
+  },
   {
     name: "Oliviero Armezzani",
     role: "Board Member",
