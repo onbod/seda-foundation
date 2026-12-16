@@ -37,14 +37,23 @@ async function bootstrap() {
   // With Vercel Blob the files have their own public URLs, and the function
   // filesystem is read-only, so skip creating and serving the folder.
   if (!useBlobStorage()) {
-    mkdirSync(uploadDir(), { recursive: true });
-    app.useStaticAssets(uploadDir(), {
-      prefix: UPLOAD_ROUTE,
-      index: false,
-      dotfiles: "deny",
-      immutable: true,
-      maxAge: "365d",
-    });
+    try {
+      mkdirSync(uploadDir(), { recursive: true });
+      app.useStaticAssets(uploadDir(), {
+        prefix: UPLOAD_ROUTE,
+        index: false,
+        dotfiles: "deny",
+        immutable: true,
+        maxAge: "365d",
+      });
+    } catch (err) {
+      // A read-only filesystem (e.g. Vercel without Blob storage connected) must not
+      // take the whole API down: only image uploads are unavailable until storage is set up.
+      console.warn(
+        `Uploads folder unavailable (${(err as Error).message}). ` +
+          "Image uploads won't work until BLOB_READ_WRITE_TOKEN (Vercel Blob) is set.",
+      );
+    }
   }
 
   app.setGlobalPrefix("api/v1");
