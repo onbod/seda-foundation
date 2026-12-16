@@ -77,7 +77,7 @@ export async function getCmsHeroSlides(): Promise<HeroSlide[] | null> {
     alt: s.alt,
     objectPosition: s.imagePosition || undefined,
     eyebrow: s.eyebrow || undefined,
-    title: s.title,
+    title: s.title || undefined,
     highlight: s.highlight || undefined,
     body: s.body || undefined,
     primary: link(s.primaryLabel, s.primaryHref),

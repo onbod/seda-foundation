@@ -141,7 +141,8 @@ async function seedHero(db: Db) {
       imagePosition: s.objectPosition ?? cssPosition(s.position),
       alt: s.alt,
       eyebrow: s.eyebrow ?? null,
-      title: s.title ?? s.alt.slice(0, 200),
+      // Some slides deliberately have no heading; the column is required, so store "".
+      title: s.title ?? "",
       highlight: s.highlight ?? null,
       body: s.body ?? null,
       primaryLabel: s.primary?.label ?? null,
