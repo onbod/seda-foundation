@@ -73,7 +73,41 @@ export const MEMBERS: Member[] = [
       ],
     },
   },
-  { name: "Dr Yusmelis Gonzalez", role: "Board Member", photo: "/images/members/yusmeli-gonzalez-2026.jpg" },
+  {
+    name: "Dr Yusmelis Gonzalez",
+    role: "Board Member",
+    photo: "/images/members/yusmelis-gonzalez-profile.jpg",
+    bio: "Italian businesswoman, international investment strategist and philanthropist.",
+    profile: {
+      tagline: "Business leader and humanitarian committed to children, women and families in Sierra Leone.",
+      sections: [
+        {
+          paragraphs: [
+            "Yusmelis Gonzalez is an Italian businesswoman, international investment strategist and philanthropist.",
+            "Madam Yusmelis Gonzalez is a Milan- and London-based professional with experience in renewable energy, real estate and international investment.",
+          ],
+        },
+        {
+          kicker: "Business",
+          title: "Investment and enterprise",
+          paragraphs: [
+            "She has served as Chief International Development Officer and is presently the owner of YGA Investment Group Holdings, based in London, UK.",
+            "Yusmelis Gonzalez is the proactive CEO of SocolDex Limited and YGA Investment Group, operating in Sierra Leone since 2016.",
+          ],
+        },
+        {
+          kicker: "Humanitarian work",
+          title: "Children, mothers and families",
+          paragraphs: [
+            "Madam Gonzalez is known for her commitment to humanitarian service through her support for vulnerable children, lactating mothers and families across Sierra Leone.",
+            "Her role in the fight against COVID-19 in Sierra Leone has been widely noted in the Sierra Leonean media.",
+            "In 2025, her efforts to combat the devastating effects of kush abuse among young people have been of great importance.",
+            "Her love for children and women in Africa makes her unique in the non-governmental organisation sector in Sierra Leone and across Africa.",
+          ],
+        },
+      ],
+    },
+  },
   {
     name: "Michele Maria Valenti",
     role: "Board Member",
