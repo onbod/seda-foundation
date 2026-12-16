@@ -30,6 +30,8 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
+  // Vercel Services can't deploy Edge functions; run on Node.js (stable since Next.js 15.5).
+  runtime: "nodejs",
   // Every page, not Next's own files or the bundled images and icons.
   matcher: ["/((?!_next/|brand/|favicon|icon|apple-icon|.*\\.(?:png|jpg|jpeg|svg|webp|ico)$).*)"],
 };
