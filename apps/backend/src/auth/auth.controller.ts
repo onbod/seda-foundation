@@ -38,7 +38,11 @@ export class AuthController {
       secure: isProd,
       sameSite: "lax",
       path: "/",
-      maxAge: 15 * 60 * 1000, // Express takes milliseconds
+      // The token inside still expires after 15 minutes (JWT exp) and is renewed
+      // with the refresh cookie. The cookie itself lives as long as the session, so
+      // the CMS can tell on a page load that someone is signed in, instead of
+      // bouncing every reload after 15 minutes through the login page.
+      maxAge: 7 * 24 * 60 * 60 * 1000, // Express takes milliseconds
     });
     reply.cookie(REFRESH_COOKIE, refreshToken, {
       httpOnly: true,
