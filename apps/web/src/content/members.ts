@@ -200,7 +200,7 @@ export const MEMBERS: Member[] = [
   {
     name: "Mandla Reginald Gama",
     role: "Board Member",
-    photo: "/images/members/mandla-gama-profile.jpg",
+    photo: "/images/members/mandla-gama-portrait.jpg",
     bio: "More than 25 years in human capital, business development, project management and law, across South Africa and Africa.",
     profile: {
       tagline: "LLB (UNISA), B-Tech in Human Resources Management, SAP Certified HR Solution Consultant.",
