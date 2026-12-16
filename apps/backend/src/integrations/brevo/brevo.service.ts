@@ -10,6 +10,12 @@ export interface SendEmailInput {
   replyTo?: string;
 }
 
+/**
+ * The parts of fetch's Response used here. Declared locally because some build
+ * type-checkers (e.g. Vercel's) don't resolve the global Response type fully.
+ */
+type FetchResult = { ok: boolean; status: number; text(): Promise<string> };
+
 @Injectable()
 export class BrevoService {
   private readonly logger = new Logger(BrevoService.name);
@@ -33,7 +39,7 @@ export class BrevoService {
       return false;
     }
     try {
-      const res = await fetch(`${BREVO_API}/smtp/email`, {
+      const res: FetchResult = await fetch(`${BREVO_API}/smtp/email`, {
         method: "POST",
         headers: {
           "api-key": this.apiKey,
@@ -71,7 +77,7 @@ export class BrevoService {
       return false;
     }
     try {
-      const res = await fetch(`${BREVO_API}/contacts`, {
+      const res: FetchResult = await fetch(`${BREVO_API}/contacts`, {
         method: "POST",
         headers: {
           "api-key": this.apiKey,
