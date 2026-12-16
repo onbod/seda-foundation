@@ -4,15 +4,17 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  FileText, Newspaper, UsersRound, Mail, ChevronRight, ArrowUp, Calendar, Eye, Users, Clock,
-  BarChart3, FilePlus2, ImagePlus, UserPlus, PenSquare, Trash2, Upload, Settings, Sprout,
-  GraduationCap, Zap, HeartHandshake, HandCoins, Activity, RefreshCw, type LucideIcon,
+  FileText, Newspaper, UsersRound, Mail, ChevronRight, ArrowUp, Calendar, BarChart3, ImagePlus, UserPlus,
+  PenSquare, Trash2, Upload, Settings, Sprout, GraduationCap, Zap, HeartHandshake, HandCoins, HandHeart,
+  Activity, RefreshCw, type LucideIcon,
 } from "lucide-react";
 import { dashboardApi, type ActivityItem, type DashboardStats } from "@/lib/admin-api";
 import { useAdminUser } from "@/components/admin/shell";
 import { BrandLoader, SIGNED_IN_FLAG } from "@/components/admin/brand-loader";
 import { getDemoUser } from "@/lib/demo";
 import { FOCUS_AREAS, canOpen } from "@/lib/site";
+import { DashboardAnalytics } from "@/components/admin/dashboard-analytics";
+import { DashboardInbox } from "@/components/admin/dashboard-inbox";
 
 const card = "rounded-2xl border border-seda-grey bg-white shadow-[0_1px_3px_rgba(3,39,30,0.06)]";
 
@@ -97,10 +99,14 @@ function timeAgo(iso: string) {
 // ─── Quick actions ──────────────────────────────────────────────────────────
 
 const QUICK_ACTIONS = [
-  { href: "/news/new", label: "Publish News", icon: Newspaper, tone: "bg-sky-50 text-sky-600" },
-  { href: "/hero-slides/new", label: "Add Hero Slide", icon: FilePlus2, tone: "bg-emerald-50 text-seda-green" },
-  { href: "/media", label: "Upload Media", icon: ImagePlus, tone: "bg-violet-50 text-violet-600" },
-  { href: "/board-members/new", label: "Add Team Member", icon: UserPlus, tone: "bg-amber-50 text-amber-600" },
+  { href: "/news/new", label: "Add News", hint: "Write and publish an article", icon: Newspaper, tone: "bg-sky-50 text-sky-600" },
+  { href: "/users?new=1", label: "Add Administrator", hint: "Give someone CMS access", icon: UserPlus, tone: "bg-violet-50 text-violet-600" },
+  { href: "/gallery?tab=upload", label: "Upload to Gallery", hint: "Add photos to an album", icon: ImagePlus, tone: "bg-emerald-50 text-seda-green" },
+  { href: "/board-members/new", label: "Add Board Member", hint: "Profile, photo and role", icon: UsersRound, tone: "bg-amber-50 text-amber-600" },
+  { href: "/contact", label: "Messages", hint: "Read and reply to the website inbox", icon: Mail, tone: "bg-sky-50 text-sky-600" },
+  { href: "/donations", label: "Donations", hint: "Enquiries and payment details", icon: HandCoins, tone: "bg-emerald-50 text-seda-green" },
+  { href: "/pledges?new=1", label: "Record Pledge", hint: "Add a pledge of support", icon: HandHeart, tone: "bg-rose-50 text-rose-600" },
+  { href: "/analytics", label: "Analytics", hint: "Reports and full statistics", icon: BarChart3, tone: "bg-violet-50 text-violet-600" },
 ];
 
 const FOCUS_ICON: Record<string, LucideIcon> = {
@@ -136,7 +142,6 @@ export default function DashboardPage() {
     } catch {}
   }, [loaded]);
   const [today, setToday] = useState("");
-  const [range, setRange] = useState("30");
 
   const load = useCallback(() => {
     if (getDemoUser()) {
@@ -237,55 +242,31 @@ export default function DashboardPage() {
         )}
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)]">
-        {/* Website analytics */}
-        <section className={`${card} p-5 sm:p-6`} aria-labelledby="analytics-title">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="analytics-title" className="font-serif text-xl font-bold text-seda-forest">Website Overview</h2>
-            <label className="sr-only" htmlFor="range">Date range</label>
-            <select
-              id="range"
-              value={range}
-              onChange={(e) => setRange(e.target.value)}
-              disabled
-              title="Available once website analytics is connected"
-              className="rounded-xl border border-seda-grey bg-white px-3 py-2 text-sm text-seda-dark disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <option value="7">Last 7 Days</option>
-              <option value="30">Last 30 Days</option>
-              <option value="90">Last 90 Days</option>
-              <option value="custom">Custom Range</option>
-            </select>
-          </div>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-3 sm:divide-x sm:divide-seda-grey">
-            {[
-              { icon: Eye, label: "Page Views" },
-              { icon: Users, label: "Unique Visitors" },
-              { icon: Clock, label: "Avg. Visit Duration" },
-            ].map((m) => (
-              <div key={m.label} className="flex items-center gap-4 sm:pl-4 sm:first:pl-0">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-seda-green">
-                  <m.icon className="h-6 w-6" strokeWidth={1.75} />
+      {/* Quick actions: straight to the everyday tasks this role can do */}
+      <section className={`${card} p-5 sm:p-6`} aria-labelledby="quick-title">
+        <h2 id="quick-title" className="font-serif text-xl font-bold text-seda-forest">Quick Actions</h2>
+        <ul className="mt-4 grid grid-cols-2 gap-3 min-[430px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-8">
+          {QUICK_ACTIONS.filter((a) => canOpen(user?.roles, a.href)).map((a) => (
+            <li key={a.href}>
+              <Link href={a.href} className="group flex h-full flex-col items-center gap-2.5 rounded-2xl border border-transparent p-3 text-center transition-colors hover:border-seda-grey hover:bg-seda-off/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seda-green">
+                <span className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-transform group-hover:-translate-y-0.5 ${a.tone}`}>
+                  <a.icon className="h-7 w-7" strokeWidth={1.6} />
                 </span>
-                <div>
-                  <p className="font-serif text-2xl font-extrabold text-stone-300">—</p>
-                  <p className="text-sm text-stone-600">{m.label}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+                <span className="text-sm font-semibold leading-snug text-seda-dark">{a.label}</span>
+                <span className="text-xs leading-snug text-stone-500">{a.hint}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          <div className="mt-6 flex min-h-[14rem] flex-col items-center justify-center rounded-2xl border border-dashed border-seda-grey bg-seda-off px-6 py-8 text-center">
-            <BarChart3 className="h-9 w-9 text-seda-green" strokeWidth={1.5} />
-            <p className="mt-3 font-serif text-base font-bold text-seda-forest">Website analytics isn&rsquo;t connected yet</p>
-            <p className="mt-1 max-w-md text-sm text-stone-600">
-              Page views, visitors, visit duration and the traffic trend will appear here once an analytics
-              provider is set up for the public website. No figures are shown until real data is available.
-            </p>
-          </div>
-        </section>
+      {/* Website analytics with charts */}
+      <DashboardAnalytics roles={user?.roles ?? []} />
 
+      {/* Latest messages, donation enquiries and pledges */}
+      <DashboardInbox roles={user?.roles ?? []} />
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {/* Recent activity */}
         <section className={`${card} p-5 sm:p-6`} aria-labelledby="activity-title">
           <div className="flex items-center justify-between gap-3">
@@ -333,25 +314,6 @@ export default function DashboardPage() {
               })}
             </ul>
           )}
-        </section>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)]">
-        {/* Quick actions */}
-        <section className={`${card} p-5 sm:p-6`} aria-labelledby="quick-title">
-          <h2 id="quick-title" className="font-serif text-xl font-bold text-seda-forest">Quick Actions</h2>
-          <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {QUICK_ACTIONS.filter((a) => canOpen(user?.roles, a.href)).map((a) => (
-              <li key={a.href}>
-                <Link href={a.href} className="group flex flex-col items-center gap-3 rounded-2xl p-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seda-green">
-                  <span className={`flex h-20 w-20 items-center justify-center rounded-2xl transition-transform group-hover:-translate-y-0.5 ${a.tone}`}>
-                    <a.icon className="h-8 w-8" strokeWidth={1.5} />
-                  </span>
-                  <span className="text-[0.95rem] font-medium leading-snug text-seda-dark">{a.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
 
         {/* Focus areas */}

@@ -42,6 +42,11 @@ export default function GalleryPage() {
       .catch((e) => setError(errorText(e, "The gallery couldn't be loaded.")));
   }, []);
   useEffect(load, [load]);
+  // Dashboard quick action: /gallery?tab=upload opens the Upload tab.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "upload" || t === "albums") setTab(t);
+  }, []);
 
   return (
     <div className="mx-auto max-w-[1500px]">

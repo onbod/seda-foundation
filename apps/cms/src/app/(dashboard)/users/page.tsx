@@ -60,6 +60,13 @@ export default function AdminsPage() {
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { loadCounts(); }, [loadCounts]);
+  // Dashboard quick action: /users?new=1 opens the Add Administrator dialog.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("new") === "1") {
+      setEditing("new");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
   useEffect(() => { setPage(1); }, [q, role, tab]);
   const refresh = () => { load(); loadCounts(); };
 

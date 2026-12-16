@@ -41,6 +41,11 @@ export default function MessagesPage() {
   const loadCounts = useCallback(() => { contactApi.counts().then(setCounts).catch(() => {}); }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { loadCounts(); }, [loadCounts]);
+  // Dashboard links: /contact?open=<id> opens that message.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("open");
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) setOpenId(id);
+  }, []);
   useEffect(() => { setPage(1); }, [folder, status, q]);
 
   const refresh = () => { load(); loadCounts(); };

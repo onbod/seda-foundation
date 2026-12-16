@@ -60,6 +60,13 @@ export default function PledgesPage() {
   const loadStats = useCallback(() => { pledgesApi.stats().then(setStats).catch(() => setStats(null)); }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { loadStats(); }, [loadStats]);
+  // Dashboard quick action: /pledges?new=1 opens the Add Pledge dialog.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("new") === "1") {
+      setEditing("new");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
   useEffect(() => { setPage(1); }, [status, q, focus, from, to]);
   const refresh = () => { load(); loadStats(); };
 
