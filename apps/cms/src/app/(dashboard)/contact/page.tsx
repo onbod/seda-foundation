@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Inbox, Mail, MailOpen, Reply, Archive, MessageSquare } from "lucide-react";
+import { ArrowLeft, Inbox, Mail, MailOpen, Reply, Archive, MessageSquare, Send } from "lucide-react";
+import { ComposeEmail } from "@/components/admin/compose-email";
 import { contactApi, type MessageCounts } from "@/lib/admin-api";
 import { useAdminUser } from "@/components/admin/shell";
 import { hasRole, ADMIN_ROLES } from "@/lib/site";
 import { MessageDetail, MESSAGE_STATUS } from "@/components/admin/message-detail";
 import {
-  PageTitle, SearchBox, FilterSelect, Badge, EmptyBlock, ErrorBlock, SkeletonRows, Pagination, card,
+  PageTitle, Btn, SearchBox, FilterSelect, Badge, EmptyBlock, ErrorBlock, SkeletonRows, Pagination, card,
   useDebounced, errorText, fmtDate,
 } from "@/components/admin/kit";
 
@@ -31,6 +32,7 @@ export default function MessagesPage() {
   const [counts, setCounts] = useState<MessageCounts | null>(null);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
 
   const load = useCallback(() => {
     setError("");
@@ -45,6 +47,8 @@ export default function MessagesPage() {
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("open");
     if (id && /^[0-9a-f-]{36}$/i.test(id)) setOpenId(id);
+    // /contact?compose=1 (the dashboard's "Send email") opens a new email.
+    if (new URLSearchParams(window.location.search).get("compose")) setComposing(true);
   }, []);
   useEffect(() => { setPage(1); }, [folder, status, q]);
 
@@ -53,7 +57,12 @@ export default function MessagesPage() {
 
   return (
     <div className="max-w-[1500px]">
-      <PageTitle title="Messages" description="Manage messages sent through the website contact form." />
+      <PageTitle
+        title="Messages"
+        description="Manage messages sent through the website contact form, or send a new email."
+        actions={<Btn icon={Send} onClick={() => setComposing(true)}>Send email</Btn>}
+      />
+      <ComposeEmail open={composing} onClose={() => setComposing(false)} />
 
       <div className={`${card} grid min-h-[36rem] overflow-hidden lg:grid-cols-[13rem_minmax(0,22rem)_minmax(0,1fr)]`}>
         {/* Folders: a scrolling row on small screens, a column on large ones. Hidden while reading on mobile. */}

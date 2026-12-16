@@ -14,13 +14,21 @@ import { DB } from "../database/database.module";
 import type { UserDto, UserRole } from "@dbc/types";
 import type { CreateUserInput, UpdateUserInput } from "@dbc/validation";
 import { AuditService } from "../audit/audit.service";
+import { MailService } from "../integrations/mail/mail.service";
+import { cmsBaseUrl, escapeHtml, hashToken } from "../common/utils";
+import { randomBytes } from "crypto";
 import { LEGACY_STAFF_ROLES, normalizeRoles } from "../common/roles";
+
+/** Marks the password hash of an invited account that hasn't been accepted yet. */
+const INVITE_HASH_PREFIX = "invited:";
+const INVITE_DAYS = 7;
 
 @Injectable()
 export class UsersService {
   constructor(
     @Inject(DB) private db: Database,
     private audit: AuditService,
+    private mail: MailService,
   ) {}
 
   private async rolesFor(userId: string): Promise<UserRole[]> {
@@ -42,6 +50,7 @@ export class UsersService {
       isActive: u.isActive,
       lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
       createdAt: u.createdAt.toISOString(),
+      invitePending: !u.lastLoginAt && u.passwordHash.startsWith(INVITE_HASH_PREFIX),
     };
   }
 
@@ -151,6 +160,60 @@ export class UsersService {
     }
     if (grantedRoles && !onlyStaff(grantedRoles)) deny();
     if (target && !onlyStaff(target.roles)) deny();
+  }
+
+  /**
+   * Invites someone by email: creates their account (with no usable password)
+   * and emails a link, valid for 7 days, where they accept and choose their own
+   * password. If email isn't set up, the link is returned so it can be shared.
+   */
+  async invite(input: { name: string; email: string; role: UserRole }, actorId?: string, actorRoles?: readonly string[]) {
+    this.guardActor(actorRoles, [input.role]);
+    const email = input.email.toLowerCase().trim();
+    const [existing] = await this.db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+    if (existing) throw new ConflictException("Someone with this email already has an account.");
+    const [user] = await this.db
+      .insert(users)
+      .values({ email, name: input.name.trim(), passwordHash: await this.unusablePassword(), isActive: true })
+      .returning();
+    await this.assignRoles(user.id, [input.role]);
+    await this.audit.log({ userId: actorId, action: "user.invited", resource: "user", resourceId: user.id, newValue: { email, roles: [input.role] } });
+    return { user: this.toDto(user, [input.role]), ...(await this.sendInvite(user.id, user.name, email, actorId)) };
+  }
+
+  /** Sends a fresh invitation link (the previous one stops working). */
+  async resendInvite(id: string, actorId?: string, actorRoles?: readonly string[]) {
+    const [user] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    if (!user) throw new NotFoundException("User not found");
+    this.guardActor(actorRoles, undefined, { roles: await this.rolesFor(id), self: actorId === id });
+    if (user.lastLoginAt || !user.passwordHash.startsWith(INVITE_HASH_PREFIX)) {
+      throw new BadRequestException("This person has already accepted their invitation.");
+    }
+    return this.sendInvite(user.id, user.name, user.email, actorId);
+  }
+
+  /** A password hash nobody can sign in with, marked as "invited, not accepted". */
+  private async unusablePassword() {
+    return INVITE_HASH_PREFIX + (await bcrypt.hash(randomBytes(32).toString("hex"), 12));
+  }
+
+  private async sendInvite(userId: string, name: string, email: string, actorId?: string) {
+    const token = randomBytes(32).toString("hex");
+    await this.db
+      .update(users)
+      .set({ passwordResetToken: hashToken(token), passwordResetExpiresAt: new Date(Date.now() + INVITE_DAYS * 86_400_000), updatedAt: new Date() })
+      .where(eq(users.id, userId));
+    const inviteUrl = `${cmsBaseUrl()}/accept-invite?token=${token}`;
+    const [inviter] = actorId ? await this.db.select({ name: users.name }).from(users).where(eq(users.id, actorId)).limit(1) : [];
+    const sent = await this.mail.sendEmail({
+      to: email,
+      subject: "You're invited to the SEDA Foundation CMS",
+      html: `<p>Hi ${escapeHtml(name)},</p>
+        <p>${inviter ? escapeHtml(inviter.name) : "The SEDA Foundation"} has invited you to help manage the SEDA Foundation website.</p>
+        <p><a href="${inviteUrl}" style="display:inline-block;background:#8FEA20;color:#03271E;font-weight:bold;padding:12px 20px;border-radius:10px;text-decoration:none">Accept invitation and create your password</a></p>
+        <p style="color:#666;font-size:13px">Or open this link: ${inviteUrl}<br/>It expires in ${INVITE_DAYS} days. If you weren't expecting this, you can ignore it.</p>`,
+    });
+    return { emailSent: sent, ...(sent ? {} : { inviteUrl }) };
   }
 
   async create(input: CreateUserInput, actorId?: string, actorRoles?: readonly string[]) {

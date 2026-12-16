@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   Body,
   Controller,
@@ -19,6 +20,13 @@ import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../common/guards/roles.guard";
 import { CurrentUser, Roles, type AuthUser } from "../common/decorators";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
+
+const inviteSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  email: z.string().trim().email().max(320),
+  role: z.enum(["SUPER_ADMIN", "ADMIN", "STAFF"]),
+});
+type InviteInput = z.infer<typeof inviteSchema>;
 
 @ApiTags("users")
 @Controller("users")
@@ -54,6 +62,19 @@ export class UsersController {
     @CurrentUser() actor: AuthUser,
   ) {
     return this.users.setPassword(id, body.password, actor.id, actor.roles);
+  }
+
+  /** Invite someone by email; they accept and choose their own password. */
+  @Post("invite")
+  @Roles("SUPER_ADMIN", "ADMIN")
+  invite(@Body(new ZodValidationPipe(inviteSchema)) body: InviteInput, @CurrentUser() actor: AuthUser) {
+    return this.users.invite(body, actor.id, actor.roles);
+  }
+
+  @Post(":id/resend-invite")
+  @Roles("SUPER_ADMIN", "ADMIN")
+  resendInvite(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() actor: AuthUser) {
+    return this.users.resendInvite(id, actor.id, actor.roles);
   }
 
   @Get(":id")

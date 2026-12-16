@@ -242,3 +242,17 @@ export const galleryAlbumsApi = {
   remove: (id: string, moveTo?: string) =>
     apiFetch<any>(`/gallery-albums/${id}`, { method: "DELETE", params: { moveTo } }),
 };
+
+/** Send a new email from the organisation's address (Messages > Send email). */
+export const emailApi = {
+  send: (data: { to: string[]; subject: string; body: string }) =>
+    apiFetch<{ deliveryStatus: "SENT" | "FAILED" | "NOT_CONFIGURED" }>("/contact/compose", { method: "POST", body: JSON.stringify(data) }),
+};
+
+/** Invitations: someone gets an email, accepts and chooses their own password. */
+export const inviteApi = {
+  invite: (data: { name: string; email: string; role: string }) =>
+    apiFetch<{ user: UserDto; emailSent: boolean; inviteUrl?: string }>("/users/invite", { method: "POST", body: JSON.stringify(data) }),
+  resend: (id: string) =>
+    apiFetch<{ emailSent: boolean; inviteUrl?: string }>(`/users/${id}/resend-invite`, { method: "POST" }),
+};

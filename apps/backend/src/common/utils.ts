@@ -30,3 +30,13 @@ export function escapeHtml(input: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
+/** The CMS's public address (served under /cms), for links in emails. */
+export function cmsBaseUrl(): string {
+  let base = (
+    process.env.NEXT_PUBLIC_CMS_URL ||
+    (process.env.NODE_ENV === "production" ? "https://sedaafricafoundation.org" : "http://localhost:3001")
+  ).replace(/\/+$/, "");
+  if (!base.endsWith("/cms")) base += "/cms";
+  return base;
+}

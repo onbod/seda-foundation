@@ -53,6 +53,8 @@ export interface UserDto {
   isActive: boolean;
   lastLoginAt?: string | null;
   createdAt: string;
+  /** Invited by email and hasn't accepted (set a password) yet. */
+  invitePending?: boolean;
 }
 
 export interface GalleryImageDto {

@@ -3,7 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, Newspaper, UsersRound, Mail, ChevronRight, ArrowUp, Calendar, UserPlus, PenSquare, Trash2, Upload, Settings, Sprout, GraduationCap, Zap, HeartHandshake, HandCoins, Activity, RefreshCw, type LucideIcon } from "lucide-react";
+import { FileText, Newspaper, UsersRound, Mail, ChevronRight, ArrowUp, Calendar, UserPlus, PenSquare, Trash2, Upload, Settings, Sprout, GraduationCap, Zap, HeartHandshake, HandCoins, Activity, RefreshCw, Send, type LucideIcon } from "lucide-react";
+import { ComposeEmail } from "@/components/admin/compose-email";
+import { Btn } from "@/components/admin/kit";
 import { dashboardApi, type ActivityItem, type DashboardStats } from "@/lib/admin-api";
 import { useAdminUser } from "@/components/admin/shell";
 import { BrandLoader, SIGNED_IN_FLAG } from "@/components/admin/brand-loader";
@@ -125,6 +127,7 @@ export default function DashboardPage() {
     } catch {}
   }, [loaded]);
   const [today, setToday] = useState("");
+  const [composing, setComposing] = useState(false);
 
   const load = useCallback(() => {
     if (getDemoUser()) {
@@ -158,12 +161,18 @@ export default function DashboardPage() {
             Manage your content, programmes and organisation information.
           </p>
         </div>
-        {today && (
-          <p className={`${card} flex items-center gap-3 px-4 py-3 text-sm font-medium text-seda-dark sm:text-base`}>
-            <Calendar className="h-5 w-5 text-seda-forest" />
-            <time dateTime={new Date().toISOString().slice(0, 10)}>{today}</time>
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {canOpen(user?.roles, "/contact") && (
+            <Btn icon={Send} onClick={() => setComposing(true)}>Send email</Btn>
+          )}
+          {today && (
+            <p className={`${card} flex items-center gap-3 px-4 py-3 text-sm font-medium text-seda-dark sm:text-base`}>
+              <Calendar className="h-5 w-5 text-seda-forest" />
+              <time dateTime={new Date().toISOString().slice(0, 10)}>{today}</time>
+            </p>
+          )}
+        </div>
+        <ComposeEmail open={composing} onClose={() => setComposing(false)} />
       </div>
 
       {state.status === "error" && (

@@ -198,6 +198,31 @@ export class ContactService {
     return this.get(id);
   }
 
+  /**
+   * Sends a new email from the organisation's address to anyone (not tied to
+   * a website message). The audit log records who sent it, to whom and the
+   * subject; the message text is not stored.
+   */
+  async compose(input: { to: string[]; subject: string; body: string; replyTo?: string }, actorId?: string) {
+    const configured = this.mail.configured;
+    const sent = configured
+      ? await this.mail.sendEmail({
+          to: input.to,
+          replyTo: input.replyTo,
+          subject: input.subject,
+          html: `<p>${esc(input.body).replace(/\n/g, "<br/>")}</p>`,
+        })
+      : false;
+    const deliveryStatus = !configured ? "NOT_CONFIGURED" : sent ? "SENT" : "FAILED";
+    await this.audit.log({
+      userId: actorId,
+      action: "email.sent",
+      resource: "email",
+      newValue: { to: input.to, subject: input.subject, deliveryStatus },
+    });
+    return { deliveryStatus };
+  }
+
   /** Emails a reply and records it, with whether the mail server accepted it. */
   async reply(id: string, input: MessageReplyInput, actorId?: string) {
     const message = await this.get(id);

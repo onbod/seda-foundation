@@ -18,7 +18,7 @@ import {
 } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
 import { DB } from "../database/database.module";
-import { escapeHtml, hashToken } from "../common/utils";
+import { cmsBaseUrl, escapeHtml, hashToken } from "../common/utils";
 
 const INVALID_LOGIN = "Incorrect email or password";
 /** bcrypt hash of a random string, compared against when an email is unknown. */
@@ -212,13 +212,7 @@ export class AuthService {
       })
       .where(eq(users.id, user.id));
 
-    // The CMS is served under /cms (its basePath), whether or not the env value includes it.
-    let cmsBase = (
-      process.env.NEXT_PUBLIC_CMS_URL ||
-      (process.env.NODE_ENV === "production" ? "https://sedaafricafoundation.org" : "http://localhost:3001")
-    ).replace(/\/+$/, "");
-    if (!cmsBase.endsWith("/cms")) cmsBase += "/cms";
-    const resetUrl = `${cmsBase}/reset-password?token=${token}`;
+    const resetUrl = `${cmsBaseUrl()}/reset-password?token=${token}`;
     await this.mail.sendEmail({
       to: user.email,
       subject: "Reset your SEDA Foundation CMS password",

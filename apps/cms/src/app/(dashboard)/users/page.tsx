@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, KeyRound, History, UserCheck, UserX, ShieldCheck, UsersRound } from "lucide-react";
+import { Plus, Pencil, Trash2, KeyRound, History, UserCheck, UserX, ShieldCheck, UsersRound, Send, MailPlus, Copy } from "lucide-react";
 import type { UserDto } from "@dbc/types";
-import { auditApi, usersApi } from "@/lib/admin-api";
+import { auditApi, inviteApi, usersApi } from "@/lib/admin-api";
 import { useAdminUser } from "@/components/admin/shell";
 import {
   PageTitle, Btn, IconBtn, Toolbar, SearchBox, FilterSelect, PillTabs, TableCard, th, td, tr, Pagination,
@@ -66,6 +66,19 @@ export default function AdminsPage() {
   }, []);
   useEffect(() => { setPage(1); }, [q, role, tab]);
   const refresh = () => { load(); loadCounts(); };
+  const [inviting, setInviting] = useState(false);
+  // When email isn't set up, the invitation link to share by hand.
+  const [shareLink, setShareLink] = useState<{ name: string; url: string } | null>(null);
+
+  async function resend(u: UserDto) {
+    try {
+      const r = await inviteApi.resend(u.id);
+      if (r.emailSent) toast("success", `A new invitation was emailed to ${u.email}.`);
+      else if (r.inviteUrl) setShareLink({ name: u.name, url: r.inviteUrl });
+    } catch (e) {
+      toast("error", errorText(e));
+    }
+  }
 
   async function toggleActive(u: UserDto) {
     const activate = !u.isActive;
@@ -100,7 +113,12 @@ export default function AdminsPage() {
         title="Administrators"
         description="Manage CMS administrators, roles and access permissions."
         crumbs={[{ label: "Admins" }]}
-        actions={<Btn icon={Plus} onClick={() => setEditing("new")}>Add Administrator</Btn>}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Btn icon={MailPlus} onClick={() => setInviting(true)}>Invite by email</Btn>
+            <Btn variant="secondary" icon={Plus} onClick={() => setEditing("new")}>Add with password</Btn>
+          </div>
+        }
       />
 
       <PillTabs<Tab>
@@ -154,9 +172,10 @@ export default function AdminsPage() {
                       <td className={td}>
                         <div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r} tone={roleInfo(r).tone}>{roleInfo(r).label}</Badge>)}</div>
                       </td>
-                      <td className={td}>{u.isActive ? <Badge tone="green">Active</Badge> : <Badge tone="grey">Inactive</Badge>}</td>
+                      <td className={td}>{u.invitePending ? <Badge tone="amber">Invitation pending</Badge> : u.isActive ? <Badge tone="green">Active</Badge> : <Badge tone="grey">Inactive</Badge>}</td>
                       <td className={`${td} whitespace-nowrap`}>{u.lastLoginAt ? fmtDate(u.lastLoginAt, true) : "Never"}</td>
                       <td className={`${td} whitespace-nowrap text-right`}>
+                        {u.invitePending && manage && <IconBtn label={`Resend invitation to ${u.name}`} icon={Send} onClick={() => resend(u)} />}
                         <IconBtn label={`Edit ${u.name}`} icon={Pencil} disabled={!manage} onClick={() => setEditing(u)} />
                         <IconBtn label={`Reset password for ${u.name}`} icon={KeyRound} disabled={!manage} onClick={() => setResetting(u)} />
                         <IconBtn label={`View activity for ${u.name}`} icon={History} onClick={() => setActivity(u)} />
@@ -200,6 +219,19 @@ export default function AdminsPage() {
         />
       )}
       {resetting && <ResetPassword user={resetting} onClose={() => setResetting(null)} />}
+      {inviting && (
+        <InviteForm
+          isSuper={isSuper}
+          onClose={() => setInviting(false)}
+          onInvited={(name, email, url) => {
+            setInviting(false);
+            refresh();
+            if (url) setShareLink({ name, url });
+            else toast("success", `Invitation sent to ${email}.`);
+          }}
+        />
+      )}
+      {shareLink && <ShareInvite {...shareLink} onClose={() => setShareLink(null)} />}
       {activity && <Activity user={activity} onClose={() => setActivity(null)} />}
     </div>
   );
@@ -342,6 +374,80 @@ function Activity({ user, onClose }: { user: UserDto; onClose: () => void }) {
           ))}
         </ul>
       )}
+    </Modal>
+  );
+}
+
+/** Invite someone by email: they get a link to accept and create their own password. */
+function InviteForm({ isSuper, onClose, onInvited }: { isSuper: boolean; onClose: () => void; onInvited: (name: string, email: string, inviteUrl?: string) => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("STAFF");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (!name.trim()) errs.name = "Enter their name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = "Enter a valid email address.";
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setSaving(true);
+    try {
+      const r = await inviteApi.invite({ name: name.trim(), email: email.trim(), role });
+      onInvited(r.user.name, r.user.email, r.emailSent ? undefined : r.inviteUrl);
+    } catch (err) {
+      setErrors({ form: errorText(err, "The invitation couldn't be sent.") });
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal open onClose={onClose} title="Invite by email"
+      footer={<><Btn variant="secondary" onClick={onClose}>Cancel</Btn><Btn type="submit" form="invite-form" icon={Send} loading={saving}>Send invitation</Btn></>}>
+      <form id="invite-form" onSubmit={submit} className="space-y-4" noValidate>
+        <p className="rounded-xl bg-seda-off px-3.5 py-2.5 text-sm text-stone-600">
+          They&rsquo;ll get an email from info@sedaafricafoundation.org with a link to accept and create their own password. The link works for 7 days.
+        </p>
+        <FormField label="Full name" required error={errors.name}>{(id) => <input id={id} value={name} onChange={(e) => setName(e.target.value)} maxLength={200} className={inputClass} />}</FormField>
+        <FormField label="Email address" required error={errors.email}>{(id) => <input id={id} type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} autoComplete="off" />}</FormField>
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium text-seda-dark">Role <span className="text-red-600">*</span></legend>
+          <div className="space-y-2">
+            {ROLES.map((r) => {
+              const locked = r.value !== "STAFF" && !isSuper;
+              return (
+                <label key={r.value} className={`flex items-start gap-3 rounded-xl border border-seda-grey p-3 ${locked ? "opacity-50" : "cursor-pointer hover:bg-seda-off"}`}>
+                  <input type="radio" name="invite-role" className="mt-0.5 h-4 w-4 accent-seda-green" disabled={locked} checked={role === r.value} onChange={() => setRole(r.value)} />
+                  <span>
+                    <span className="block text-sm font-semibold text-seda-dark">{r.label}</span>
+                    <span className="block text-xs text-stone-600">{locked ? "Only a Super Admin can give this role." : r.can}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        {errors.form && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{errors.form}</p>}
+      </form>
+    </Modal>
+  );
+}
+
+/** Shown when email isn't set up: the invitation link to send them another way. */
+function ShareInvite({ name, url, onClose }: { name: string; url: string; onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Modal open onClose={onClose} title="Share the invitation link" size="md"
+      footer={<Btn onClick={onClose}>Done</Btn>}>
+      <div className="space-y-3 text-sm text-stone-700">
+        <p>Email sending isn&rsquo;t set up yet, so the invitation for <strong>{name}</strong> wasn&rsquo;t emailed. Send them this link another way (for example WhatsApp). It works once, for 7 days.</p>
+        <div className="flex items-center gap-2">
+          <input readOnly value={url} className={`${inputClass} font-mono text-xs`} onFocus={(e) => e.currentTarget.select()} aria-label="Invitation link" />
+          <Btn variant="secondary" icon={Copy} onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true))}>{copied ? "Copied" : "Copy"}</Btn>
+        </div>
+      </div>
     </Modal>
   );
 }

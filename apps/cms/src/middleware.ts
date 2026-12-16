@@ -12,7 +12,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * - demo sign-in is on (NEXT_PUBLIC_CMS_DEMO_LOGIN), which has no cookie.
  */
 const ACCESS_COOKIE = "dbc_access_token";
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password"];
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/accept-invite"];
 
 export function middleware(req: NextRequest) {
   if (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_CMS_DEMO_LOGIN === "true") {

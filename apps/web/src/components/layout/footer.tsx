@@ -6,6 +6,13 @@ import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/site";
 import { useState } from "react";
 import { api } from "@/lib/api";
 
+
+/** The CMS dashboard: /cms on the live site, the local CMS server in development. */
+const CMS_DASHBOARD_URL = `${(
+  process.env.NEXT_PUBLIC_CMS_URL ||
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:3001")
+).replace(/\/+$/, "").replace(/\/cms$/, "")}/cms/dashboard`;
+
 export function Footer() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
@@ -133,6 +140,12 @@ export function Footer() {
 
         <div className="mt-12 border-t border-dbc-green-800 pt-8 text-center text-sm text-dbc-earth-300">
           <p>© {new Date().getFullYear()} Social and Economic Development for Africa Foundation (SEDA). All rights reserved.</p>
+          <p className="mt-2">
+            {/* The CMS is a separate app: a plain link, not next/link. */}
+            <a href={CMS_DASHBOARD_URL} className="font-semibold text-dbc-earth-200 underline-offset-4 hover:text-white hover:underline">
+              Staff dashboard
+            </a>
+          </p>
         </div>
       </div>
     </footer>

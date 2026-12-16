@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
+import { z } from "zod";
 import { Throttle } from "@nestjs/throttler";
 import { contactSchema, messageReplySchema, messageUpdateSchema, MESSAGE_STATUSES } from "@dbc/validation";
 import type { ContactInput, MessageReplyInput, MessageUpdateInput } from "@dbc/validation";
@@ -21,6 +22,15 @@ import { RolesGuard } from "../common/guards/roles.guard";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 
 const READERS = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
+
+/** A new email written in the CMS: up to 20 recipients. */
+const composeSchema = z.object({
+  to: z.array(z.string().trim().toLowerCase().email()).min(1).max(20),
+  subject: z.string().trim().min(1).max(300),
+  body: z.string().trim().min(1).max(20_000),
+  replyTo: z.string().trim().email().optional(),
+});
+type ComposeInput = z.infer<typeof composeSchema>;
 const FOLDERS: MessageFolder[] = ["all", "unread", "read", "replied", "archived"];
 const date = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 
@@ -84,6 +94,14 @@ export class ContactController {
     @CurrentUser() actor: AuthUser,
   ) {
     return this.contact.update(id, body, actor.id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(...READERS)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post("compose")
+  compose(@Body(new ZodValidationPipe(composeSchema)) body: ComposeInput, @CurrentUser() actor: AuthUser) {
+    return this.contact.compose(body, actor.id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
