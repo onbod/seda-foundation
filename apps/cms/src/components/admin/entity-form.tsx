@@ -10,7 +10,7 @@ import { GalleryPicker } from "@/components/admin/gallery-picker";
 export interface FieldDef {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "number" | "select" | "checkbox" | "email" | "url" | "datetime-local" | "media" | "gallery";
+  type?: "text" | "textarea" | "number" | "select" | "checkbox" | "email" | "url" | "datetime-local" | "media" | "gallery" | "image";
   options?: { value: string; label: string }[];
   required?: boolean;
   hint?: string;
@@ -20,6 +20,8 @@ export interface FieldDef {
   /** select: lets editors add an option inline (e.g. a new category). */
   onCreateOption?: (label: string) => Promise<{ value: string; label: string }>;
   createLabel?: string;
+  /** image: extra fields to set from the chosen media item (e.g. width and height). */
+  imageExtras?: (item: { width?: number | null; height?: number | null }) => Record<string, unknown>;
 }
 
 export function EntityForm({
@@ -29,7 +31,10 @@ export function EntityForm({
   onSubmit,
   submitLabel = "Save",
   backHref,
+  quickActions,
 }: {
+  /** Extra save buttons that also set fields, e.g. { label: "Publish", set: { status: "PUBLISHED" } }. */
+  quickActions?: { label: string; set: Record<string, any>; primary?: boolean }[];
   title: string;
   fields: FieldDef[];
   initial?: Record<string, any>;
@@ -62,7 +67,7 @@ export function EntityForm({
     }
   }, [initial, fields, loaded]);
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent, overrides?: Record<string, any>) {
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -81,7 +86,7 @@ export function EntityForm({
         }
         data[field.name] = v === "" ? null : v;
       }
-      await onSubmit(data);
+      await onSubmit({ ...data, ...overrides });
       router.push(backHref);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
@@ -110,6 +115,14 @@ export function EntityForm({
               ) : f.type === "media" ? (
                 <MediaPicker value={form[f.name]} previewUrl={f.previewField ? form[f.previewField] : undefined}
                   onChange={(id, item) => setForm((prev) => ({ ...prev, [f.name]: id, ...(f.previewField ? { [f.previewField]: item?.url ?? null } : {}) }))} />
+              ) : f.type === "image" ? (
+                // Stores the image URL itself: pick or upload from the media library, or type a site path.
+                <div className="space-y-2">
+                  <MediaPicker value={null} previewUrl={form[f.name] || null}
+                    onChange={(_id, item) => setForm((prev) => ({ ...prev, [f.name]: item?.url ?? "", ...(item && f.imageExtras ? f.imageExtras(item as never) : {}) }))} />
+                  <Input value={form[f.name] ?? ""} placeholder="/images/… or https://…" required={f.required}
+                    onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} />
+                </div>
               ) : f.type === "gallery" ? (
                 // Stores the ordered media ids in `name`; `previewField` keeps the thumbnails.
                 <GalleryPicker value={(f.previewField && form[f.previewField]) || []}
@@ -129,9 +142,20 @@ export function EntityForm({
             </Field>
           ))}
           {error && <p className="text-sm text-red-600">{error}</p>}
-          <div className="flex gap-3">
-            <Button type="submit" loading={loading}>{submitLabel}</Button>
-            <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+          <div className="flex flex-wrap gap-3">
+            {quickActions?.map((a) => (
+              <Button
+                key={a.label}
+                type="button"
+                variant={a.primary ? "default" : "outline"}
+                loading={loading}
+                onClick={(e) => submit(e, a.set)}
+              >
+                {a.label}
+              </Button>
+            ))}
+            <Button type="submit" variant={quickActions?.length ? "outline" : "default"} loading={loading}>{submitLabel}</Button>
+            <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
           </div>
         </form>
       </Card>

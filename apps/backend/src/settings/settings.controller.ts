@@ -23,14 +23,41 @@ export class SettingsController {
   @Public()
   @Get("public")
   publicGet() {
-    return this.settings.get();
+    return this.settings.getPublic();
+  }
+
+  /** Donation payment details, including unconfirmed drafts; finance staff may read them. */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("SUPER_ADMIN", "ADMIN", "FINANCE")
+  @Get("donation-details")
+  async donationDetails() {
+    const s = await this.settings.get();
+    return {
+      donationDetails: s.donationDetails,
+      donationSuggestedAmounts: s.donationSuggestedAmounts,
+      donationCurrencies: s.donationCurrencies,
+    };
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles("SUPER_ADMIN", "ADMIN")
   @Get()
-  get() {
-    return this.settings.get();
+  async get() {
+    // Whether email is set up, so the CMS can say so; the key itself is never sent.
+    return {
+      ...(await this.settings.get()),
+      emailStatus: {
+        configured: Boolean(process.env.BREVO_API_KEY),
+        fromAddress: process.env.BREVO_FROM_EMAIL || null,
+        notifyAddress: process.env.CONTACT_NOTIFY_EMAIL || null,
+      },
+      security: {
+        accessTokenLifetime: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
+        refreshTokenLifetime: process.env.JWT_REFRESH_EXPIRES_IN || "7d",
+        maxFailedLogins: 5,
+        lockMinutes: 15,
+      },
+    };
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

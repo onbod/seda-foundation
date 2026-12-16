@@ -48,7 +48,18 @@ export function CrudList<T extends { id: string }>({
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState<string | null>(null);
+
+  // Search after a short pause in typing, not on every keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setQuery(search.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
   const [error, setError] = useState("");
   const pageSize = 15;
 
@@ -56,7 +67,7 @@ export function CrudList<T extends { id: string }>({
     setLoading(true);
     setError("");
     try {
-      const res = await fetcher({ page, pageSize, search: search || undefined });
+      const res = await fetcher({ page, pageSize, search: query || undefined });
       const items = (res as ListResponse).items ?? (res as { items: T[] }).items;
       setData(items);
       setTotal((res as ListResponse).total ?? items.length);
@@ -65,13 +76,53 @@ export function CrudList<T extends { id: string }>({
     } finally {
       setLoading(false);
     }
-  }, [fetcher, page, search]);
+  }, [fetcher, page, query]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+  async function remove(id: string) {
+    if (!onDelete || !confirm("Delete this record? This can't be undone.")) return;
+    setDeleting(id);
+    setError("");
+    try {
+      await onDelete(id);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setDeleting(null);
+    }
+  }
+
+  /** Edit / duplicate / delete buttons for one row (shared by table and cards). */
+  const actions = (row: T) => (
+    <div className="flex justify-end gap-1">
+      {rowHref && (
+        <Link href={rowHref(row)} className="rounded-md p-2 text-stone-500 hover:bg-stone-100 hover:text-dbc-green-700" title="View" aria-label="View">
+          <Pencil className="h-4 w-4" />
+        </Link>
+      )}
+      {editBase && (
+        <Link href={`${editBase}/${row.id}/edit`} className="rounded-md p-2 text-stone-500 hover:bg-stone-100 hover:text-dbc-green-700" title="Edit" aria-label="Edit">
+          <Pencil className="h-4 w-4" />
+        </Link>
+      )}
+      {onDuplicate && (
+        <button onClick={() => onDuplicate(row.id)} className="rounded-md p-2 text-stone-500 hover:bg-stone-100 hover:text-dbc-green-700" title="Duplicate" aria-label="Duplicate">
+          <Copy className="h-4 w-4" />
+        </button>
+      )}
+      {onDelete && (
+        <button onClick={() => remove(row.id)} disabled={deleting === row.id} className="rounded-md p-2 text-stone-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50" title="Delete" aria-label="Delete">
+          <Trash2 className="h-4 w-4" />
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <div>
@@ -91,12 +142,13 @@ export function CrudList<T extends { id: string }>({
       />
 
       <div className="mb-4">
-        <div className="relative max-w-xs">
+        <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <Input
             placeholder="Search…"
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label={`Search ${title.toLowerCase()}`}
             className="pl-9"
           />
         </div>
@@ -104,7 +156,31 @@ export function CrudList<T extends { id: string }>({
 
       {error && <p className="mb-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
 
-      <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
+      {/* Phones: one card per record */}
+      <ul className="space-y-3 md:hidden">
+        {loading && <li className="rounded-lg border border-stone-200 bg-white px-4 py-8 text-center text-sm text-stone-500">Loading…</li>}
+        {!loading && data.length === 0 && (
+          <li className="rounded-lg border border-stone-200 bg-white p-4"><EmptyState message="No records found." /></li>
+        )}
+        {!loading && data.map((row) => (
+          <li key={row.id} className="rounded-lg border border-stone-200 bg-white p-4">
+            <dl className="space-y-2">
+              {columns.map((c) => (
+                <div key={c.key} className={c.label ? "flex items-start justify-between gap-4 text-sm" : "text-sm"}>
+                  {c.label && <dt className="shrink-0 font-medium text-stone-500">{c.label}</dt>}
+                  <dd className={`min-w-0 break-words text-stone-800 ${c.label ? "text-right" : ""}`}>
+                    {c.render ? c.render(row) : String((row as any)[c.key] ?? "—")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-3 border-t border-stone-100 pt-2">{actions(row)}</div>
+          </li>
+        ))}
+      </ul>
+
+      {/* Tablet and up: table */}
+      <div className="hidden overflow-x-auto rounded-lg border border-stone-200 bg-white md:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-stone-200 bg-stone-50 text-left">
@@ -128,38 +204,7 @@ export function CrudList<T extends { id: string }>({
                     {c.render ? c.render(row) : String((row as any)[c.key] ?? "—")}
                   </td>
                 ))}
-                <td className="px-4 py-3">
-                  <div className="flex justify-end gap-1">
-                    {rowHref && (
-                      <Link href={rowHref(row)} className="rounded-md p-1.5 text-stone-500 hover:bg-stone-100 hover:text-dbc-green-700" title="View">
-                        <Pencil className="h-4 w-4" />
-                      </Link>
-                    )}
-                    {editBase && (
-                      <Link href={`${editBase}/${row.id}/edit`} className="rounded-md p-1.5 text-stone-500 hover:bg-stone-100 hover:text-dbc-green-700" title="Edit">
-                        <Pencil className="h-4 w-4" />
-                      </Link>
-                    )}
-                    {onDuplicate && (
-                      <button onClick={() => onDuplicate(row.id)} className="rounded-md p-1.5 text-stone-500 hover:bg-stone-100 hover:text-dbc-green-700" title="Duplicate">
-                        <Copy className="h-4 w-4" />
-                      </button>
-                    )}
-                    {onDelete && (
-                      <button
-                        onClick={async () => {
-                          if (!confirm("Delete this record?")) return;
-                          await onDelete(row.id);
-                          load();
-                        }}
-                        className="rounded-md p-1.5 text-stone-500 hover:bg-red-50 hover:text-red-600"
-                        title="Delete"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                </td>
+                <td className="px-4 py-3">{actions(row)}</td>
               </tr>
             ))}
           </tbody>

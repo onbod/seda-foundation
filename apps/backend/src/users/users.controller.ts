@@ -11,8 +11,9 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { createUserSchema, updateUserSchema } from "@dbc/validation";
-import type { CreateUserInput, UpdateUserInput } from "@dbc/validation";
+import { createUserSchema, setPasswordSchema, updateUserSchema } from "@dbc/validation";
+import { UserRole } from "@dbc/types";
+import type { CreateUserInput, SetPasswordInput, UpdateUserInput } from "@dbc/validation";
 import { UsersService } from "./users.service";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../common/guards/roles.guard";
@@ -31,12 +32,27 @@ export class UsersController {
     @Query("page") page?: string,
     @Query("pageSize") pageSize?: string,
     @Query("search") search?: string,
+    @Query("role") role?: string,
+    @Query("status") status?: string,
   ) {
     return this.users.list({
       page: Math.max(1, Number(page) || 1),
       pageSize: Math.min(100, Math.max(1, Number(pageSize) || 20)),
-      search,
+      search: search?.trim().slice(0, 100) || undefined,
+      role: (Object.values(UserRole) as string[]).includes(role ?? "") ? (role as UserRole) : undefined,
+      status: status === "active" || status === "inactive" ? status : undefined,
     });
+  }
+
+  /** An administrator sets a new password for an account (e.g. after a lockout). */
+  @Post(":id/password")
+  @Roles("SUPER_ADMIN", "ADMIN")
+  setPassword(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(setPasswordSchema)) body: SetPasswordInput,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.users.setPassword(id, body.password, actor.id, actor.roles);
   }
 
   @Get(":id")
@@ -51,7 +67,7 @@ export class UsersController {
     @Body(new ZodValidationPipe(createUserSchema)) body: CreateUserInput,
     @CurrentUser() actor: AuthUser,
   ) {
-    return this.users.create(body, actor.id);
+    return this.users.create(body, actor.id, actor.roles);
   }
 
   @Patch(":id")
@@ -61,7 +77,7 @@ export class UsersController {
     @Body(new ZodValidationPipe(updateUserSchema)) body: UpdateUserInput,
     @CurrentUser() actor: AuthUser,
   ) {
-    return this.users.update(id, body, actor.id);
+    return this.users.update(id, body, actor.id, actor.roles);
   }
 
   @Delete(":id")

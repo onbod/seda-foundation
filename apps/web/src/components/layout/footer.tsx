@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/site";
 import { useState } from "react";
 import { api } from "@/lib/api";
@@ -91,7 +91,7 @@ export function Footer() {
               href="/donate"
               className="btn btn-primary btn-sm mt-6"
             >
-              <Heart strokeWidth={2.4} aria-hidden="true" /> Donate
+              Donate
             </Link>
           </div>
 

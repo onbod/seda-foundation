@@ -2,7 +2,8 @@
  * Photo gallery: SEDA's own field photographs from Sierra Leone. Widths and
  * heights are the real file sizes so the grid can lay each photo out whole.
  */
-export type GalleryCategory = "Education" | "Health" | "Community" | "Team";
+/** An album name. The original five are below; more can be created in the CMS. */
+export type GalleryCategory = string;
 
 export type GalleryPhoto = {
   src: string;
@@ -13,7 +14,7 @@ export type GalleryPhoto = {
   category: GalleryCategory;
 };
 
-export const GALLERY_CATEGORIES: GalleryCategory[] = ["Education", "Health", "Community", "Team"];
+export const GALLERY_CATEGORIES: GalleryCategory[] = ["Education", "Health", "Community", "Team", "In the News"];
 
 export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
@@ -47,6 +48,38 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Community members and SEDA staff gathered behind a table with a SEDA banner at a community meeting",
     caption: "A SEDA community meeting, bringing residents and local stakeholders together.",
     category: "Community",
+  },
+  {
+    src: "/images/gallery/press-the-owl-magburaka.jpg",
+    width: 1064,
+    height: 1600,
+    alt: "Front page of The Owl newspaper with the headline: SEDA Board Members Get Massive Welcome in Magburaka",
+    caption: "The Owl: SEDA Board Members Get Massive Welcome in Magburaka.",
+    category: "In the News",
+  },
+  {
+    src: "/images/gallery/press-standard-times-paramount-chief.jpg",
+    width: 1132,
+    height: 1600,
+    alt: "Standard Times newspaper page with the article: Paramount Chief of Bombali District Commends SEDA for Development Initiative",
+    caption: "Standard Times: Paramount Chief of Bombali District Commends SEDA for Development Initiative.",
+    category: "In the News",
+  },
+  {
+    src: "/images/gallery/press-reporters-times-magburaka.jpg",
+    width: 850,
+    height: 1280,
+    alt: "Front page of Reporters Times newspaper featuring: Massive Welcome for SEDA Board Members in Magburaka",
+    caption: "Reporters Times: Massive Welcome for SEDA Board Members in Magburaka.",
+    category: "In the News",
+  },
+  {
+    src: "/images/gallery/press-standard-times-front-page.jpg",
+    width: 1148,
+    height: 1600,
+    alt: "Front page of the Standard Times newspaper featuring SEDA's development initiative in Bombali District",
+    caption: "Standard Times front page: SEDA's development initiative in Bombali District.",
+    category: "In the News",
   },
   {
     src: "/images/field/school-visit-laughter.jpg",

@@ -1,11 +1,12 @@
 import {
+  ForbiddenException,
   BadRequestException,
   ConflictException,
   Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { eq, ilike, or, desc } from "drizzle-orm";
+import { and, eq, ilike, inArray, ne, or, desc, sql, type SQL } from "drizzle-orm";
 import * as bcrypt from "bcryptjs";
 import { users, userRoles, roles } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
@@ -43,11 +44,27 @@ export class UsersService {
     };
   }
 
-  async list(params: { page: number; pageSize: number; search?: string }) {
-    const { page, pageSize, search } = params;
-    const where = search
-      ? or(ilike(users.email, `%${search}%`), ilike(users.name, `%${search}%`))
-      : undefined;
+  async list(params: { page: number; pageSize: number; search?: string; role?: UserRole; status?: "active" | "inactive" }) {
+    const { page, pageSize, search, role, status } = params;
+    const conditions: SQL[] = [];
+    if (search) {
+      const term = `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      conditions.push(or(ilike(users.email, term), ilike(users.name, term)) as SQL);
+    }
+    if (status) conditions.push(eq(users.isActive, status === "active"));
+    if (role) {
+      conditions.push(
+        inArray(
+          users.id,
+          this.db
+            .select({ id: userRoles.userId })
+            .from(userRoles)
+            .innerJoin(roles, eq(userRoles.roleId, roles.id))
+            .where(eq(roles.name, role)),
+        ),
+      );
+    }
+    const where = conditions.length ? and(...conditions) : undefined;
     const [rows, countRows] = await Promise.all([
       this.db
         .select()
@@ -76,7 +93,40 @@ export class UsersService {
     return this.toDto(user, await this.rolesFor(user.id));
   }
 
-  async create(input: CreateUserInput, actorId?: string) {
+  /** Active accounts, other than `exceptId`, that hold the SUPER_ADMIN role. */
+  private async otherActiveSuperAdmins(exceptId: string) {
+    const rows = await this.db
+      .select({ id: users.id })
+      .from(users)
+      .innerJoin(userRoles, eq(userRoles.userId, users.id))
+      .innerJoin(roles, eq(userRoles.roleId, roles.id))
+      .where(and(eq(roles.name, "SUPER_ADMIN"), eq(users.isActive, true), ne(users.id, exceptId)));
+    return rows.length;
+  }
+
+  /** Refuses a change that would leave no active Super Admin. */
+  private async guardLastSuperAdmin(id: string, change: { deactivate?: boolean; newRoles?: readonly string[]; remove?: boolean }) {
+    const current = await this.rolesFor(id);
+    if (!current.includes("SUPER_ADMIN")) return;
+    const losesRole = change.remove || change.deactivate || (change.newRoles && !change.newRoles.includes("SUPER_ADMIN"));
+    if (losesRole && (await this.otherActiveSuperAdmins(id)) === 0) {
+      throw new BadRequestException("This is the only active Super Admin. Make another account Super Admin first.");
+    }
+  }
+
+  /**
+   * Only a super admin may give the SUPER_ADMIN role or change a super admin's
+   * account, so an admin can't promote themselves or lock out the owners.
+   */
+  private guardSuperAdmin(actorRoles: readonly string[] | undefined, grantedRoles?: readonly string[], targetRoles?: readonly string[]) {
+    if (actorRoles?.includes("SUPER_ADMIN")) return;
+    if (grantedRoles?.includes("SUPER_ADMIN") || targetRoles?.includes("SUPER_ADMIN")) {
+      throw new ForbiddenException("Only a super admin can manage super admin accounts.");
+    }
+  }
+
+  async create(input: CreateUserInput, actorId?: string, actorRoles?: readonly string[]) {
+    this.guardSuperAdmin(actorRoles, input.roles);
     const email = input.email.toLowerCase().trim();
     const [existing] = await this.db
       .select({ id: users.id })
@@ -102,11 +152,23 @@ export class UsersService {
     return this.toDto(user, input.roles);
   }
 
-  async update(id: string, input: UpdateUserInput, actorId?: string) {
+  async update(id: string, input: UpdateUserInput, actorId?: string, actorRoles?: readonly string[]) {
     const [existing] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
     if (!existing) throw new NotFoundException("User not found");
 
     const { roles: roleNames, ...fields } = input;
+    this.guardSuperAdmin(actorRoles, roleNames, await this.rolesFor(id));
+    await this.guardLastSuperAdmin(id, { deactivate: fields.isActive === false, newRoles: roleNames });
+    if (fields.email && fields.email.toLowerCase().trim() !== existing.email) {
+      const [taken] = await this.db.select({ id: users.id }).from(users).where(eq(users.email, fields.email.toLowerCase().trim())).limit(1);
+      if (taken) throw new ConflictException("Email already in use");
+    }
+    // Don't let anyone lock themselves out by mistake.
+    if (actorId === id) {
+      if (fields.isActive === false) throw new BadRequestException("You can't deactivate your own account.");
+      const keepsAdmin = (roleNames ?? (await this.rolesFor(id))).some((r) => r === "ADMIN" || r === "SUPER_ADMIN");
+      if (!keepsAdmin) throw new BadRequestException("You can't remove your own administrator role.");
+    }
     const updates: Partial<typeof users.$inferInsert> = {};
     if (fields.email) updates.email = fields.email.toLowerCase().trim();
     if (fields.name) updates.name = fields.name;
@@ -136,8 +198,10 @@ export class UsersService {
   }
 
   async remove(id: string, actorId?: string) {
+    if (actorId === id) throw new BadRequestException("You can't delete your own account.");
     const [existing] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
     if (!existing) throw new NotFoundException("User not found");
+    await this.guardLastSuperAdmin(id, { remove: true });
     await this.db.delete(users).where(eq(users.id, id));
     await this.audit.log({
       userId: actorId,
@@ -149,11 +213,16 @@ export class UsersService {
     return { success: true };
   }
 
-  async setPassword(id: string, password: string, actorId?: string) {
+  async setPassword(id: string, password: string, actorId?: string, actorRoles?: readonly string[]) {
     const [existing] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
     if (!existing) throw new NotFoundException("User not found");
+    this.guardSuperAdmin(actorRoles, undefined, await this.rolesFor(id));
     const passwordHash = await bcrypt.hash(password, 12);
-    await this.db.update(users).set({ passwordHash }).where(eq(users.id, id));
+    // A new password also clears any lockout.
+    await this.db
+      .update(users)
+      .set({ passwordHash, failedLoginAttempts: 0, lockedUntil: null, updatedAt: new Date() })
+      .where(eq(users.id, id));
     await this.audit.log({
       userId: actorId,
       action: "user.password_changed",
@@ -165,6 +234,14 @@ export class UsersService {
 
   private async assignRoles(userId: string, roleNames: UserRole[]) {
     await this.db.delete(userRoles).where(eq(userRoles.userId, userId));
+    // Roles are a fixed, validated list; create any not yet in the table so a
+    // user is never saved without the role they were given.
+    if (roleNames.length > 0) {
+      await this.db
+        .insert(roles)
+        .values(roleNames.map((name) => ({ name })))
+        .onConflictDoNothing({ target: roles.name });
+    }
     const roleRows = await this.db.select().from(roles);
     const byName = new Map(roleRows.map((r) => [r.name, r.id]));
     const inserts = roleNames

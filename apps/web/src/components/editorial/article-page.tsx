@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Heart, MessageCircle, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3, MessageCircle, UserRound } from "lucide-react";
 import { dateTimeAttr, formatDate } from "@/lib/format";
 import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/site";
 import {
@@ -288,7 +288,7 @@ export function ArticlePage({ item, related }: { item: EditorialItem; related: E
             </p>
             <div className="flex flex-wrap gap-3 lg:col-span-3 lg:justify-end">
               <Link href="/donate" className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-seda-lime px-6 text-base font-bold text-seda-ink transition-colors hover:bg-[#A4F046]">
-                <Heart className="h-5 w-5" aria-hidden="true" /> Donate
+                Donate
               </Link>
               <Link href="/get-involved" className="inline-flex min-h-[48px] items-center rounded-lg border-2 border-white/80 px-6 text-base font-bold text-white transition-colors hover:bg-white/10">
                 Get Involved

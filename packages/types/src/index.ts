@@ -302,18 +302,34 @@ export interface ContactMessageDto {
   createdAt: string;
 }
 
-export type PledgeStatus = "NEW" | "CONTACTED" | "FULFILLED" | "CANCELLED";
+export type PledgeStatus =
+  | "NEW"
+  | "CONTACTED"
+  | "CONFIRMED"
+  | "PARTIALLY_FULFILLED"
+  | "FULFILLED"
+  | "CANCELLED"
+  | "EXPIRED";
 
 export interface PledgeDto {
   id: string;
   name: string;
   email: string;
   phone: string | null;
-  amount: string;
+  reference: string;
+  organisation: string | null;
+  pledgeType: "FINANCIAL" | "IN_KIND" | string;
+  inKindDescription: string | null;
+  focusArea: string | null;
+  /** Null for in-kind pledges. A promise, not money received. */
+  amount: string | null;
+  /** Value staff have confirmed as received. */
+  fulfilledAmount: string;
   currency: string;
   frequency: string;
   paymentMethod: string | null;
   expectedDate: string | null;
+  followUpDate: string | null;
   message: string | null;
   status: PledgeStatus;
   adminNotes: string | null;
@@ -358,4 +374,60 @@ export interface AuthTokens {
 export interface LoginResponse {
   user: UserDto;
   tokens: AuthTokens;
+}
+
+// ─── Website content managed in the CMS ──────────────────────────────────────
+
+export interface ProfileSectionDto {
+  kicker?: string;
+  title?: string;
+  paragraphs: string[];
+  quote?: boolean;
+}
+
+export interface BoardMemberDto {
+  id: string;
+  name: string;
+  role: string;
+  photoUrl: string | null;
+  bio: string | null;
+  tagline: string | null;
+  profileSections: ProfileSectionDto[] | null;
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GalleryPhotoDto {
+  id: string;
+  imageUrl: string;
+  width: number | null;
+  height: number | null;
+  alt: string;
+  caption: string | null;
+  category: string;
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HeroSlideDto {
+  id: string;
+  imageUrl: string;
+  imagePosition: string | null;
+  alt: string;
+  eyebrow: string | null;
+  title: string;
+  highlight: string | null;
+  body: string | null;
+  primaryLabel: string | null;
+  primaryHref: string | null;
+  secondaryLabel: string | null;
+  secondaryHref: string | null;
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+  updatedAt: string;
 }

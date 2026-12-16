@@ -4,6 +4,7 @@ import { newsletterSubscribers } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
 import { DB } from "../database/database.module";
 import type { NewsletterInput } from "@dbc/validation";
+import { escapeHtml as esc } from "../common/utils";
 import { BrevoService } from "../integrations/brevo/brevo.service";
 
 @Injectable()
@@ -47,7 +48,7 @@ export class NewsletterService {
       await this.brevo.sendEmail({
         to: email,
         subject: "Welcome to the SEDA Foundation",
-        html: `<p>Hi ${input.name ?? "friend"},</p><p>Thank you for subscribing to updates from the SEDA Foundation (Social and Economic Development for Africa). We'll share news and stories about the communities we serve across Sierra Leone.</p><p>With gratitude,<br/>The SEDA Foundation team</p>`,
+        html: `<p>Hi ${esc(input.name ?? "friend")},</p><p>Thank you for subscribing to updates from the SEDA Foundation (Social and Economic Development for Africa). We'll share news and stories about the communities we serve across Sierra Leone.</p><p>With gratitude,<br/>The SEDA Foundation team</p>`,
       });
     }
 

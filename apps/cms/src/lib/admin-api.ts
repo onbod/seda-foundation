@@ -9,6 +9,11 @@ export const authApi = {
     }),
   logout: () => apiFetch<{ success: boolean }>("/auth/logout", { method: "POST", body: "{}" }),
   me: () => apiFetch<UserDto>("/auth/me"),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    apiFetch<{ success: boolean }>("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
   forgotPassword: (email: string) =>
     apiFetch<{ success: boolean }>("/auth/forgot-password", {
       method: "POST",
@@ -41,7 +46,7 @@ export const storiesApi = {
 };
 
 export const newsApi = {
-  list: (p?: { page?: number; pageSize?: number; status?: string; search?: string }) =>
+  list: (p?: { page?: number; pageSize?: number; status?: string; search?: string; categoryId?: string; featured?: "true" | "false" }) =>
     apiFetch<Paginated<any>>("/news/admin/all", { params: qs(p as never) }),
   get: (id: string) => apiFetch<any>(`/news/${id}`),
   create: (data: any) => apiFetch<any>("/news", { method: "POST", body: JSON.stringify(data) }),
@@ -120,21 +125,24 @@ export const mediaApi = {
 };
 
 export const usersApi = {
-  list: (p?: { page?: number; pageSize?: number; search?: string }) =>
+  list: (p?: { page?: number; pageSize?: number; search?: string; role?: string; status?: string }) =>
     apiFetch<Paginated<UserDto>>("/users", { params: qs(p as never) }),
   get: (id: string) => apiFetch<UserDto>(`/users/${id}`),
   create: (data: any) => apiFetch<UserDto>("/users", { method: "POST", body: JSON.stringify(data) }),
   update: (id: string, data: any) => apiFetch<UserDto>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   remove: (id: string) => apiFetch<any>(`/users/${id}`, { method: "DELETE" }),
+  setPassword: (id: string, password: string) =>
+    apiFetch<{ success: boolean }>(`/users/${id}/password`, { method: "POST", body: JSON.stringify({ password }) }),
 };
 
 export const settingsApi = {
   get: () => apiFetch<any>("/settings"),
+  donationDetails: () => apiFetch<any>("/settings/donation-details"),
   update: (data: any) => apiFetch<any>("/settings", { method: "PUT", body: JSON.stringify(data) }),
 };
 
 export const auditApi = {
-  list: (p?: { page?: number; pageSize?: number; resource?: string }) =>
+  list: (p?: { page?: number; pageSize?: number; resource?: string; userId?: string }) =>
     apiFetch<Paginated<any>>("/audit-logs", { params: qs(p as never) }),
 };
 
@@ -146,16 +154,32 @@ export const commentsApi = {
   remove: (id: string) => apiFetch<{ id: string; deleted: boolean }>(`/news/admin/comments/${id}`, { method: "DELETE" }),
 };
 
+export interface MessageCounts {
+  all: number; unread: number; read: number; replied: number; archived: number;
+  byStatus: Record<"NEW" | "IN_REVIEW" | "REPLIED" | "CLOSED", number>;
+}
+
 export const contactApi = {
-  list: (p?: { page?: number; pageSize?: number }) =>
+  list: (p?: { page?: number; pageSize?: number; folder?: string; status?: string; type?: "donation"; search?: string; from?: string; to?: string }) =>
     apiFetch<Paginated<any>>("/contact/messages", { params: qs(p as never) }),
-  markRead: (id: string) => apiFetch<any>(`/contact/messages/${id}/read`, { method: "PATCH" }),
+  counts: (type?: "donation") => apiFetch<MessageCounts>("/contact/messages/counts", { params: { type } }),
+  get: (id: string) => apiFetch<any>(`/contact/messages/${id}`),
+  update: (id: string, data: { isRead?: boolean; status?: string; archived?: boolean; adminNotes?: string | null }) =>
+    apiFetch<any>(`/contact/messages/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  reply: (id: string, data: { subject: string; body: string }) =>
+    apiFetch<{ deliveryStatus: "SENT" | "FAILED" | "NOT_CONFIGURED"; message: any }>(`/contact/messages/${id}/reply`, { method: "POST", body: JSON.stringify(data) }),
+  remove: (id: string) => apiFetch<any>(`/contact/messages/${id}`, { method: "DELETE" }),
+  markRead: (id: string, isRead = true) =>
+    apiFetch<any>(`/contact/messages/${id}/read`, { method: "PATCH", body: JSON.stringify({ isRead }) }),
 };
 
 export const pledgesApi = {
-  list: (p?: { page?: number; pageSize?: number; status?: string; search?: string }) =>
+  list: (p?: { page?: number; pageSize?: number; status?: string; search?: string; focusArea?: string; from?: string; to?: string }) =>
     apiFetch<Paginated<PledgeDto>>("/pledges", { params: qs(p as never) }),
-  update: (id: string, data: { status?: string; adminNotes?: string | null }) =>
+  stats: () =>
+    apiFetch<{ total: number; byStatus: Record<string, number>; outstanding: { currency: string; value: string }[] }>("/pledges/stats"),
+  create: (data: Record<string, unknown>) => apiFetch<PledgeDto>("/pledges/admin", { method: "POST", body: JSON.stringify(data) }),
+  update: (id: string, data: Record<string, unknown>) =>
     apiFetch<PledgeDto>(`/pledges/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   remove: (id: string) => apiFetch<{ success: boolean }>(`/pledges/${id}`, { method: "DELETE" }),
 };
@@ -165,4 +189,56 @@ export const impactApi = {
   create: (data: any) => apiFetch<any>("/impact-metrics", { method: "POST", body: JSON.stringify(data) }),
   update: (id: string, data: any) => apiFetch<any>(`/impact-metrics/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   remove: (id: string) => apiFetch<any>(`/impact-metrics/${id}`, { method: "DELETE" }),
+};
+
+// ─── Website content: board members, gallery photos, hero slides ─────────────
+
+function collectionApi(path: string) {
+  return {
+    list: (p?: { page?: number; pageSize?: number; search?: string }) =>
+      apiFetch<Paginated<any>>(`/${path}/admin/all`, { params: qs(p as never) }),
+    get: (id: string) => apiFetch<any>(`/${path}/${id}`),
+    create: (data: any) => apiFetch<any>(`/${path}`, { method: "POST", body: JSON.stringify(data) }),
+    update: (id: string, data: any) => apiFetch<any>(`/${path}/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+    remove: (id: string) => apiFetch<any>(`/${path}/${id}`, { method: "DELETE" }),
+  };
+}
+
+export const boardMembersApi = collectionApi("board-members");
+export const galleryPhotosApi = collectionApi("gallery-photos");
+export const heroSlidesApi = collectionApi("hero-slides");
+
+// ─── Dashboard ───────────────────────────────────────────────────────────────
+
+export interface DashboardStats {
+  news: { total: number; published: number; publishedThisMonth: number };
+  board: { total: number; active: number; changedThisWeek: number };
+  enquiries: { unread: number; thisWeek: number; newPledges: number };
+  /** New donation enquiries (contact messages about donations, not yet handled). */
+  donations: { pending: number };
+  pageContent: { heroSlides: number; galleryPhotos: number; publishedStories: number; changedThisWeek: number };
+}
+
+export interface ActivityItem {
+  id: string;
+  kind: string;
+  title: string;
+  detail: string | null;
+  actor: string | null;
+  at: string;
+}
+
+export const dashboardApi = {
+  /** `activity` is null for roles that may not read the audit log. */
+  summary: () => apiFetch<{ stats: DashboardStats; activity: ActivityItem[] | null }>("/dashboard/summary"),
+};
+
+export const galleryAlbumsApi = {
+  list: () => apiFetch<{ id: string; name: string; description: string | null; displayOrder: number; photoCount: number; coverUrl: string | null }[]>("/gallery-albums/admin/all"),
+  create: (data: { name: string; description?: string | null; displayOrder?: number }) =>
+    apiFetch<any>("/gallery-albums", { method: "POST", body: JSON.stringify(data) }),
+  update: (id: string, data: { name?: string; description?: string | null; displayOrder?: number }) =>
+    apiFetch<any>(`/gallery-albums/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  remove: (id: string, moveTo?: string) =>
+    apiFetch<any>(`/gallery-albums/${id}`, { method: "DELETE", params: { moveTo } }),
 };

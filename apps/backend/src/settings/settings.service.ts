@@ -29,7 +29,7 @@ export class SettingsService {
       : null;
     return {
       ...row,
-      logoUrl: logo?.url ?? null,
+      logoUrl: row.logoUrl ?? logo?.url ?? null,
     };
   }
 
@@ -37,36 +37,43 @@ export class SettingsService {
     return this.shape(await this.getRow());
   }
 
+  /** Email notification switches; all default to on. */
+  async notificationPrefs() {
+    const row = await this.getRow();
+    return row.notificationPrefs ?? {};
+  }
+
+  /**
+   * What the public website may see: no notification preferences, and donation
+   * payment details only once an administrator has marked them confirmed.
+   */
+  async getPublic() {
+    const { notificationPrefs: _prefs, donationDetails, ...rest } = await this.get();
+    return { ...rest, donationDetails: donationDetails?.confirmed ? donationDetails : null };
+  }
+
   async update(input: Partial<SiteSettingsInput>, actorId?: string) {
     const existing = await this.getRow();
+    // Only the fields sent are changed; "" clears an optional text field.
+    const set: Partial<typeof siteSettings.$inferInsert> = { updatedAt: new Date() };
+    for (const [key, value] of Object.entries(input) as [keyof SiteSettingsInput, unknown][]) {
+      if (value === undefined) continue;
+      (set as Record<string, unknown>)[key] = value === "" ? null : value;
+    }
+    if (input.organisationName === "" || input.organisationName === null) delete set.organisationName;
+    if (input.notificationPrefs) set.notificationPrefs = { ...existing.notificationPrefs, ...input.notificationPrefs };
+    if (input.donationDetails) set.donationDetails = { ...existing.donationDetails, ...input.donationDetails };
     const [updated] = await this.db
       .update(siteSettings)
-      .set({
-        organisationName: input.organisationName ?? existing.organisationName,
-        tagline: input.tagline !== undefined ? input.tagline : existing.tagline,
-        email: input.email !== undefined ? input.email || null : existing.email,
-        phone: input.phone !== undefined ? input.phone : existing.phone,
-        address: input.address !== undefined ? input.address : existing.address,
-        logoMediaId:
-          input.logoMediaId !== undefined ? input.logoMediaId : existing.logoMediaId,
-        faviconMediaId:
-          input.faviconMediaId !== undefined ? input.faviconMediaId : existing.faviconMediaId,
-        socialLinks: input.socialLinks ?? existing.socialLinks,
-        seoTitle: input.seoTitle !== undefined ? input.seoTitle : existing.seoTitle,
-        seoDescription:
-          input.seoDescription !== undefined ? input.seoDescription : existing.seoDescription,
-        donationSuggestedAmounts:
-          input.donationSuggestedAmounts ?? existing.donationSuggestedAmounts,
-        donationCurrencies: input.donationCurrencies ?? existing.donationCurrencies,
-        updatedAt: new Date(),
-      })
+      .set(set)
       .where(eq(siteSettings.id, existing.id))
       .returning();
     await this.audit.log({
       userId: actorId,
       action: "settings.updated",
-      resource: "site_settings",
+      resource: "settings",
       resourceId: existing.id,
+      newValue: { name: Object.keys(input).join(", ").slice(0, 120) },
     });
     return this.shape(updated);
   }

@@ -13,7 +13,7 @@ import {
   numeric,
   primaryKey,
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { users } from "./auth";
 import { media } from "./media";
 
@@ -428,9 +428,33 @@ export const contactMessages = pgTable(
     subject: varchar("subject", { length: 300 }).notNull(),
     message: text("message").notNull(),
     isRead: boolean("is_read").notNull().default(false),
+    /** NEW | IN_REVIEW | REPLIED | CLOSED. */
+    status: varchar("status", { length: 20 }).notNull().default("NEW"),
+    adminNotes: text("admin_notes"),
+    repliedAt: timestamp("replied_at", { withTimezone: true }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("contact_messages_created_idx").on(t.createdAt), index("contact_messages_status_idx").on(t.status)],
+);
+
+/** Email replies sent from the CMS, with their delivery result. */
+export const contactReplies = pgTable(
+  "contact_replies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    messageId: uuid("message_id")
+      .notNull()
+      .references(() => contactMessages.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    subject: varchar("subject", { length: 300 }).notNull(),
+    body: text("body").notNull(),
+    /** SENT | FAILED | NOT_CONFIGURED (email service not set up). */
+    deliveryStatus: varchar("delivery_status", { length: 20 }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("contact_messages_created_idx").on(t.createdAt)],
+  (t) => [index("contact_replies_message_idx").on(t.messageId)],
 );
 
 export const pledgeStatusEnum = pgEnum("pledge_status", [
@@ -438,6 +462,9 @@ export const pledgeStatusEnum = pgEnum("pledge_status", [
   "CONTACTED",
   "FULFILLED",
   "CANCELLED",
+  "CONFIRMED",
+  "PARTIALLY_FULFILLED",
+  "EXPIRED",
 ]);
 
 /** A promise to give later, made through the website's pledge form. No payment is taken online. */
@@ -448,7 +475,22 @@ export const pledges = pgTable(
     name: varchar("name", { length: 200 }).notNull(),
     email: varchar("email", { length: 320 }).notNull(),
     phone: varchar("phone", { length: 50 }),
-    amount: numeric("amount", { precision: 14, scale: 2 }).notNull(),
+    /** Human-friendly reference, e.g. PLG-2026-0007 (from pledge_reference_seq). */
+    reference: varchar("reference", { length: 20 })
+      .notNull()
+      .unique()
+      .default(sql`'PLG-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('pledge_reference_seq')::text, 4, '0')`),
+    /** Company or organisation making the pledge, if any. */
+    organisation: varchar("organisation", { length: 200 }),
+    /** FINANCIAL (amount) or IN_KIND (goods or services, described below). */
+    pledgeType: varchar("pledge_type", { length: 20 }).notNull().default("FINANCIAL"),
+    inKindDescription: text("in_kind_description"),
+    /** Slug of a SEDA focus area, e.g. "education". */
+    focusArea: varchar("focus_area", { length: 40 }),
+    /** Null for in-kind pledges. A pledge is a promise: this is not money received. */
+    amount: numeric("amount", { precision: 14, scale: 2 }),
+    /** Value recorded as fulfilled so far (by staff, after confirming receipt). */
+    fulfilledAmount: numeric("fulfilled_amount", { precision: 14, scale: 2 }).notNull().default("0"),
     currency: varchar("currency", { length: 3 }).notNull().default("SLE"),
     frequency: varchar("frequency", { length: 30 }).notNull(),
     paymentMethod: varchar("payment_method", { length: 50 }),
@@ -456,6 +498,7 @@ export const pledges = pgTable(
     message: text("message"),
     status: pledgeStatusEnum("status").notNull().default("NEW"),
     adminNotes: text("admin_notes"),
+    followUpDate: varchar("follow_up_date", { length: 10 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -499,6 +542,33 @@ export const siteSettings = pgTable("site_settings", {
   socialLinks: jsonb("social_links").$type<Record<string, string>>().notNull().default({}),
   seoTitle: varchar("seo_title", { length: 200 }),
   seoDescription: varchar("seo_description", { length: 500 }),
+  shortName: varchar("short_name", { length: 100 }),
+  description: text("description"),
+  about: text("about"),
+  vision: text("vision"),
+  mission: text("mission"),
+  focusAreas: jsonb("focus_areas").$type<string[]>().notNull().default([]),
+  workingHours: varchar("working_hours", { length: 200 }),
+  seoKeywords: varchar("seo_keywords", { length: 500 }),
+  allowIndexing: boolean("allow_indexing").notNull().default(true),
+  /** Image URLs (an uploaded media URL or a path bundled with the website). */
+  logoUrl: varchar("logo_url", { length: 1000 }),
+  faviconUrl: varchar("favicon_url", { length: 1000 }),
+  socialImageUrl: varchar("social_image_url", { length: 1000 }),
+  notificationPrefs: jsonb("notification_prefs")
+    .$type<{ contactForm?: boolean; pledges?: boolean; donationEnquiries?: boolean }>()
+    .notNull()
+    .default({}),
+  /** Mobile Money and bank details shown on the Donate page. */
+  donationDetails: jsonb("donation_details")
+    .$type<{
+      mobileMoney?: { provider: string; number: string; accountName?: string }[];
+      banks?: { bankName: string; accountName: string; accountNumber: string; branch?: string }[];
+      instructions?: string | null;
+      confirmed?: boolean;
+    }>()
+    .notNull()
+    .default({}),
   donationSuggestedAmounts: jsonb("donation_suggested_amounts")
     .$type<number[]>()
     .notNull()
@@ -588,3 +658,83 @@ export const paymentsRelations = relations(payments, ({ one, many }) => ({
 export const paymentEventsRelations = relations(paymentEvents, ({ one }) => ({
   payment: one(payments, { fields: [paymentEvents.paymentId], references: [payments.id] }),
 }));
+
+// ─── Website content managed in the CMS ──────────────────────────────────────
+// Image fields hold a URL: either an uploaded media item's URL or a path to a
+// photo bundled with the website (e.g. /images/members/name.jpg).
+
+/** Board members shown on the About and Home pages. */
+export const boardMembers = pgTable(
+  "board_members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 200 }).notNull(),
+    role: varchar("role", { length: 200 }).notNull(),
+    photoUrl: varchar("photo_url", { length: 1000 }),
+    bio: text("bio"),
+    tagline: text("tagline"),
+    /** Full profile: [{ kicker?, title?, paragraphs: string[], quote? }]. */
+    profileSections: jsonb("profile_sections").$type<
+      { kicker?: string; title?: string; paragraphs: string[]; quote?: boolean }[]
+    >(),
+    isActive: boolean("is_active").notNull().default(true),
+    displayOrder: integer("display_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("board_members_order_idx").on(t.isActive, t.displayOrder)],
+);
+
+/** Albums on the Gallery page; a photo's `category` holds its album's name. */
+export const galleryAlbums = pgTable("gallery_albums", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 50 }).notNull().unique(),
+  description: text("description"),
+  displayOrder: integer("display_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Photos on the website's Gallery page. */
+export const galleryPhotos = pgTable(
+  "gallery_photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    imageUrl: varchar("image_url", { length: 1000 }).notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    alt: varchar("alt", { length: 500 }).notNull(),
+    caption: text("caption"),
+    category: varchar("category", { length: 50 }).notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    displayOrder: integer("display_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("gallery_photos_order_idx").on(t.isActive, t.displayOrder)],
+);
+
+/** Slides in the Home page hero carousel (after the fixed first slide). */
+export const heroSlides = pgTable(
+  "hero_slides",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    imageUrl: varchar("image_url", { length: 1000 }).notNull(),
+    /** CSS object-position, e.g. "50% 40%". */
+    imagePosition: varchar("image_position", { length: 50 }),
+    alt: varchar("alt", { length: 500 }).notNull(),
+    eyebrow: varchar("eyebrow", { length: 100 }),
+    title: varchar("title", { length: 200 }).notNull(),
+    highlight: varchar("highlight", { length: 200 }),
+    body: text("body"),
+    primaryLabel: varchar("primary_label", { length: 100 }),
+    primaryHref: varchar("primary_href", { length: 500 }),
+    secondaryLabel: varchar("secondary_label", { length: 100 }),
+    secondaryHref: varchar("secondary_href", { length: 500 }),
+    isActive: boolean("is_active").notNull().default(true),
+    displayOrder: integer("display_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("hero_slides_order_idx").on(t.isActive, t.displayOrder)],
+);

@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { Menu, X, ChevronDown, ArrowRight, Heart } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Menu, X, ChevronDown, ArrowRight } from "lucide-react";
 
 interface NavLink {
   href: string;
@@ -75,6 +75,12 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Where the menu panel starts: the header's bottom edge, which is lower
+  // while the top contact bar is in view (lg and up, at the top of the page).
+  const [menuTop, setMenuTop] = useState<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (open && headerRef.current) setMenuTop(Math.round(headerRef.current.getBoundingClientRect().bottom));
+  }, [open]);
   const [mobileOpen, setMobileOpen] = useState<string | null>(null);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -131,7 +137,7 @@ export function Header() {
         first.focus();
       }
     };
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia("(min-width: 1280px)");
     const onResize = () => {
       if (mq.matches) setOpen(false);
     };
@@ -177,7 +183,7 @@ export function Header() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex xl:gap-8" aria-label="Primary">
+          <nav className="hidden items-center gap-2 xl:flex" aria-label="Primary">
             {nav.map((item) => {
               const isActive = item.columns
                 ? inSection(pathname, item.href) && pathname !== item.href
@@ -211,7 +217,7 @@ export function Header() {
                     aria-current={pathname === item.href ? "page" : undefined}
                     aria-controls={item.columns ? panelId : undefined}
                     aria-expanded={item.columns ? activeMenu === item.label : undefined}
-                    className={`group/nav relative flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-base font-semibold transition-colors xl:px-4 xl:text-lg ${
+                    className={`group/nav relative flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-base font-semibold transition-colors 2xl:px-4 2xl:text-lg ${
                       isActive
                         ? "text-seda-deep dark:text-seda-lime"
                         : "text-seda-deep/80 hover:text-seda-deep dark:text-white dark:hover:text-seda-lime"
@@ -287,19 +293,18 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 lg:mr-[min(0px,calc(1.5rem_-_(100vw_-_90rem)_/_2))]">
             <ThemeToggle />
-            <span className="mx-2 hidden h-9 w-px bg-seda-lime sm:block dark:bg-seda-lime/50" aria-hidden="true" />
             <Link
               href="/donate"
               className="btn btn-primary btn-md hidden sm:inline-flex"
             >
-              <Heart className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" /> Donate
+              Donate
             </Link>
             <button
               ref={toggleRef}
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-stone-700 hover:bg-stone-100 dark:text-white dark:hover:bg-white/10 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-stone-700 hover:bg-stone-100 dark:text-white dark:hover:bg-white/10 xl:hidden"
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -315,7 +320,8 @@ export function Header() {
       {open && (
         <nav
           id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-24 z-50 flex flex-col overflow-y-auto overscroll-contain bg-[#ffffff] dark:bg-seda-ink px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:hidden"
+          style={menuTop !== undefined ? { top: menuTop } : undefined}
+          className="fixed inset-x-0 bottom-0 top-24 z-50 flex flex-col overflow-y-auto overscroll-contain bg-[#ffffff] dark:bg-seda-ink px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 xl:hidden"
           aria-label="Mobile"
         >
           <ul className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-1">
@@ -376,7 +382,7 @@ export function Header() {
           {/* The header hides its Donate button on narrow phones, so offer it here. */}
           <div className="mx-auto mt-6 w-full max-w-2xl sm:hidden">
             <Link href="/donate" className="btn btn-primary btn-lg w-full" onClick={() => setOpen(false)}>
-              <Heart className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" /> Donate
+              Donate
             </Link>
           </div>
         </nav>

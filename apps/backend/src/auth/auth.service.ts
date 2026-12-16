@@ -8,7 +8,7 @@ import { JwtService } from "@nestjs/jwt";
 import { ConfigService } from "@nestjs/config";
 import { eq, and, gt, isNull } from "drizzle-orm";
 import * as bcrypt from "bcryptjs";
-import { randomBytes } from "crypto";
+import { randomBytes, randomUUID } from "crypto";
 import {
   users,
   userRoles,
@@ -17,7 +17,11 @@ import {
 } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
 import { DB } from "../database/database.module";
-import { hashToken } from "../common/utils";
+import { escapeHtml, hashToken } from "../common/utils";
+
+const INVALID_LOGIN = "Incorrect email or password";
+/** bcrypt hash of a random string, compared against when an email is unknown. */
+const DUMMY_HASH = "$2a$12$Kdv.TtIQpPq3q6yqx4UWz.PxlKz5PopFaXd/6tQ0JWZIt4dIZjMvq";
 import type { UserRole, LoginResponse, UserDto } from "@dbc/types";
 import { BrevoService } from "../integrations/brevo/brevo.service";
 
@@ -62,14 +66,22 @@ export class AuthService {
       .where(eq(users.email, email.toLowerCase().trim()))
       .limit(1);
 
-    if (!user) throw new UnauthorizedException("Invalid credentials");
-
-    if (user.lockedUntil && user.lockedUntil > new Date()) {
-      throw new UnauthorizedException("Account temporarily locked. Try again later.");
+    // One generic message for every failure that could otherwise reveal
+    // whether an email has an account. Unknown emails still run a bcrypt
+    // comparison so they take as long as known ones.
+    if (!user) {
+      await bcrypt.compare(password, DUMMY_HASH);
+      throw new UnauthorizedException(INVALID_LOGIN);
     }
-    if (!user.isActive) throw new UnauthorizedException("Account is disabled");
 
     const valid = await bcrypt.compare(password, user.passwordHash);
+    const locked = Boolean(user.lockedUntil && user.lockedUntil > new Date());
+
+    // Lock and disabled states are only explained to someone who knows the password.
+    if (locked) {
+      if (!valid) throw new UnauthorizedException(INVALID_LOGIN);
+      throw new UnauthorizedException("Too many failed attempts. Please try again in a few minutes.");
+    }
     if (!valid) {
       const attempts = user.failedLoginAttempts + 1;
       await this.db
@@ -82,8 +94,9 @@ export class AuthService {
               : null,
         })
         .where(eq(users.id, user.id));
-      throw new UnauthorizedException("Invalid credentials");
+      throw new UnauthorizedException(INVALID_LOGIN);
     }
+    if (!user.isActive) throw new UnauthorizedException("This account is disabled. Contact an administrator.");
 
     await this.db
       .update(users)
@@ -113,7 +126,8 @@ export class AuthService {
     const refreshSecret =
       this.config.get<string>("JWT_REFRESH_SECRET") ?? "dev-refresh-secret";
     const refreshToken = await this.jwt.signAsync(
-      { sub: userId, email, name, roles: rolesList, type: "refresh" },
+      // jti makes every refresh token unique, even two issued in the same second.
+      { sub: userId, email, name, roles: rolesList, type: "refresh", jti: randomUUID() },
       {
         secret: refreshSecret,
         expiresIn: this.config.get<string>("JWT_REFRESH_EXPIRES_IN") ?? "7d",
@@ -197,11 +211,14 @@ export class AuthService {
       })
       .where(eq(users.id, user.id));
 
-    const resetUrl = `${process.env.NEXT_PUBLIC_CMS_URL ?? "http://localhost:3001"}/reset-password?token=${token}`;
+    // The CMS is served under /cms (its basePath), whether or not the env value includes it.
+    let cmsBase = (process.env.NEXT_PUBLIC_CMS_URL ?? "http://localhost:3001").replace(/\/+$/, "");
+    if (!cmsBase.endsWith("/cms")) cmsBase += "/cms";
+    const resetUrl = `${cmsBase}/reset-password?token=${token}`;
     await this.brevo.sendEmail({
       to: user.email,
       subject: "Reset your SEDA Foundation CMS password",
-      html: `<p>Hi ${user.name},</p><p>Reset your password: <a href="${resetUrl}">${resetUrl}</a></p><p>This link expires in 1 hour.</p>`,
+      html: `<p>Hi ${escapeHtml(user.name)},</p><p>Reset your password: <a href="${resetUrl}">${resetUrl}</a></p><p>This link expires in 1 hour.</p>`,
     });
     return { success: true };
   }
@@ -239,7 +256,7 @@ export class AuthService {
     const [user] = await this.db.select().from(users).where(eq(users.id, userId)).limit(1);
     if (!user) throw new UnauthorizedException();
     const valid = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!valid) throw new UnauthorizedException("Current password is incorrect");
+    if (!valid) throw new BadRequestException("Current password is incorrect");
     const passwordHash = await bcrypt.hash(newPassword, 12);
     await this.db.update(users).set({ passwordHash }).where(eq(users.id, user.id));
     return { success: true };

@@ -59,6 +59,6 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
   ];
 
   if (!id || !initial) return <p className="text-stone-500">Loading…</p>;
-  return <EntityForm title={`Edit: ${initial.title}`} fields={fields} initial={initial}
+  return <EntityForm quickActions={[{ label: "Save draft", set: { status: "DRAFT" } }, { label: "Publish article", set: { status: "PUBLISHED" }, primary: true }]} title={`Edit: ${initial.title}`} fields={fields} initial={initial}
     backHref="/news" onSubmit={(d) => newsApi.update(id, d)} />;
 }

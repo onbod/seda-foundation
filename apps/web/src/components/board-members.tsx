@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { UserRound } from "lucide-react";
-import { MEMBERS } from "@/content/members";
+import { getBoardMembers } from "@/lib/site-content";
 import { MemberProfileButton } from "./member-profile-dialog";
 
 const BOARD_PLACEHOLDERS = 4;
@@ -10,10 +10,11 @@ const CARD_WIDTH =
 
 /**
  * Board member cards (portrait photo, name, role), shared by the About page
- * and the home page. Members come from content/members.ts; while that list is
- * empty, clearly labelled placeholder cards are shown instead.
+ * and the home page. Members come from the CMS (or content/members.ts when the
+ * CMS has none); while there are none at all, labelled placeholder cards show.
  */
-export function BoardGrid({ headingLevel = "h3" }: { headingLevel?: "h3" | "h4" }) {
+export async function BoardGrid({ headingLevel = "h3" }: { headingLevel?: "h3" | "h4" }) {
+  const MEMBERS = await getBoardMembers();
   const H = headingLevel;
   return (
     <>

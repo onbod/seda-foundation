@@ -14,7 +14,9 @@
     "generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate",
     "studio": "drizzle-kit studio",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed:site-content": "tsx scripts/seed-site-content.ts",
+    "setup:admin": "node scripts/setup-admin.mjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.38.3",

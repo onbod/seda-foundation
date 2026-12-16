@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/header";
 import { TopBar } from "@/components/layout/top-bar";
 import { Footer } from "@/components/layout/footer";
 import { AppLoader } from "@/components/layout/app-loader";
+import { AnalyticsTracker } from "@/components/layout/analytics-tracker";
 import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { ScrollReveal } from "@/components/layout/scroll-reveal";
 import { api } from "@/lib/api";
@@ -132,6 +133,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="flex min-h-screen flex-col font-sans">
         <AppLoader />
+        <AnalyticsTracker />
         <ScrollProgress />
         <ScrollReveal />
         <a

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Heart } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatCurrency, formatDate, campaignProgress } from "@/lib/format";
 import { HomeHero } from "@/components/home-hero";
@@ -478,7 +478,7 @@ export default async function HomePage() {
               href="/donate"
               className="btn btn-primary btn-lg"
             >
-              <Heart strokeWidth={2.4} aria-hidden="true" /> Donate Now <ArrowRight className="btn-arrow" aria-hidden="true" />
+              Donate Now <ArrowRight className="btn-arrow" aria-hidden="true" />
             </Link>
             <Link
               href="/impact"

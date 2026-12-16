@@ -1,3 +1,5 @@
+import { getDemoUser } from "./demo";
+
 // The CMS is served under /cms (see next.config.ts basePath).
 export const BASE_PATH = "/cms";
 
@@ -22,6 +24,28 @@ interface FetchOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined | null>;
 }
 
+/** Auth calls that must not trigger a session refresh or a redirect to login. */
+const NO_REFRESH = new Set(["/auth/login", "/auth/refresh", "/auth/logout", "/auth/forgot-password", "/auth/reset-password"]);
+
+let refreshing: Promise<boolean> | null = null;
+
+/** Exchanges the refresh cookie for new session cookies. Concurrent callers share one request. */
+export function refreshSession(): Promise<boolean> {
+  refreshing ??= fetch(`${apiBase().replace(/\/+$/, "")}${API_PREFIX}/auth/refresh`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+    cache: "no-store",
+  })
+    .then((r) => r.ok)
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
 export async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
   const { params, ...init } = options;
   const url = new URL(`${apiBase().replace(/\/+$/, "")}${API_PREFIX}${path}`);
@@ -31,15 +55,30 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
     }
   }
 
-  const res = await fetch(url.toString(), {
-    ...init,
-    credentials: "include",
-    // FormData (file uploads) sets its own multipart Content-Type.
-    headers: init.body instanceof FormData ? { ...init.headers } : { "Content-Type": "application/json", ...init.headers },
-    cache: "no-store",
-  });
+  const send = () =>
+    fetch(url.toString(), {
+      ...init,
+      credentials: "include",
+      // FormData (file uploads) sets its own multipart Content-Type.
+      headers: init.body instanceof FormData ? { ...init.headers } : { "Content-Type": "application/json", ...init.headers },
+      cache: "no-store",
+    });
 
-  if (res.status === 401 && typeof window !== "undefined" && !path.startsWith("/auth")) {
+  let res = await send();
+
+  // The access cookie lasts 15 minutes; renew it once from the refresh cookie
+  // and retry, so editors aren't signed out in the middle of their work.
+  if (res.status === 401 && typeof window !== "undefined" && !NO_REFRESH.has(path) && (await refreshSession())) {
+    res = await send();
+  }
+
+  if (
+    res.status === 401 &&
+    typeof window !== "undefined" &&
+    !NO_REFRESH.has(path) &&
+    // A demo session has no API access; stay on the page instead of bouncing to login.
+    !getDemoUser()
+  ) {
     window.location.href = `${BASE_PATH}/login`;
     throw new ApiError(401, "UNAUTHORIZED", "Session expired");
   }

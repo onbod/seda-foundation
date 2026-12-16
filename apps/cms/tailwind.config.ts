@@ -8,6 +8,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // SEDA dashboard palette
+        seda: {
+          forest: "#063B2B",
+          dark: "#03271E",
+          pine: "#0B4935",
+          lime: "#8FEA20",
+          green: "#19A65A",
+          off: "#F7F9F6",
+          grey: "#E7ECE8",
+        },
         // Brand palette (kept under the legacy `dbc` name) — deep forest green + warm earth + gold accent
         dbc: {
           green: {

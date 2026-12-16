@@ -26,3 +26,49 @@
   * { @apply border-border; }
   body { @apply bg-slate-50 text-foreground antialiased; }
 }
+
+/* ---------- Loading splash: the same ring-and-logo loader as the public website ---------- */
+.brand-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+.brand-loader[data-done] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.brand-loader__spinner {
+  --loader-size: 4px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand-loader__logo {
+  position: absolute;
+  width: calc(26 * var(--loader-size));
+  height: auto;
+}
+.brand-loader__ring {
+  width: calc(48 * var(--loader-size));
+  height: calc(48 * var(--loader-size));
+  border: calc(5 * var(--loader-size)) solid;
+  border-color: #19A65A transparent;
+  border-radius: 50%;
+  display: inline-block;
+  box-sizing: border-box;
+  animation: brand-loader-rotation 1s linear infinite;
+}
+@media (max-width: 480px) {
+  .brand-loader__spinner { --loader-size: 3px; }
+}
+@keyframes brand-loader-rotation {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

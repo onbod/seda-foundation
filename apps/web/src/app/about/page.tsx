@@ -10,7 +10,6 @@ import {
   Flag,
   GraduationCap,
   Handshake,
-  Heart,
   HeartPulse,
   Lightbulb,
   MapPin,
@@ -548,7 +547,7 @@ export default function AboutPage() {
                 href="/donate"
                 className="inline-flex min-h-[52px] items-center gap-2.5 rounded-lg border-2 border-white/80 px-7 text-base font-bold text-white transition-colors hover:bg-white/10"
               >
-                <Heart className="h-5 w-5" aria-hidden="true" /> Donate Now <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                Donate Now <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             </div>
           </div>

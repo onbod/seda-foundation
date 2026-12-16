@@ -21,6 +21,8 @@ async function bootstrap() {
   // under Fastify so long news and story bodies still fit.
   app.useBodyParser("json", { limit: "1mb" });
   app.useBodyParser("urlencoded", { limit: "1mb", extended: true });
+  // Analytics beacons from the website are sent as small text/plain bodies.
+  app.useBodyParser("text", { limit: "4kb", type: "text/plain" });
 
   app.use(
     helmet({

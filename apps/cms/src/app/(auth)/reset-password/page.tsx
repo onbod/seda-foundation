@@ -1,60 +1,113 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import { authApi } from "@/lib/admin-api";
-import { Heart } from "lucide-react";
+import { ApiError } from "@/lib/api";
+import { AUTH_BUTTON, AUTH_INPUT, AuthHeading, AuthShell } from "@/components/auth/auth-shell";
 
-export default function ResetPasswordPage() {
+function ResetForm() {
   const router = useRouter();
-  const [token, setToken] = useState("");
+  // The emailed link carries the token; it is never shown or typed.
+  const token = useSearchParams().get("token") ?? "";
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError("");
+    if (password.length < 8) return setError("Use at least 8 characters.");
+    if (password !== confirm) return setError("The two passwords don't match.");
+    setLoading(true);
     try {
       await authApi.resetPassword(token, password);
       setDone(true);
-      setTimeout(() => router.push("/login"), 2000);
+      setTimeout(() => router.replace("/login"), 2500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reset failed");
+      setError(
+        err instanceof ApiError && err.status === 400
+          ? "This reset link is invalid or has expired. Request a new one."
+          : "We couldn't update the password. Please try again shortly.",
+      );
       setLoading(false);
     }
   }
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-dbc-green-950 to-dbc-green-900 px-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-xl">
-        <div className="mb-6 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-dbc-green-800 text-dbc-gold-300">
-            <Heart className="h-5 w-5" fill="currentColor" />
-          </div>
-          <h1 className="mt-4 font-serif text-2xl font-bold text-dbc-green-950">Set new password</h1>
-        </div>
-        {done ? (
-          <p className="text-center text-sm text-emerald-600">Password updated. Redirecting to sign in…</p>
-        ) : (
-          <form onSubmit={submit} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-stone-700">Reset token</label>
-              <input required value={token} onChange={(e) => setToken(e.target.value)} className="w-full rounded-md border border-stone-300 px-4 py-2.5 text-sm focus:border-dbc-green-600 focus:outline-none" placeholder="From email link" />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-stone-700">New password</label>
-              <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-md border border-stone-300 px-4 py-2.5 text-sm focus:border-dbc-green-600 focus:outline-none" />
-            </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <button type="submit" disabled={loading} className="w-full rounded-md bg-dbc-green-700 px-6 py-3 text-sm font-semibold text-white hover:bg-dbc-green-800 disabled:opacity-60">
-              {loading ? "Updating…" : "Update password"}
-            </button>
-          </form>
-        )}
+  if (!token) {
+    return (
+      <>
+        <AuthHeading title="Link not valid" subtitle="Open the reset link from your email, or request a new one." />
+        <Link href="/forgot-password" className={`${AUTH_BUTTON} mt-9`}>
+          Request a new link <ArrowRight className="h-5 w-5" aria-hidden="true" />
+        </Link>
+      </>
+    );
+  }
+
+  if (done) {
+    return (
+      <div>
+        <CheckCircle2 className="h-12 w-12 text-[#19A65A]" strokeWidth={1.6} aria-hidden="true" />
+        <AuthHeading title="Password updated" subtitle="Taking you to sign in…" />
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <>
+      <AuthHeading title="Set a new password" subtitle="Choose a password of at least 8 characters." />
+      <form onSubmit={submit} noValidate className="mt-9 space-y-6" aria-busy={loading}>
+        {(["password", "confirm"] as const).map((name) => (
+          <div key={name}>
+            <label htmlFor={name} className="mb-2 block text-base font-bold text-stone-900">
+              {name === "password" ? "New password" : "Confirm new password"}
+            </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-500" aria-hidden="true" />
+              <input
+                id={name}
+                type={show ? "text" : "password"}
+                autoComplete="new-password"
+                value={name === "password" ? password : confirm}
+                onChange={(e) => (name === "password" ? setPassword : setConfirm)(e.target.value)}
+                disabled={loading}
+                className={`${AUTH_INPUT} pr-12`}
+              />
+              {name === "password" && (
+                <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide passwords" : "Show passwords"} aria-pressed={show}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-stone-500 hover:text-[#063B2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19A65A]">
+                  {show ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        <div role="alert" aria-live="assertive">
+          {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+        </div>
+        <button type="submit" disabled={loading} className={AUTH_BUTTON}>
+          {loading ? <><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Updating…</> : <>Update password <ArrowRight className="h-5 w-5" aria-hidden="true" /></>}
+        </button>
+      </form>
+    </>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <AuthShell>
+      <Suspense>
+        <ResetForm />
+      </Suspense>
+      <Link href="/login" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#063B2B] hover:text-[#19A65A] hover:underline">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to sign in
+      </Link>
+    </AuthShell>
   );
 }

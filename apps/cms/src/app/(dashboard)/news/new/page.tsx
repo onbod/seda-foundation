@@ -47,6 +47,6 @@ export default function NewNewsPage() {
       hint: "Optional extra photos, shown as thumbnails beside the featured image. Visitors can click one to view it large." },
     ...FIELDS.slice(5),
   ];
-  return <EntityForm title="New News Article" fields={fields} backHref="/news"
+  return <EntityForm quickActions={[{ label: "Save draft", set: { status: "DRAFT" } }, { label: "Publish article", set: { status: "PUBLISHED" }, primary: true }]} title="New News Article" fields={fields} backHref="/news"
     onSubmit={(d) => newsApi.create({ ...d, slug: d.slug || undefined })} />;
 }

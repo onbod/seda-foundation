@@ -13,6 +13,7 @@ import { NewsModule } from "./content/news/news.module";
 import { ProgramsModule } from "./content/programs/programs.module";
 import { CommunitiesModule } from "./content/communities/communities.module";
 import { PartnersModule } from "./content/partners/partners.module";
+import { SiteContentModule } from "./content/site-content/site-content.module";
 import { CampaignsModule } from "./fundraising/campaigns/campaigns.module";
 import { DonationsModule } from "./fundraising/donations/donations.module";
 import { ReportsModule } from "./fundraising/reports/reports.module";
@@ -24,6 +25,8 @@ import { NewsletterModule } from "./newsletter/newsletter.module";
 import { SettingsModule } from "./settings/settings.module";
 import { ImpactMetricsModule } from "./impact-metrics/impact-metrics.module";
 import { HealthModule } from "./health/health.module";
+import { DashboardModule } from "./dashboard/dashboard.module";
+import { AnalyticsModule } from "./analytics/analytics.module";
 
 @Module({
   imports: [
@@ -40,6 +43,7 @@ import { HealthModule } from "./health/health.module";
     ProgramsModule,
     CommunitiesModule,
     PartnersModule,
+    SiteContentModule,
     CampaignsModule,
     DonationsModule,
     ReportsModule,
@@ -51,6 +55,8 @@ import { HealthModule } from "./health/health.module";
     SettingsModule,
     ImpactMetricsModule,
     HealthModule,
+    DashboardModule,
+    AnalyticsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

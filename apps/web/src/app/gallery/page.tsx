@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PhotoGallery } from "@/components/photo-gallery";
-import { GALLERY_CATEGORIES, GALLERY_PHOTOS } from "@/content/gallery";
+import { getGalleryAlbums, getGalleryPhotos } from "@/lib/site-content";
 
 export const metadata: Metadata = pageMetadata({
   title: "Photo Gallery: SEDA Foundation in Sierra Leone",
@@ -12,7 +12,9 @@ export const metadata: Metadata = pageMetadata({
   path: "/gallery",
 });
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const photos = await getGalleryPhotos();
+  const albums = await getGalleryAlbums(photos);
   return (
     <>
       <PageHero
@@ -29,7 +31,7 @@ export default function GalleryPage() {
             />
           </div>
           <div className="mt-10">
-            <PhotoGallery photos={GALLERY_PHOTOS} categories={GALLERY_CATEGORIES} />
+            <PhotoGallery photos={photos} categories={albums} />
           </div>
         </div>
       </section>

@@ -12,6 +12,7 @@ import {
   Zap,
 } from "lucide-react";
 import { CONTACT_EMAIL, CONTACT_PHONE, DONATION_DETAILS, pageMetadata } from "@/lib/site";
+import { apiFetch } from "@/lib/api";
 import { CopyButton } from "@/components/copy-button";
 import { PledgeButton } from "@/components/pledge-dialog";
 
@@ -22,9 +23,28 @@ export const metadata: Metadata = pageMetadata({
   path: "/donate",
 });
 
-/** Hide placeholder payment numbers from real visitors until SEDA confirms them. */
-const SHOW_DETAILS = DONATION_DETAILS.confirmed || process.env.NODE_ENV !== "production";
-const IS_PLACEHOLDER = !DONATION_DETAILS.confirmed;
+type DonationDetails = {
+  mobileMoney: { provider: string; number: string; accountName?: string }[];
+  banks: { bankName: string; accountName: string; accountNumber: string; branch?: string }[];
+  instructions?: string | null;
+};
+
+/**
+ * Payment details confirmed by a finance officer in the CMS (Donations > Mobile Money & Bank Details).
+ * Until some are confirmed there, the site falls back to the details in src/lib/site.ts.
+ */
+async function getDonationDetails(): Promise<{ details: DonationDetails; fromCms: boolean }> {
+  try {
+    const s = await apiFetch<{ donationDetails: DonationDetails | null }>("/settings/public");
+    const d = s.donationDetails;
+    if (d && (d.mobileMoney?.length || d.banks?.length)) {
+      return { details: { mobileMoney: d.mobileMoney ?? [], banks: d.banks ?? [], instructions: d.instructions ?? null }, fromCms: true };
+    }
+  } catch {
+    // API unreachable: use the bundled details below.
+  }
+  return { details: { mobileMoney: [...DONATION_DETAILS.mobileMoney], banks: [...DONATION_DETAILS.banks] }, fromCms: false };
+}
 
 const HERO_POINTS = [
   { Icon: Leaf, text: ["Empower", "Communities"] },
@@ -41,8 +61,8 @@ const SUPPORT_AREAS = [
 ];
 
 /** Development-only reminder that the payment details are still placeholders. */
-function PlaceholderNotice() {
-  if (!IS_PLACEHOLDER) return null;
+function PlaceholderNotice({ placeholder }: { placeholder: boolean }) {
+  if (!placeholder) return null;
   return (
     <p className="mx-auto mt-5 max-w-2xl rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900">
       Placeholder payment details from the mockup. Replace them in <code>src/lib/site.ts</code> and set{" "}
@@ -67,7 +87,11 @@ function ProviderTile({ provider }: { provider: string }) {
   );
 }
 
-export default function DonatePage() {
+export default async function DonatePage() {
+  const { details, fromCms } = await getDonationDetails();
+  /** Hide placeholder payment numbers from real visitors until SEDA confirms them. */
+  const IS_PLACEHOLDER = !fromCms && !DONATION_DETAILS.confirmed;
+  const SHOW_DETAILS = !IS_PLACEHOLDER || process.env.NODE_ENV !== "production";
   return (
     <>
       {/* ─── Hero: deep green message panel, lime curve, photo ─────────── */}
@@ -115,7 +139,7 @@ export default function DonatePage() {
             </ul>
             <div className="mt-9 flex flex-wrap gap-4">
               <a href="#ways-to-donate" className="btn btn-primary btn-lg">
-                <Heart aria-hidden="true" /> Donate Now
+                Donate Now
               </a>
               <PledgeButton className="btn btn-secondary btn-lg on-dark" />
             </div>
@@ -136,9 +160,12 @@ export default function DonatePage() {
               Support SEDA through Mobile Money or a Bank Transfer. Your contribution, no matter the size, helps us
               create lasting impact in our communities.
             </p>
-            <PlaceholderNotice />
+            <PlaceholderNotice placeholder={IS_PLACEHOLDER} />
           </div>
 
+          {details.instructions && (
+            <p className="mx-auto mt-6 max-w-2xl whitespace-pre-line text-center text-stone-700 dark:text-white/80">{details.instructions}</p>
+          )}
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {/* Mobile money */}
             <div className="rounded-3xl bg-[#EEF6F1] p-6 sm:p-10 dark:bg-white/[0.06]">
@@ -152,8 +179,8 @@ export default function DonatePage() {
                 </div>
               </div>
               <ul className="mt-8 space-y-4">
-                {DONATION_DETAILS.mobileMoney.map(({ provider, number }) => (
-                  <li key={provider} className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                {details.mobileMoney.map(({ provider, number }) => (
+                  <li key={`${provider}-${number}`} className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <ProviderTile provider={provider} />
                     <div className="flex h-16 flex-1 items-center justify-between rounded-xl bg-[#ffffff] pl-6 pr-3 shadow-sm dark:bg-white/10">
                       {SHOW_DETAILS ? (
@@ -185,7 +212,7 @@ export default function DonatePage() {
               </div>
               {SHOW_DETAILS ? (
                 <div className="mt-8 space-y-5">
-                  {DONATION_DETAILS.banks.map((bank) => (
+                  {details.banks.map((bank) => (
                     <dl
                       key={`${bank.bankName}-${bank.accountNumber}`}
                       className="overflow-hidden rounded-xl border border-stone-200 dark:border-white/15"
@@ -196,8 +223,8 @@ export default function DonatePage() {
                           ["Account Name", bank.accountName],
                           ["Account Number", bank.accountNumber],
                           ["Branch", bank.branch],
-                        ] as [string, string][]
-                      ).map(([k, v], i) => (
+                        ] as [string, string | undefined][]
+                      ).filter((r): r is [string, string] => !!r[1]).map(([k, v], i) => (
                         <div key={k} className={`grid grid-cols-1 min-[400px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] ${i > 0 ? "border-t border-stone-200 dark:border-white/15" : ""}`}>
                           <dt className="bg-[#EEF6F1] px-4 py-3 font-semibold text-seda-deep sm:px-6 dark:bg-white/[0.06] dark:text-white">{k}</dt>
                           <dd className="flex items-center justify-between gap-2 px-4 py-3 text-stone-800 sm:px-6 dark:text-white/90">

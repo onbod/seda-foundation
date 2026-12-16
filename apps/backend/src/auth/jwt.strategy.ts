@@ -1,9 +1,12 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
+import type { Request } from "express";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
 import { ConfigService } from "@nestjs/config";
 import type { UserRole } from "@dbc/types";
 import type { AuthUser } from "../common/decorators";
+
+const ACCESS_COOKIE = "dbc_access_token";
 
 export interface JwtPayload {
   sub: string;
@@ -17,13 +20,18 @@ export interface JwtPayload {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(config: ConfigService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      // The CMS signs in with an httpOnly cookie; API clients may send a Bearer header.
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        (req: Request) => (req?.cookies?.[ACCESS_COOKIE] as string | undefined) ?? null,
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ]),
       ignoreExpiration: false,
       secretOrKey: config.get<string>("JWT_SECRET") ?? "dev-secret-change-me",
     });
   }
 
   validate(payload: JwtPayload): AuthUser {
+    if (payload.type !== "access") throw new UnauthorizedException();
     return {
       id: payload.sub,
       email: payload.email,

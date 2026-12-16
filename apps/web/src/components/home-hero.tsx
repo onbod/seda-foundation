@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HeroCarousel } from "@/components/hero-carousel";
-import { ArrowRight, BookOpen, Heart, Play, HeartPulse, Sprout, UsersRound } from "lucide-react";
+import { getCmsHeroSlides, type HeroSlide } from "@/lib/site-content";
+import { ArrowRight, BookOpen, Play, HeartPulse, Sprout, UsersRound } from "lucide-react";
 
 /**
  * Home hero: headline and actions on the left, a four-photo mosaic with
@@ -50,12 +51,10 @@ const SLIDE_GRID =
   "relative mx-auto grid w-full max-w-[90rem] flex-1 content-center items-center gap-10 px-10 pb-16 pt-10 sm:px-16 lg:grid-cols-12 lg:gap-8 lg:px-20 lg:pb-[13rem] xl:px-24 lg:pt-8";
 
 /** Slides 2 and 3: SEDA's own photos, each with its own message. */
-const STORY_SLIDES = [
+const STORY_SLIDES: HeroSlide[] = [
   {
     src: "/images/field/community-gathering.jpg",
     alt: "Parents, carers and pupils gathered for a SEDA Foundation community meeting",
-    position: "object-center",
-    eyebrow: "Community first",
     title: "Listening First.",
     highlight: "Building Together.",
     body: "Every programme begins in the community. We sit down with parents, pupils and local leaders so that what we build answers the needs they name.",
@@ -66,7 +65,6 @@ const STORY_SLIDES = [
     src: "/images/hero/seda-presentation.jpg",
     alt: "SEDA Foundation staff presenting branded shirts and caps at a community meeting",
     position: "object-[50%_30%]",
-    eyebrow: "Partnership",
     title: "Hand in Hand",
     highlight: "With Local Leaders.",
     body: "Lasting change is built on trust. We work alongside elders, families and community leaders to bring education, empowerment and opportunity where they are needed most.",
@@ -77,8 +75,7 @@ const STORY_SLIDES = [
     src: "/images/field/pupils-seda-banner.jpg",
     alt: "Pupils holding SEDA signs with SEDA Foundation staff in front of the SEDA banner at their school",
     position: "object-[50%_78%]",
-    eyebrow: "Education",
-    title: "Learning Today.",
+    // title: "Learning Today.",
     highlight: "Leading Tomorrow.",
     body: "We support schools and pupils across Sierra Leone so that every child has the chance to learn, grow and shape the future of their community.",
     primary: { label: "Education Programme", href: "/our-work/education" },
@@ -88,8 +85,7 @@ const STORY_SLIDES = [
     src: "/images/gallery/classroom-pupils-books.jpg",
     alt: "Two pupils in green uniforms holding new exercise books and learning materials at their desk",
     position: "object-[50%_45%]",
-    eyebrow: "Learning materials",
-    title: "The Tools",
+    // title: "The Tools",
     highlight: "To Learn.",
     body: "Exercise books, learning materials and support in the classroom: simple things that keep children in school and help them thrive.",
     primary: { label: "Donate Now", href: "/donate" },
@@ -99,7 +95,6 @@ const STORY_SLIDES = [
     src: "/images/field/outreach-mother-child.jpg",
     alt: "SEDA Foundation team members greeting a mother carrying her baby during a community visit",
     position: "object-[55%_40%]",
-    eyebrow: "Health",
     title: "Care Within",
     highlight: "Reach.",
     body: "Through health outreach and partnerships, we help mothers, children and families get the care and support they need, close to home.",
@@ -110,7 +105,6 @@ const STORY_SLIDES = [
     src: "/images/gallery/village-meeting-shelter.jpg",
     alt: "Community members seated under a shelter for an open-air SEDA community meeting",
     position: "object-[50%_60%]",
-    eyebrow: "Community",
     title: "Every Voice",
     highlight: "Counts.",
     body: "From village meetings to community halls, we bring people together so that decisions about development are made with the community, not for it.",
@@ -121,7 +115,6 @@ const STORY_SLIDES = [
     src: "/images/field/pupils-with-staff.jpg",
     alt: "Pupils in green school uniforms gathered with a SEDA Foundation staff member outside their school",
     position: "object-[50%_40%]",
-    eyebrow: "School visits",
     title: "Every Child",
     highlight: "Deserves a Chance.",
     body: "We visit schools across Sierra Leone to meet pupils and teachers, see what they need, and make sure our support reaches the classroom.",
@@ -132,7 +125,6 @@ const STORY_SLIDES = [
     src: "/images/gallery/classroom-boy-reading.jpg",
     alt: "A young pupil in a green shirt reading a new book in class",
     position: "object-[40%_50%]",
-    eyebrow: "Literacy",
     title: "Opening Books.",
     highlight: "Opening Doors.",
     body: "A book in a child's hands is the start of a bigger future. We provide reading materials that help pupils build confidence and skills.",
@@ -143,7 +135,6 @@ const STORY_SLIDES = [
     src: "/images/gallery/community-meal-children.jpg",
     alt: "Women and children sharing a meal together at a SEDA community gathering",
     position: "object-[50%_45%]",
-    eyebrow: "Families",
     title: "Nourishing",
     highlight: "Families.",
     body: "Shared meals, care for children and support for mothers: we stand with families so that no one is left behind.",
@@ -154,7 +145,6 @@ const STORY_SLIDES = [
     src: "/images/gallery/women-community-meeting.jpg",
     alt: "A large group of women seated together at a SEDA community meeting in a hall",
     position: "object-[50%_55%]",
-    eyebrow: "Women's empowerment",
     title: "Strong Women.",
     highlight: "Strong Community.",
     body: "When women have a voice and the means to act, whole communities move forward. We bring women together to learn, plan and lead.",
@@ -165,7 +155,6 @@ const STORY_SLIDES = [
     src: "/images/field/handover-smiles.jpg",
     alt: "A community elder and a SEDA Foundation representative smiling during a handover at a meeting",
     position: "object-[50%_35%]",
-    eyebrow: "Partnership",
     title: "Delivering",
     highlight: "On Our Promise.",
     body: "Every handover is a promise kept. We work with local leaders to make sure support arrives where it is needed and is put to good use.",
@@ -176,7 +165,6 @@ const STORY_SLIDES = [
     src: "/images/field/seda-team-group.jpg",
     alt: "Group photo of the SEDA Foundation team and partners standing together in a community hall",
     position: "object-[50%_55%]",
-    eyebrow: "Our team",
     title: "One Team.",
     highlight: "One Mission.",
     body: "Our staff, partners and volunteers share one goal: sustainable social and economic development for the people of Sierra Leone and Africa.",
@@ -242,7 +230,10 @@ const FOCUS = [
   { label: "Social Services", href: "/our-work/social-services", Icon: UsersRound },
 ];
 
-export function HomeHero() {
+export async function HomeHero() {
+  // Slides from the CMS when it has some; otherwise the bundled slides above.
+  const storySlides = (await getCmsHeroSlides()) ?? STORY_SLIDES;
+  const slideLabels = [SLIDE_LABELS[0], ...storySlides.map((s) => [s.title, s.highlight].filter(Boolean).join(" "))] as string[];
   return (
     // Scroll-reveal (desktop only, CSS sticky, no scroll hijacking):
     // - The wrapper holds the hero plus a 4.5rem spacer, so the hero stays
@@ -265,7 +256,7 @@ export function HomeHero() {
         <path d="M260 0C190 30 120 50 0 60h260z" fill="currentColor" />
       </svg>
 
-      <HeroCarousel labels={SLIDE_LABELS}>
+      <HeroCarousel labels={slideLabels}>
         <div className={SLIDE_GRID}>
         <div className="lg:col-span-5">
           <h1 data-hero-item style={{ "--i": 0 } as React.CSSProperties} className="font-serif text-[clamp(1.875rem,calc((100vw-5rem)/7.6),3rem)] font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-[3.75rem] 2xl:text-7xl">
@@ -281,7 +272,7 @@ export function HomeHero() {
           </p>
           <div data-hero-item style={{ "--i": 2 } as React.CSSProperties} className="mt-10 flex flex-wrap gap-4">
             <Link href="/donate" className="btn btn-primary btn-lg">
-              <Heart strokeWidth={2.4} aria-hidden="true" /> Donate Now <ArrowRight className="btn-arrow" aria-hidden="true" />
+              Donate Now <ArrowRight className="btn-arrow" aria-hidden="true" />
             </Link>
             <Link href="/our-work" className="btn btn-secondary btn-lg">
               <Play strokeWidth={2.2} aria-hidden="true" /> Our Focus Areas
@@ -306,30 +297,40 @@ export function HomeHero() {
         </div>
       </div>
 
-        {STORY_SLIDES.map((slide) => (
-          <div key={slide.src} className={SLIDE_GRID}>
+        {storySlides.map((slide, i) => (
+          <div key={`${slide.src}-${i}`} className={SLIDE_GRID}>
             <div className="lg:col-span-5">
-              <p className="inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.18em] text-[#147F47] dark:text-seda-lime">
-                <span className="h-1 w-8 rounded-full bg-seda-lime" aria-hidden="true" />
-                {slide.eyebrow}
-              </p>
-              <h2 className="mt-5 font-serif text-[clamp(1.875rem,calc((100vw-5rem)/7.6),3rem)] font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-[3.75rem] 2xl:text-7xl">
-                {slide.title}{" "}
-                <span className="bg-[linear-gradient(transparent_62%,#8FEA20_62%,#8FEA20_90%,transparent_90%)] px-1 -mx-1 [box-decoration-break:clone] dark:bg-none dark:text-seda-lime">{slide.highlight}</span>
+              <h2 className="font-serif text-[clamp(1.875rem,calc((100vw-5rem)/7.6),3rem)] font-extrabold leading-[1.02] tracking-tight text-seda-deep dark:text-white sm:text-6xl lg:text-[3.25rem] xl:text-[3.75rem] 2xl:text-7xl">
+                {slide.title}
+                {slide.highlight && (
+                  <>
+                    {slide.title && " "}
+                    <span className="bg-[linear-gradient(transparent_62%,#8FEA20_62%,#8FEA20_90%,transparent_90%)] px-1 -mx-1 [box-decoration-break:clone] dark:bg-none dark:text-seda-lime">{slide.highlight}</span>
+                  </>
+                )}
               </h2>
-              <p className="mt-8 max-w-lg text-lg leading-relaxed text-stone-700 dark:text-white/90 sm:text-xl">{slide.body}</p>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link href={slide.primary.href} className="btn btn-primary btn-lg">
-                  {slide.primary.label} <ArrowRight className="btn-arrow" aria-hidden="true" />
-                </Link>
-                <Link href={slide.secondary.href} className="btn btn-secondary btn-lg">
-                  {slide.secondary.label}
-                </Link>
-              </div>
+              {slide.body && (
+                <p className="mt-8 max-w-lg text-lg leading-relaxed text-stone-700 dark:text-white/90 sm:text-xl">{slide.body}</p>
+              )}
+              {(slide.primary || slide.secondary) && (
+                <div className="mt-10 flex flex-wrap gap-4">
+                  {slide.primary && (
+                    <Link href={slide.primary.href} className="btn btn-primary btn-lg">
+                      {slide.primary.label} <ArrowRight className="btn-arrow" aria-hidden="true" />
+                    </Link>
+                  )}
+                  {slide.secondary && (
+                    <Link href={slide.secondary.href} className="btn btn-secondary btn-lg">
+                      {slide.secondary.label}
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
             <div className="lg:col-span-7">
               <div className="relative aspect-[1045/655] w-full overflow-hidden rounded-2xl shadow-[0_24px_60px_-30px_rgba(6,59,43,0.45)]">
-                <Image src={slide.src} alt={slide.alt} fill sizes="(min-width: 1024px) 58vw, 100vw" className={`object-cover ${slide.position} ${HERO_ZOOM}`} />
+                <Image src={slide.src} alt={slide.alt} fill sizes="(min-width: 1024px) 58vw, 100vw" className={`object-cover ${slide.position ?? ""} ${HERO_ZOOM}`}
+                  style={slide.objectPosition ? { objectPosition: slide.objectPosition } : undefined} />
               </div>
             </div>
           </div>
