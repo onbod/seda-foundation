@@ -8,18 +8,18 @@ type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const item = getStaticArticle(slug) ?? (await getArticle("news", slug));
+  const item = (await getArticle("news", slug)) ?? getStaticArticle(slug);
   if (!item) return { title: "Article not found", robots: { index: false } };
   return articleMetadata(item);
 }
 
 export default async function NewsArticlePage({ params }: Params) {
   const { slug } = await params;
-  // Articles from content/news.json (until the CMS publishes news).
-  const local = getStaticArticle(slug);
-  if (local) return <ArticlePage item={local} related={STATIC_NEWS.filter((i) => i.id !== local.id).slice(0, 3)} />;
+  // News published in the CMS; content/news.json only when the CMS has no such article
+  // (or the backend can't be reached).
   const item = await getArticle("news", slug);
-  if (!item) notFound();
-  const related = await getRelated(item);
-  return <ArticlePage item={item} related={related} />;
+  if (item) return <ArticlePage item={item} related={await getRelated(item)} />;
+  const local = getStaticArticle(slug);
+  if (!local) notFound();
+  return <ArticlePage item={local} related={STATIC_NEWS.filter((i) => i.id !== local.id).slice(0, 3)} />;
 }

@@ -1,6 +1,7 @@
 import type { BoardMemberDto, GalleryPhotoDto, HeroSlideDto, Paginated } from "@dbc/types";
 import { apiFetch } from "@/lib/api";
 import { MEMBERS, type Member } from "@/content/members";
+import type { HeroSlide } from "@/content/hero-slides";
 import { GALLERY_CATEGORIES, GALLERY_PHOTOS, type GalleryCategory, type GalleryPhoto } from "@/content/gallery";
 
 /**
@@ -64,20 +65,7 @@ export async function getGalleryPhotos(): Promise<GalleryPhoto[]> {
   }));
 }
 
-export interface HeroSlide {
-  src: string;
-  alt: string;
-  /** Tailwind object-position class (bundled slides). */
-  position?: string;
-  /** CSS object-position value (CMS slides), e.g. "50% 40%". */
-  objectPosition?: string;
-  eyebrow?: string;
-  title?: string;
-  highlight?: string;
-  body?: string;
-  primary?: { label: string; href: string };
-  secondary?: { label: string; href: string };
-}
+export type { HeroSlide } from "@/content/hero-slides";
 
 /** CMS hero slides, or null to keep the slides bundled with the site. */
 export async function getCmsHeroSlides(): Promise<HeroSlide[] | null> {
