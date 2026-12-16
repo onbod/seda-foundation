@@ -14,6 +14,7 @@ import { DB } from "../database/database.module";
 import type { UserDto, UserRole } from "@dbc/types";
 import type { CreateUserInput, UpdateUserInput } from "@dbc/validation";
 import { AuditService } from "../audit/audit.service";
+import { LEGACY_STAFF_ROLES, normalizeRoles } from "../common/roles";
 
 @Injectable()
 export class UsersService {
@@ -28,7 +29,7 @@ export class UsersService {
       .from(userRoles)
       .innerJoin(roles, eq(userRoles.roleId, roles.id))
       .where(eq(userRoles.userId, userId));
-    return rows.map((r) => r.name as UserRole);
+    return normalizeRoles(rows.map((r) => r.name));
   }
 
   private toDto(u: typeof users.$inferSelect, roleNames: UserRole[]): UserDto {
@@ -44,7 +45,7 @@ export class UsersService {
     };
   }
 
-  async list(params: { page: number; pageSize: number; search?: string; role?: UserRole; status?: "active" | "inactive" }) {
+  async list(params: { page: number; pageSize: number; search?: string; role?: UserRole; status?: "active" | "inactive" }, actorRoles?: readonly string[]) {
     const { page, pageSize, search, role, status } = params;
     const conditions: SQL[] = [];
     if (search) {
@@ -60,10 +61,12 @@ export class UsersService {
             .select({ id: userRoles.userId })
             .from(userRoles)
             .innerJoin(roles, eq(userRoles.roleId, roles.id))
-            .where(eq(roles.name, role)),
+            .where(role === "STAFF" ? inArray(roles.name, ["STAFF", ...LEGACY_STAFF_ROLES]) : eq(roles.name, role)),
         ),
       );
     }
+    // Administrators don't see Super Admin accounts.
+    if (!actorRoles?.includes("SUPER_ADMIN")) conditions.push(sql`${users.id} not in (${this.superAdminIds()})`);
     const where = conditions.length ? and(...conditions) : undefined;
     const [rows, countRows] = await Promise.all([
       this.db
@@ -87,10 +90,22 @@ export class UsersService {
     };
   }
 
-  async getById(id: string) {
+  async getById(id: string, actorRoles?: readonly string[]) {
     const [user] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
     if (!user) throw new NotFoundException("User not found");
-    return this.toDto(user, await this.rolesFor(user.id));
+    const userRolesList = await this.rolesFor(user.id);
+    // Administrators don't see Super Admin accounts.
+    if (!actorRoles?.includes("SUPER_ADMIN") && userRolesList.includes("SUPER_ADMIN")) throw new NotFoundException("User not found");
+    return this.toDto(user, userRolesList);
+  }
+
+  /** Ids of accounts holding the SUPER_ADMIN role (subquery). */
+  private superAdminIds() {
+    return this.db
+      .select({ id: userRoles.userId })
+      .from(userRoles)
+      .innerJoin(roles, eq(userRoles.roleId, roles.id))
+      .where(eq(roles.name, "SUPER_ADMIN"));
   }
 
   /** Active accounts, other than `exceptId`, that hold the SUPER_ADMIN role. */
@@ -115,18 +130,31 @@ export class UsersService {
   }
 
   /**
-   * Only a super admin may give the SUPER_ADMIN role or change a super admin's
-   * account, so an admin can't promote themselves or lock out the owners.
+   * Who may manage whom: a Super Admin manages every account; an
+   * Administrator only staff accounts (creating, editing, resetting or
+   * removing them) and may only give the STAFF role. Editing your own
+   * account is allowed as long as your role stays the same.
    */
-  private guardSuperAdmin(actorRoles: readonly string[] | undefined, grantedRoles?: readonly string[], targetRoles?: readonly string[]) {
+  private guardActor(
+    actorRoles: readonly string[] | undefined,
+    grantedRoles?: readonly string[],
+    target?: { roles: readonly string[]; self: boolean },
+  ) {
     if (actorRoles?.includes("SUPER_ADMIN")) return;
-    if (grantedRoles?.includes("SUPER_ADMIN") || targetRoles?.includes("SUPER_ADMIN")) {
-      throw new ForbiddenException("Only a super admin can manage super admin accounts.");
+    const deny = () => {
+      throw new ForbiddenException("Administrators can only manage staff accounts.");
+    };
+    const onlyStaff = (r: readonly string[]) => r.every((x) => x === "STAFF");
+    if (target?.self) {
+      if (grantedRoles && [...grantedRoles].sort().join() !== [...target.roles].sort().join()) deny();
+      return;
     }
+    if (grantedRoles && !onlyStaff(grantedRoles)) deny();
+    if (target && !onlyStaff(target.roles)) deny();
   }
 
   async create(input: CreateUserInput, actorId?: string, actorRoles?: readonly string[]) {
-    this.guardSuperAdmin(actorRoles, input.roles);
+    this.guardActor(actorRoles, input.roles);
     const email = input.email.toLowerCase().trim();
     const [existing] = await this.db
       .select({ id: users.id })
@@ -157,7 +185,7 @@ export class UsersService {
     if (!existing) throw new NotFoundException("User not found");
 
     const { roles: roleNames, ...fields } = input;
-    this.guardSuperAdmin(actorRoles, roleNames, await this.rolesFor(id));
+    this.guardActor(actorRoles, roleNames, { roles: await this.rolesFor(id), self: actorId === id });
     await this.guardLastSuperAdmin(id, { deactivate: fields.isActive === false, newRoles: roleNames });
     if (fields.email && fields.email.toLowerCase().trim() !== existing.email) {
       const [taken] = await this.db.select({ id: users.id }).from(users).where(eq(users.email, fields.email.toLowerCase().trim())).limit(1);
@@ -197,10 +225,11 @@ export class UsersService {
     return this.toDto(user, await this.rolesFor(id));
   }
 
-  async remove(id: string, actorId?: string) {
+  async remove(id: string, actorId?: string, actorRoles?: readonly string[]) {
     if (actorId === id) throw new BadRequestException("You can't delete your own account.");
     const [existing] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
     if (!existing) throw new NotFoundException("User not found");
+    this.guardActor(actorRoles, undefined, { roles: await this.rolesFor(id), self: false });
     await this.guardLastSuperAdmin(id, { remove: true });
     await this.db.delete(users).where(eq(users.id, id));
     await this.audit.log({
@@ -216,7 +245,7 @@ export class UsersService {
   async setPassword(id: string, password: string, actorId?: string, actorRoles?: readonly string[]) {
     const [existing] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
     if (!existing) throw new NotFoundException("User not found");
-    this.guardSuperAdmin(actorRoles, undefined, await this.rolesFor(id));
+    this.guardActor(actorRoles, undefined, { roles: await this.rolesFor(id), self: actorId === id });
     const passwordHash = await bcrypt.hash(password, 12);
     // A new password also clears any lockout.
     await this.db

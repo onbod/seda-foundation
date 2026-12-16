@@ -11,6 +11,11 @@ import {
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
+/**
+ * CMS roles: SUPER_ADMIN, ADMIN and STAFF. EDITOR, FINANCE, AUTHOR and VIEWER
+ * are earlier roles kept only so existing rows stay valid; the API treats
+ * them as STAFF (see apps/backend/src/common/roles.ts) and never assigns them.
+ */
 export const userRoleEnum = pgEnum("user_role", [
   "SUPER_ADMIN",
   "ADMIN",
@@ -18,6 +23,7 @@ export const userRoleEnum = pgEnum("user_role", [
   "FINANCE",
   "AUTHOR",
   "VIEWER",
+  "STAFF",
 ]);
 
 export const users = pgTable("users", {

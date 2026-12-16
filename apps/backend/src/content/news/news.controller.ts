@@ -19,7 +19,7 @@ import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
 
-const CONTENT_ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR", "AUTHOR"] as const;
+const CONTENT_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 
 @ApiTags("news")
 @Controller("news")

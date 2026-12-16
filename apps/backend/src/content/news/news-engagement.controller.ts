@@ -21,7 +21,7 @@ import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
 
-const MODERATOR_ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR"] as const;
+const MODERATOR_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 const STATUSES: NewsCommentStatus[] = ["PENDING", "APPROVED", "REJECTED"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

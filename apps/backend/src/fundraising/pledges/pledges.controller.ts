@@ -9,7 +9,7 @@ import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
 
-const FINANCE = ["SUPER_ADMIN", "ADMIN", "FINANCE"] as const;
+const FINANCE = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 
 @ApiTags("pledges")
 @Controller("pledges")

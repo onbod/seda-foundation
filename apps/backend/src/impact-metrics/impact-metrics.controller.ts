@@ -31,14 +31,14 @@ export class ImpactMetricsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("SUPER_ADMIN", "ADMIN", "EDITOR")
+  @Roles("SUPER_ADMIN", "ADMIN", "STAFF")
   @Get("admin/all")
   adminList() {
     return this.metrics.list(false);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("SUPER_ADMIN", "ADMIN", "EDITOR")
+  @Roles("SUPER_ADMIN", "ADMIN", "STAFF")
   @Post()
   create(
     @Body(new ZodValidationPipe(impactMetricSchema)) body: ImpactMetricInput,
@@ -48,7 +48,7 @@ export class ImpactMetricsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("SUPER_ADMIN", "ADMIN", "EDITOR")
+  @Roles("SUPER_ADMIN", "ADMIN", "STAFF")
   @Patch(":id")
   update(
     @Param("id", ParseUUIDPipe) id: string,

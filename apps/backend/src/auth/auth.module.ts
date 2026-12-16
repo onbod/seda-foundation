@@ -5,7 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { JwtStrategy } from "./jwt.strategy";
-import { BrevoModule } from "../integrations/brevo/brevo.module";
+import { MailModule } from "../integrations/mail/mail.module";
 
 @Global()
 @Module({
@@ -20,7 +20,7 @@ import { BrevoModule } from "../integrations/brevo/brevo.module";
         },
       }),
     }),
-    BrevoModule,
+    MailModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],

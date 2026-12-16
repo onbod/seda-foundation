@@ -27,7 +27,7 @@ import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
 
-const MANAGE_ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR"] as const;
+const MANAGE_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 
 /** Gallery albums. A photo belongs to the album whose name is in its `category`. */
 @Injectable()

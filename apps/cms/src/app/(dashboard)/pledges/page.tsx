@@ -109,7 +109,7 @@ export default function PledgesPage() {
   const filtered = !!(q || status || focus || from || to);
 
   return (
-    <div className="mx-auto max-w-[1400px]">
+    <div className="max-w-[1400px]">
       <PageTitle
         title="Pledges"
         description="Track pledges of support. A pledge is a promise, not money received; record fulfilment as gifts arrive."

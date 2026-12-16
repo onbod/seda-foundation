@@ -1,5 +1,4 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
 import { analyticsSalts, pageViews } from "@dbc/database/schema";
@@ -33,7 +32,6 @@ export interface RequestMeta {
   ua: string;
   ip: string;
   origin?: string;
-  accessToken?: string;
   country?: string;
   region?: string;
   city?: string;
@@ -49,19 +47,7 @@ export class CollectService {
 
   constructor(
     @Inject(DB) private db: Database,
-    private jwt: JwtService,
   ) {}
-
-  /** True when the request comes from someone signed in to the CMS (staff traffic isn't counted). */
-  private isStaff(token?: string): boolean {
-    if (!token) return false;
-    try {
-      this.jwt.verify(token);
-      return true;
-    } catch {
-      return false;
-    }
-  }
 
   private async saltFor(day: string): Promise<string> {
     await this.db
@@ -76,7 +62,6 @@ export class CollectService {
   async recordView(input: z.infer<typeof viewSchema>, meta: RequestMeta): Promise<{ counted: boolean; reason?: string }> {
     if (isBot(meta.ua)) return { counted: false, reason: "bot" };
     if (IGNORED_PATH.test(input.path)) return { counted: false, reason: "path" };
-    if (this.isStaff(meta.accessToken)) return { counted: false, reason: "staff" };
 
     const now = new Date();
     const day = now.toISOString().slice(0, 10);

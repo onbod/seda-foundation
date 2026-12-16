@@ -15,7 +15,7 @@ export class DonationsController {
   // ─── Admin ───────────────────────────────────────────────────────────────
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("SUPER_ADMIN", "ADMIN", "FINANCE")
+  @Roles("SUPER_ADMIN", "ADMIN", "STAFF")
   @Get()
   list(@Query() query: Record<string, string>) {
     const parsed = donationQuerySchema.parse({
@@ -33,7 +33,7 @@ export class DonationsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("SUPER_ADMIN", "ADMIN", "FINANCE")
+  @Roles("SUPER_ADMIN", "ADMIN", "STAFF")
   @Get(":id")
   getById(@Param("id", ParseUUIDPipe) id: string) {
     return this.donations.getById(id);

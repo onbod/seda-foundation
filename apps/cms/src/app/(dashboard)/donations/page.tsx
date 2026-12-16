@@ -21,7 +21,7 @@ export default function DonationsPage() {
   const canEdit = hasRole(me?.roles, ADMIN_ROLES);
   const [tab, setTab] = useState<Tab>("enquiries");
   return (
-    <div className="mx-auto max-w-[1400px]">
+    <div className="max-w-[1400px]">
       <PageTitle title="Donations" description="Manage donation enquiries and the donation details shown on the website." />
       <PillTabs<Tab> label="Donation sections" value={tab} onChange={setTab} tabs={[
         { value: "enquiries", label: "Donation Enquiries" },

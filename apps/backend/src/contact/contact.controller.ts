@@ -20,7 +20,7 @@ import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../common/guards/roles.guard";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 
-const READERS = ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"] as const;
+const READERS = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 const FOLDERS: MessageFolder[] = ["all", "unread", "read", "replied", "archived"];
 const date = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 

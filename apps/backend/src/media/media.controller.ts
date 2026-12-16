@@ -27,7 +27,7 @@ import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 @ApiTags("media")
 @Controller("media")
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles("SUPER_ADMIN", "ADMIN", "EDITOR", "AUTHOR")
+@Roles("SUPER_ADMIN", "ADMIN", "STAFF")
 export class MediaController {
   constructor(private media: MediaService) {}
 

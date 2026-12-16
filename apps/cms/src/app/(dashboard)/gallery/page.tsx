@@ -49,7 +49,7 @@ export default function GalleryPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-[1500px]">
+    <div className="max-w-[1500px]">
       <PageTitle title="Gallery" description="Manage the photos and albums shown on the website gallery."
         actions={<>
           <a href={`${SITE_URL}/gallery`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[2.5rem] items-center gap-2 rounded-xl border border-seda-grey bg-white px-4 text-sm font-semibold text-seda-dark hover:bg-seda-off"><ExternalLink className="h-4 w-4" /> View gallery</a>

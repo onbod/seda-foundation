@@ -1,5 +1,5 @@
 /**
- * One-time CMS setup: creates the six user roles and a SUPER_ADMIN account,
+ * One-time CMS setup: creates the three user roles and a SUPER_ADMIN account,
  * so someone can log in to the CMS for the first time.
  *
  *   pnpm --filter @dbc/database setup:admin
@@ -38,10 +38,7 @@ if (!process.env.DATABASE_URL) {
 const ROLES = [
   ["SUPER_ADMIN", "Full access, including users and settings"],
   ["ADMIN", "Manages content, users and site settings"],
-  ["EDITOR", "Creates, edits and publishes content"],
-  ["FINANCE", "Views donations, pledges and payments"],
-  ["AUTHOR", "Writes content for review"],
-  ["VIEWER", "Read-only access to the CMS"],
+  ["STAFF", "Manages content, messages, donations and pledges; no access to admins or settings"],
 ];
 
 const MIN_PASSWORD = 8; // the backend's own minimum (packages/validation)

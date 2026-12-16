@@ -34,6 +34,7 @@ export class UsersController {
     @Query("search") search?: string,
     @Query("role") role?: string,
     @Query("status") status?: string,
+    @CurrentUser() actor?: AuthUser,
   ) {
     return this.users.list({
       page: Math.max(1, Number(page) || 1),
@@ -41,7 +42,7 @@ export class UsersController {
       search: search?.trim().slice(0, 100) || undefined,
       role: (Object.values(UserRole) as string[]).includes(role ?? "") ? (role as UserRole) : undefined,
       status: status === "active" || status === "inactive" ? status : undefined,
-    });
+    }, actor?.roles);
   }
 
   /** An administrator sets a new password for an account (e.g. after a lockout). */
@@ -57,8 +58,8 @@ export class UsersController {
 
   @Get(":id")
   @Roles("SUPER_ADMIN", "ADMIN")
-  get(@Param("id", ParseUUIDPipe) id: string) {
-    return this.users.getById(id);
+  get(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() actor: AuthUser) {
+    return this.users.getById(id, actor.roles);
   }
 
   @Post()
@@ -81,8 +82,8 @@ export class UsersController {
   }
 
   @Delete(":id")
-  @Roles("SUPER_ADMIN")
+  @Roles("SUPER_ADMIN", "ADMIN")
   remove(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() actor: AuthUser) {
-    return this.users.remove(id, actor.id);
+    return this.users.remove(id, actor.id, actor.roles);
   }
 }

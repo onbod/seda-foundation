@@ -18,7 +18,7 @@ import { CampaignsModule } from "./fundraising/campaigns/campaigns.module";
 import { DonationsModule } from "./fundraising/donations/donations.module";
 import { ReportsModule } from "./fundraising/reports/reports.module";
 import { PledgesModule } from "./fundraising/pledges/pledges.module";
-import { BrevoModule } from "./integrations/brevo/brevo.module";
+import { MailModule } from "./integrations/mail/mail.module";
 import { MediaModule } from "./media/media.module";
 import { ContactModule } from "./contact/contact.module";
 import { NewsletterModule } from "./newsletter/newsletter.module";
@@ -48,7 +48,7 @@ import { AnalyticsModule } from "./analytics/analytics.module";
     DonationsModule,
     ReportsModule,
     PledgesModule,
-    BrevoModule,
+    MailModule,
     MediaModule,
     ContactModule,
     NewsletterModule,

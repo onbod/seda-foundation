@@ -5,13 +5,13 @@ import type { Database } from "@dbc/database";
 import { DB } from "../database/database.module";
 import type { NewsletterInput } from "@dbc/validation";
 import { escapeHtml as esc } from "../common/utils";
-import { BrevoService } from "../integrations/brevo/brevo.service";
+import { MailService } from "../integrations/mail/mail.service";
 
 @Injectable()
 export class NewsletterService {
   constructor(
     @Inject(DB) private db: Database,
-    private brevo: BrevoService,
+    private mail: MailService,
   ) {}
 
   async subscribe(input: NewsletterInput) {
@@ -38,14 +38,8 @@ export class NewsletterService {
       });
     }
 
-    // Sync to Brevo contacts.
-    await this.brevo.subscribeContact(email, {
-      FIRSTNAME: input.name ?? "",
-      SOURCE: input.source ?? "website",
-    });
-
     if (!existing) {
-      await this.brevo.sendEmail({
+      await this.mail.sendEmail({
         to: email,
         subject: "Welcome to the SEDA Foundation",
         html: `<p>Hi ${esc(input.name ?? "friend")},</p><p>Thank you for subscribing to updates from the SEDA Foundation (Social and Economic Development for Africa). We'll share news and stories about the communities we serve across Sierra Leone.</p><p>With gratitude,<br/>The SEDA Foundation team</p>`,

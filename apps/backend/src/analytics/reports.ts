@@ -3,10 +3,10 @@ import { AnalyticsService, FOCUS_AREAS } from "./analytics.service";
 import type { Report, ReportTable } from "./export";
 import { REPORT_TZ, change, type Range } from "./range";
 
-export const VIEW_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"];
+export const VIEW_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "STAFF"];
 // Matches who may read enquiries in the contact module.
-export const ENQUIRY_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"];
-export const FINANCE_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "FINANCE"];
+export const ENQUIRY_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "STAFF"];
+export const FINANCE_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN", "STAFF"];
 export const ADMIN_ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
 
 export const REPORT_TYPES = {
@@ -45,7 +45,7 @@ const TRAFFIC_NOTES = [
   "Session: a visit; page views by the same visitor less than 30 minutes apart.",
   "Engaged session: lasted at least 10 seconds of visible time or viewed two or more pages. Engagement rate = engaged sessions ÷ sessions; bounce rate is the remainder.",
   "Time on page is reported when the visitor leaves the page and can be lost if the browser closes abruptly, so durations may be understated.",
-  "Visits from signed-in CMS users, search-engine crawlers and other automated tools aren't counted. Visitors with Do Not Track or Global Privacy Control switched on aren't recorded.",
+  "Every page load counts, including refreshes and visits by CMS staff. Search-engine crawlers and other automated tools aren't counted. Visitors with Do Not Track or Global Privacy Control switched on aren't recorded.",
   "Location is the approximate country, region and city reported by the hosting provider for the connection; it can be wrong, and it is never an exact address.",
 ];
 

@@ -82,7 +82,7 @@ const prevText = (compare: boolean, v: number | null | undefined, f: (x: number)
 const ch = (compare: boolean, cur: number | null | undefined, prev: number | null | undefined) => (compare ? pctChange(cur, prev) : undefined);
 
 const TRAFFIC_DEF = {
-  views: "Every time a page on the public website was opened. Staff signed in to the CMS, search-engine crawlers and visitors with Do Not Track switched on aren't counted.",
+  views: "Every time a page on the public website was opened, including refreshes. Search-engine crawlers and visitors with Do Not Track switched on aren't counted.",
   visitors: "Different people per day. Visitors can't be recognised from one day to the next (no cookies), so someone who visits on three days counts three times.",
   sessions: "Visits. Page views by the same visitor less than 30 minutes apart belong to one session.",
   duration: "Average time the website was visible on screen during a session. Measured when the visitor leaves a page; it can be lost if the browser closes abruptly, so this may be understated.",

@@ -1,3 +1,4 @@
+import { normalizeRoles } from "../common/roles";
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 import type { Request } from "express";
 import { PassportStrategy } from "@nestjs/passport";
@@ -36,7 +37,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       id: payload.sub,
       email: payload.email,
       name: payload.name,
-      roles: payload.roles ?? [],
+      roles: normalizeRoles(payload.roles ?? []),
     };
   }
 }

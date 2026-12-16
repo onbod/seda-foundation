@@ -5,7 +5,7 @@ import type { Database } from "@dbc/database";
 import { DB } from "../../database/database.module";
 import type { PledgeAdminInput, PledgeInput, PledgeQueryInput, PledgeUpdateInput } from "@dbc/validation";
 import type { PledgeDto } from "@dbc/types";
-import { BrevoService } from "../../integrations/brevo/brevo.service";
+import { MailService, ORG_EMAIL } from "../../integrations/mail/mail.service";
 import { AuditService } from "../../audit/audit.service";
 import { SettingsService } from "../../settings/settings.service";
 
@@ -21,7 +21,7 @@ const money = (n: number | null | undefined) => (n === null || n === undefined ?
 export class PledgesService {
   constructor(
     @Inject(DB) private db: Database,
-    private brevo: BrevoService,
+    private mail: MailService,
     private audit: AuditService,
     private settings: SettingsService,
   ) {}
@@ -53,10 +53,10 @@ export class PledgesService {
 
     const amount = `${p.currency} ${Number(p.amount).toLocaleString("en-GB")}`;
     // Notify the organisation unless turned off in Settings; failures are logged
-    // inside BrevoService and don't block the pledge.
-    const notify = process.env.CONTACT_NOTIFY_EMAIL || process.env.BREVO_FROM_EMAIL;
+    // inside MailService and don't block the pledge.
+    const notify = process.env.CONTACT_NOTIFY_EMAIL || process.env.MAIL_FROM || ORG_EMAIL;
     const prefs = await this.settings.notificationPrefs();
-    if (notify && prefs.pledges !== false) await this.brevo.sendEmail({
+    if (notify && prefs.pledges !== false) await this.mail.sendEmail({
       to: notify,
       replyTo: p.email,
       subject: `New pledge ${p.reference}: ${amount} (${p.frequency})`,

@@ -22,7 +22,7 @@ export default function FocusAreasPage() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-[1200px]">
+    <div className="max-w-[1200px]">
       <PageHeader
         title="Focus Areas"
         description="SEDA's four official focus areas. Assign a programme to a focus area by setting its Category to the focus area's name."

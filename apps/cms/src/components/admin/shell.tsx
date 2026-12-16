@@ -23,15 +23,15 @@ interface NavEntry extends NavLink { icon: LucideIcon; children?: NavLink[] }
 
 const NAV: NavEntry[] = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
-  { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/news", label: "News & Updates", icon: Newspaper },
   { href: "/users", label: "Admins", icon: UserCog, roles: ADMIN_ROLES },
-  { href: "/settings", label: "Settings", icon: Settings, roles: ADMIN_ROLES },
   { href: "/donations", label: "Donations", icon: HandCoins, roles: FINANCE_ROLES },
   { href: "/contact", label: "Messages", icon: Mail, roles: ENQUIRY_ROLES },
   { href: "/pledges", label: "Pledges", icon: HandHeart, roles: FINANCE_ROLES },
   { href: "/board-members", label: "Board Members", icon: UsersRound },
   { href: "/gallery", label: "Gallery", icon: Images },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/settings", label: "Settings", icon: Settings, roles: ADMIN_ROLES },
 ];
 
 const COLLAPSE_KEY = "seda-cms-sidebar-collapsed";

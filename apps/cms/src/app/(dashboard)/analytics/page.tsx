@@ -11,9 +11,9 @@ import {
   AdminSection, ContentSection, EnquiriesSection, FocusSection, FundraisingSection, NewsSection, OverviewSection, TrafficSection, type SectionProps,
 } from "@/components/analytics/sections";
 
-const VIEW = ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"];
-const ENQ = ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"];
-const FIN = ["SUPER_ADMIN", "ADMIN", "FINANCE"];
+const VIEW = ["SUPER_ADMIN", "ADMIN", "STAFF"];
+const ENQ = ["SUPER_ADMIN", "ADMIN", "STAFF"];
+const FIN = ["SUPER_ADMIN", "ADMIN", "STAFF"];
 const ADM = ["SUPER_ADMIN", "ADMIN"];
 
 const TABS = [
@@ -57,7 +57,7 @@ function AnalyticsPage() {
   const props: SectionProps = { from, to, compare, nonce, onLoaded: setUpdated };
 
   return (
-    <div className="mx-auto max-w-[1400px]">
+    <div className="max-w-[1400px]">
       <PageTitle
         title="Advanced Analytics & Insights"
         description="Monitor website performance, audience engagement, content activity and organisational support through detailed reports and insights."

@@ -27,7 +27,7 @@ export default function AccountPage() {
   const card = "rounded-2xl border border-seda-grey bg-white p-6 shadow-[0_1px_3px_rgba(3,39,30,0.06)]";
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageHeader title="My Account" description="Your profile and sign-in security." />
       <section className={card} aria-labelledby="profile">
         <h2 id="profile" className="font-serif text-lg font-bold text-seda-forest">Profile</h2>

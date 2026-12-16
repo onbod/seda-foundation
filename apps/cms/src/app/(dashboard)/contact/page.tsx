@@ -52,7 +52,7 @@ export default function MessagesPage() {
   const items = data?.items ?? [];
 
   return (
-    <div className="mx-auto max-w-[1500px]">
+    <div className="max-w-[1500px]">
       <PageTitle title="Messages" description="Manage messages sent through the website contact form." />
 
       <div className={`${card} grid min-h-[36rem] overflow-hidden lg:grid-cols-[13rem_minmax(0,22rem)_minmax(0,1fr)]`}>

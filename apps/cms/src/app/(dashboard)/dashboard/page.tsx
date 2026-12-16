@@ -3,11 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  FileText, Newspaper, UsersRound, Mail, ChevronRight, ArrowUp, Calendar, BarChart3, ImagePlus, UserPlus,
-  PenSquare, Trash2, Upload, Settings, Sprout, GraduationCap, Zap, HeartHandshake, HandCoins, HandHeart,
-  Activity, RefreshCw, type LucideIcon,
-} from "lucide-react";
+import { FileText, Newspaper, UsersRound, Mail, ChevronRight, ArrowUp, Calendar, UserPlus, PenSquare, Trash2, Upload, Settings, Sprout, GraduationCap, Zap, HeartHandshake, HandCoins, Activity, RefreshCw, type LucideIcon } from "lucide-react";
 import { dashboardApi, type ActivityItem, type DashboardStats } from "@/lib/admin-api";
 import { useAdminUser } from "@/components/admin/shell";
 import { BrandLoader, SIGNED_IN_FLAG } from "@/components/admin/brand-loader";
@@ -96,19 +92,6 @@ function timeAgo(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-// ─── Quick actions ──────────────────────────────────────────────────────────
-
-const QUICK_ACTIONS = [
-  { href: "/news/new", label: "Add News", hint: "Write and publish an article", icon: Newspaper, tone: "bg-sky-50 text-sky-600" },
-  { href: "/users?new=1", label: "Add Administrator", hint: "Give someone CMS access", icon: UserPlus, tone: "bg-violet-50 text-violet-600" },
-  { href: "/gallery?tab=upload", label: "Upload to Gallery", hint: "Add photos to an album", icon: ImagePlus, tone: "bg-emerald-50 text-seda-green" },
-  { href: "/board-members/new", label: "Add Board Member", hint: "Profile, photo and role", icon: UsersRound, tone: "bg-amber-50 text-amber-600" },
-  { href: "/contact", label: "Messages", hint: "Read and reply to the website inbox", icon: Mail, tone: "bg-sky-50 text-sky-600" },
-  { href: "/donations", label: "Donations", hint: "Enquiries and payment details", icon: HandCoins, tone: "bg-emerald-50 text-seda-green" },
-  { href: "/pledges?new=1", label: "Record Pledge", hint: "Add a pledge of support", icon: HandHeart, tone: "bg-rose-50 text-rose-600" },
-  { href: "/analytics", label: "Analytics", hint: "Reports and full statistics", icon: BarChart3, tone: "bg-violet-50 text-violet-600" },
-];
-
 const FOCUS_ICON: Record<string, LucideIcon> = {
   agriculture: Sprout,
   education: GraduationCap,
@@ -163,7 +146,7 @@ export default function DashboardPage() {
   const stats = state.status === "ready" ? state.stats : null;
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="max-w-[1400px] space-y-6">
       {splash && <BrandLoader label="Loading your dashboard…" done={loaded} />}
       {/* Welcome */}
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -240,24 +223,6 @@ export default function DashboardPage() {
             />
           </>
         )}
-      </section>
-
-      {/* Quick actions: straight to the everyday tasks this role can do */}
-      <section className={`${card} p-5 sm:p-6`} aria-labelledby="quick-title">
-        <h2 id="quick-title" className="font-serif text-xl font-bold text-seda-forest">Quick Actions</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-3 min-[430px]:grid-cols-3 md:grid-cols-4 xl:grid-cols-8">
-          {QUICK_ACTIONS.filter((a) => canOpen(user?.roles, a.href)).map((a) => (
-            <li key={a.href}>
-              <Link href={a.href} className="group flex h-full flex-col items-center gap-2.5 rounded-2xl border border-transparent p-3 text-center transition-colors hover:border-seda-grey hover:bg-seda-off/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seda-green">
-                <span className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-transform group-hover:-translate-y-0.5 ${a.tone}`}>
-                  <a.icon className="h-7 w-7" strokeWidth={1.6} />
-                </span>
-                <span className="text-sm font-semibold leading-snug text-seda-dark">{a.label}</span>
-                <span className="text-xs leading-snug text-stone-500">{a.hint}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {/* Website analytics with charts */}

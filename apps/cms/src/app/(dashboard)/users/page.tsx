@@ -13,12 +13,9 @@ import {
 
 /** The CMS roles, what each may do (enforced by the API), and how they're shown. */
 const ROLES: { value: string; label: string; tone: BadgeTone; can: string }[] = [
-  { value: "SUPER_ADMIN", label: "Super Admin", tone: "violet", can: "Everything, including managing other Super Admins." },
-  { value: "ADMIN", label: "Administrator", tone: "blue", can: "All content, messages, donations, pledges, admins and settings." },
-  { value: "EDITOR", label: "Editor", tone: "amber", can: "News, board members, gallery and messages." },
-  { value: "AUTHOR", label: "Author", tone: "lime", can: "Write news and upload media." },
-  { value: "FINANCE", label: "Finance", tone: "green", can: "Donations, pledges and donation enquiries." },
-  { value: "VIEWER", label: "Viewer", tone: "grey", can: "Sign in and view the dashboard only." },
+  { value: "SUPER_ADMIN", label: "Super Admin", tone: "violet", can: "Everything, including managing administrators and other Super Admins." },
+  { value: "ADMIN", label: "Administrator", tone: "blue", can: "All content, messages, donations, pledges and settings. Can add and remove staff." },
+  { value: "STAFF", label: "Staff", tone: "green", can: "News, board members, gallery, messages, donations, pledges and analytics. Can't see or add admins." },
 ];
 const roleInfo = (r: string) => ROLES.find((x) => x.value === r) ?? { value: r, label: r, tone: "grey" as BadgeTone, can: "" };
 
@@ -94,11 +91,11 @@ export default function AdminsPage() {
   }
 
   const items = data?.items ?? [];
-  // Only a Super Admin may change a Super Admin's account.
-  const canManage = (u: UserDto) => isSuper || !u.roles.includes("SUPER_ADMIN");
+  // A Super Admin manages every account; an Administrator only staff accounts.
+  const canManage = (u: UserDto) => isSuper || u.roles.every((r) => r === "STAFF");
 
   return (
-    <div className="mx-auto max-w-[1400px]">
+    <div className="max-w-[1400px]">
       <PageTitle
         title="Administrators"
         description="Manage CMS administrators, roles and access permissions."
@@ -169,7 +166,7 @@ export default function AdminsPage() {
                           disabled={!manage || self}
                           onClick={() => toggleActive(u)}
                         />
-                        {isSuper && <IconBtn label={`Delete ${u.name}`} icon={Trash2} tone="danger" disabled={self} onClick={() => remove(u)} />}
+                        {manage && <IconBtn label={`Delete ${u.name}`} icon={Trash2} tone="danger" disabled={self} onClick={() => remove(u)} />}
                       </td>
                     </tr>
                   );
@@ -213,7 +210,7 @@ function AdminForm({ user, isSuper, isSelf, onClose, onSaved }: { user: UserDto 
   const [name, setName] = useState(user?.name ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [password, setPassword] = useState("");
-  const [roles, setRoles] = useState<string[]>(user?.roles ?? ["EDITOR"]);
+  const [roles, setRoles] = useState<string[]>([["SUPER_ADMIN", "ADMIN", "STAFF"].find((r) => user?.roles.includes(r as never)) ?? "STAFF"]);
   const [active, setActive] = useState(user?.isActive ?? true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -224,7 +221,7 @@ function AdminForm({ user, isSuper, isSelf, onClose, onSaved }: { user: UserDto 
     if (!name.trim()) errs.name = "Enter a name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = "Enter a valid email address.";
     if (!user && password.length < 8) errs.password = "Use at least 8 characters.";
-    if (roles.length === 0) errs.roles = "Choose at least one role.";
+    if (roles.length === 0) errs.roles = "Choose a role.";
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSaving(true);
@@ -255,18 +252,19 @@ function AdminForm({ user, isSuper, isSelf, onClose, onSaved }: { user: UserDto 
           </FormField>
         )}
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-seda-dark">Roles <span className="text-red-600">*</span></legend>
+          <legend className="mb-1.5 text-sm font-medium text-seda-dark">Role <span className="text-red-600">*</span></legend>
           <div className="space-y-2">
             {ROLES.map((r) => {
-              const locked = r.value === "SUPER_ADMIN" && !isSuper;
+              const locked = r.value !== "STAFF" && !isSuper;
               return (
                 <label key={r.value} className={`flex items-start gap-3 rounded-xl border border-seda-grey p-3 ${locked ? "opacity-50" : "cursor-pointer hover:bg-seda-off"}`}>
                   <input
-                    type="checkbox"
+                    type="radio"
+                    name="role"
                     className="mt-0.5 h-4 w-4 accent-seda-green"
                     disabled={locked}
                     checked={roles.includes(r.value)}
-                    onChange={(e) => setRoles((prev) => (e.target.checked ? [...prev, r.value] : prev.filter((x) => x !== r.value)))}
+                    onChange={() => setRoles([r.value])}
                   />
                   <span>
                     <span className="block text-sm font-semibold text-seda-dark">{r.label}</span>

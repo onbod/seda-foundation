@@ -147,7 +147,7 @@ export default function SettingsPage() {
   const current = SECTIONS.find((x) => x.id === section)!;
 
   return (
-    <div className="mx-auto max-w-[1300px]">
+    <div className="max-w-[1300px]">
       <PageTitle
         title="Settings"
         description="Manage your website, organisation and system settings."
@@ -297,7 +297,7 @@ export default function SettingsPage() {
                 ) : (
                   <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>Email sending isn&rsquo;t set up yet, so no notifications or replies are sent. A developer needs to add the Brevo API key (BREVO_API_KEY) to the server settings.</span>
+                    <span>Email sending isn&rsquo;t set up yet, so no notifications or replies are sent. A developer needs to add the info@sedaafricafoundation.org mailbox password (SMTP_PASSWORD) to the server settings.</span>
                   </p>
                 )}
                 <fieldset className="space-y-3">

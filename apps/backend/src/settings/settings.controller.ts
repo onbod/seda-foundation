@@ -1,3 +1,4 @@
+import { MailService } from "../integrations/mail/mail.service";
 import {
   Body,
   Controller,
@@ -17,7 +18,10 @@ import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 @ApiTags("settings")
 @Controller("settings")
 export class SettingsController {
-  constructor(private settings: SettingsService) {}
+  constructor(
+    private settings: SettingsService,
+    private mail: MailService,
+  ) {}
 
   /** Public site settings — safe subset for the frontend. */
   @Public()
@@ -28,7 +32,7 @@ export class SettingsController {
 
   /** Donation payment details, including unconfirmed drafts; finance staff may read them. */
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles("SUPER_ADMIN", "ADMIN", "FINANCE")
+  @Roles("SUPER_ADMIN", "ADMIN", "STAFF")
   @Get("donation-details")
   async donationDetails() {
     const s = await this.settings.get();
@@ -47,9 +51,9 @@ export class SettingsController {
     return {
       ...(await this.settings.get()),
       emailStatus: {
-        configured: Boolean(process.env.BREVO_API_KEY),
-        fromAddress: process.env.BREVO_FROM_EMAIL || null,
-        notifyAddress: process.env.CONTACT_NOTIFY_EMAIL || null,
+        configured: this.mail.configured,
+        fromAddress: this.mail.fromAddress,
+        notifyAddress: process.env.CONTACT_NOTIFY_EMAIL || this.mail.fromAddress,
       },
       security: {
         accessTokenLifetime: process.env.JWT_ACCESS_EXPIRES_IN || "15m",

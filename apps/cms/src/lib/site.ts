@@ -4,9 +4,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3
 /** Roles that may manage users, settings and the audit log. */
 export const ADMIN_ROLES = ["SUPER_ADMIN", "ADMIN"] as const;
 /** Roles that may see donations and pledges. */
-export const FINANCE_ROLES = ["SUPER_ADMIN", "ADMIN", "FINANCE"] as const;
+export const FINANCE_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 /** Roles that may read enquiries (contact messages). */
-export const ENQUIRY_ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"] as const;
+export const ENQUIRY_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 
 export function hasRole(roles: readonly string[] | undefined, allowed: readonly string[] | undefined): boolean {
   if (!allowed) return true;
@@ -14,16 +14,16 @@ export function hasRole(roles: readonly string[] | undefined, allowed: readonly 
 }
 
 /** Roles that may write news, stories and media (authors included). */
-export const AUTHOR_ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR", "AUTHOR"] as const;
+export const AUTHOR_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 /** Roles that may manage the rest of the website content. */
-export const EDITOR_ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR"] as const;
+export const EDITOR_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 
 /**
  * Which roles may open each CMS section, matching the API's own checks
  * (an API call outside these roles is refused with 403).
  */
 const ROUTE_ROLES: [prefix: string, roles: readonly string[]][] = [
-  ["/analytics", ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"]],
+  ["/analytics", ["SUPER_ADMIN", "ADMIN", "STAFF"]],
   ["/news", AUTHOR_ROLES],
   ["/stories", AUTHOR_ROLES],
   ["/media", AUTHOR_ROLES],

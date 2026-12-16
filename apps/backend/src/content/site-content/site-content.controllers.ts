@@ -21,7 +21,7 @@ import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
 import { BoardMembersService, GalleryPhotosService, HeroSlidesService } from "./site-content.services";
 import type { OrderedCollectionService } from "./ordered-collection.service";
 
-const MANAGE_ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR"] as const;
+const MANAGE_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 
 function page(v?: string) {
   return Math.max(1, Number(v) || 1);

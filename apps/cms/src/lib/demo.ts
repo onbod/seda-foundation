@@ -30,7 +30,7 @@ export const DEMO_USERS: Record<DemoRole, UserDto> = {
     id: "demo-staff",
     email: "staff@demo.local",
     name: "Demo Staff",
-    roles: ["EDITOR"] as UserDto["roles"],
+    roles: ["STAFF"] as UserDto["roles"],
     isActive: true,
     createdAt: NOW,
   },

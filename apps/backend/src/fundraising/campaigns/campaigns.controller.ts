@@ -19,8 +19,8 @@ import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../../common/guards/roles.guard";
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
 
-const MANAGE_ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR"] as const;
-const FINANCE_ROLES = ["SUPER_ADMIN", "ADMIN", "FINANCE"] as const;
+const MANAGE_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
+const FINANCE_ROLES = ["SUPER_ADMIN", "ADMIN", "STAFF"] as const;
 
 @ApiTags("campaigns")
 @Controller("campaigns")
@@ -65,7 +65,7 @@ export class CampaignsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(...FINANCE_ROLES, "EDITOR")
+  @Roles(...FINANCE_ROLES, "STAFF")
   @Get(":id")
   getById(@Param("id", ParseUUIDPipe) id: string) {
     return this.campaigns.getById(id);

@@ -23,7 +23,7 @@ const PAGES = [
 export default function PagesHub() {
   const roles = useAdminUser()?.roles;
   return (
-    <div className="mx-auto max-w-[1100px]">
+    <div className="max-w-[1100px]">
       <PageHeader
         title="Pages"
         description="Each website page and the CMS sections that supply its content. Page layouts are part of the website code; the content below can be edited and published here."

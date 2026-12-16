@@ -58,7 +58,6 @@ export class AnalyticsController {
       ua: String(req.headers["user-agent"] ?? ""),
       ip: req.ip ?? "",
       origin: header(req, "origin") ?? header(req, "referer"),
-      accessToken: req.cookies?.dbc_access_token,
       country: header(req, "x-vercel-ip-country"),
       region: header(req, "x-vercel-ip-country-region"),
       city: header(req, "x-vercel-ip-city"),

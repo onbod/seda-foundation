@@ -118,7 +118,7 @@ export default function NewsPage() {
   const allChecked = items.length > 0 && items.every((i) => selected.has(i.id));
 
   return (
-    <div className="mx-auto max-w-[1400px]">
+    <div className="max-w-[1400px]">
       <PageTitle
         title="News & Updates"
         description="Create, manage and publish news, stories and announcements."

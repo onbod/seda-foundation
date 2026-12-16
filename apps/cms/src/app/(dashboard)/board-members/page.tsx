@@ -104,7 +104,7 @@ export default function BoardMembersPage() {
       : <span className={`${size} flex shrink-0 items-center justify-center rounded-full bg-seda-forest font-bold text-white`}>{initials(m.name)}</span>;
 
   return (
-    <div className="mx-auto max-w-[1400px]">
+    <div className="max-w-[1400px]">
       <PageTitle title="Board Members" description="Manage the board members shown on the About page of the website."
         actions={<>
           <a href={`${SITE_URL}/about#board`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[2.5rem] items-center gap-2 rounded-xl border border-seda-grey bg-white px-4 text-sm font-semibold text-seda-dark hover:bg-seda-off"><ExternalLink className="h-4 w-4" /> View on website</a>

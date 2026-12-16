@@ -55,7 +55,7 @@ export const createUserSchema = z.object({
   email: z.string().trim().email(),
   name: z.string().trim().min(1).max(200),
   password: z.string().min(8).max(200),
-  roles: z.array(z.enum(["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE", "AUTHOR", "VIEWER"])).min(1),
+  roles: z.array(z.enum(["SUPER_ADMIN", "ADMIN", "STAFF"])).min(1),
   isActive: z.boolean().default(true),
 });
 export type CreateUserInput = z.infer<typeof createUserSchema>;

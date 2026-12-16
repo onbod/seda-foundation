@@ -4,7 +4,7 @@ import { contactMessages, contactReplies, users } from "@dbc/database/schema";
 import type { Database } from "@dbc/database";
 import { DB } from "../database/database.module";
 import type { ContactInput, MessageReplyInput, MessageUpdateInput } from "@dbc/validation";
-import { BrevoService } from "../integrations/brevo/brevo.service";
+import { MailService, ORG_EMAIL } from "../integrations/mail/mail.service";
 import { AuditService } from "../audit/audit.service";
 import { SettingsService } from "../settings/settings.service";
 import { escapeHtml as esc } from "../common/utils";
@@ -30,7 +30,7 @@ const isDonation = sql`${contactMessages.subject} ILIKE '%donat%'`;
 export class ContactService {
   constructor(
     @Inject(DB) private db: Database,
-    private brevo: BrevoService,
+    private mail: MailService,
     private audit: AuditService,
     private settings: SettingsService,
   ) {}
@@ -53,8 +53,8 @@ export class ContactService {
     const notify = donation ? prefs.donationEnquiries !== false : prefs.contactForm !== false;
     if (notify) {
       const adminEmail = process.env.CONTACT_NOTIFY_EMAIL;
-      await this.brevo.sendEmail({
-        to: adminEmail ?? process.env.BREVO_FROM_EMAIL ?? "info@sedaafricafoundation.org",
+      await this.mail.sendEmail({
+        to: adminEmail || process.env.MAIL_FROM || ORG_EMAIL,
         replyTo: input.email,
         subject: `Website enquiry: ${input.subject}`,
         html: `
@@ -66,7 +66,7 @@ export class ContactService {
     }
 
     // Confirmation to the visitor.
-    await this.brevo.sendEmail({
+    await this.mail.sendEmail({
       to: input.email,
       subject: "We received your message — SEDA Foundation",
       html: `<p>Hi ${esc(input.name)},</p><p>Thank you for contacting the SEDA Foundation. We've received your message and will get back to you soon.</p><p>With gratitude,<br/>The SEDA Foundation team</p>`,
@@ -198,12 +198,12 @@ export class ContactService {
     return this.get(id);
   }
 
-  /** Emails a reply through Brevo and records it, with whether it was delivered to Brevo. */
+  /** Emails a reply and records it, with whether the mail server accepted it. */
   async reply(id: string, input: MessageReplyInput, actorId?: string) {
     const message = await this.get(id);
-    const configured = Boolean(process.env.BREVO_API_KEY);
+    const configured = this.mail.configured;
     const sent = configured
-      ? await this.brevo.sendEmail({
+      ? await this.mail.sendEmail({
           to: message.email,
           replyTo: process.env.CONTACT_NOTIFY_EMAIL || undefined,
           subject: input.subject,

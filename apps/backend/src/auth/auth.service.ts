@@ -1,3 +1,4 @@
+import { normalizeRoles } from "../common/roles";
 import {
   Injectable,
   UnauthorizedException,
@@ -23,7 +24,7 @@ const INVALID_LOGIN = "Incorrect email or password";
 /** bcrypt hash of a random string, compared against when an email is unknown. */
 const DUMMY_HASH = "$2a$12$Kdv.TtIQpPq3q6yqx4UWz.PxlKz5PopFaXd/6tQ0JWZIt4dIZjMvq";
 import type { UserRole, LoginResponse, UserDto } from "@dbc/types";
-import { BrevoService } from "../integrations/brevo/brevo.service";
+import { MailService } from "../integrations/mail/mail.service";
 
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
@@ -34,7 +35,7 @@ export class AuthService {
     @Inject(DB) private db: Database,
     private jwt: JwtService,
     private config: ConfigService,
-    private brevo: BrevoService,
+    private mail: MailService,
   ) {}
 
   private async loadUserRoles(userId: string): Promise<UserRole[]> {
@@ -43,7 +44,7 @@ export class AuthService {
       .from(userRoles)
       .innerJoin(roles, eq(userRoles.roleId, roles.id))
       .where(eq(userRoles.userId, userId));
-    return rows.map((r) => r.name as UserRole);
+    return normalizeRoles(rows.map((r) => r.name));
   }
 
   private toDto(u: typeof users.$inferSelect, userRolesList: UserRole[]): UserDto {
@@ -212,10 +213,13 @@ export class AuthService {
       .where(eq(users.id, user.id));
 
     // The CMS is served under /cms (its basePath), whether or not the env value includes it.
-    let cmsBase = (process.env.NEXT_PUBLIC_CMS_URL ?? "http://localhost:3001").replace(/\/+$/, "");
+    let cmsBase = (
+      process.env.NEXT_PUBLIC_CMS_URL ||
+      (process.env.NODE_ENV === "production" ? "https://sedaafricafoundation.org" : "http://localhost:3001")
+    ).replace(/\/+$/, "");
     if (!cmsBase.endsWith("/cms")) cmsBase += "/cms";
     const resetUrl = `${cmsBase}/reset-password?token=${token}`;
-    await this.brevo.sendEmail({
+    await this.mail.sendEmail({
       to: user.email,
       subject: "Reset your SEDA Foundation CMS password",
       html: `<p>Hi ${escapeHtml(user.name)},</p><p>Reset your password: <a href="${resetUrl}">${resetUrl}</a></p><p>This link expires in 1 hour.</p>`,

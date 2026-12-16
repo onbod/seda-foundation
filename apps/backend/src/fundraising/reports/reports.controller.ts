@@ -8,7 +8,7 @@ import { ReportsService } from "./reports.service";
 @ApiTags("reports")
 @Controller("reports")
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles("SUPER_ADMIN", "ADMIN", "FINANCE")
+@Roles("SUPER_ADMIN", "ADMIN", "STAFF")
 export class ReportsController {
   constructor(private reports: ReportsService) {}
 

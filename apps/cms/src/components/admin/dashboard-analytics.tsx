@@ -17,9 +17,9 @@ import {
 } from "@/components/analytics/charts";
 import { hasRole } from "@/lib/site";
 
-const ENQ = ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"];
-const FIN = ["SUPER_ADMIN", "ADMIN", "FINANCE"];
-const VIEW = ["SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE"];
+const ENQ = ["SUPER_ADMIN", "ADMIN", "STAFF"];
+const FIN = ["SUPER_ADMIN", "ADMIN", "STAFF"];
+const VIEW = ["SUPER_ADMIN", "ADMIN", "STAFF"];
 
 const RANGES = [
   { value: "7d", label: "Last 7 days" },
@@ -55,7 +55,8 @@ export function DashboardAnalytics({ roles }: { roles: string[] }) {
     if (!canView) return;
     setError("");
     setData(null);
-    const q = presetRange(range);
+    // Always the latest figures, so a refresh shows visits recorded seconds ago.
+    const q = { ...presetRange(range), fresh: 1 };
     Promise.all([
       analyticsApi.overview(q),
       analyticsApi.traffic(q),
@@ -133,10 +134,10 @@ export function DashboardAnalytics({ roles }: { roles: string[] }) {
       {header}
 
       <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Visitors" value={fmtNum(o.traffic.visitors)} definition="Different people who visited the website in this period."
-          change={pctChange(o.traffic.visitors, o.previousTraffic.visitors)} previous={fmtNum(o.previousTraffic.visitors)} href="/analytics?tab=traffic" />
-        <KpiCard label="Page views" value={fmtNum(o.traffic.pageViews)} definition="Pages opened on the website, counting repeat views."
+        <KpiCard label="Visits" value={fmtNum(o.traffic.pageViews)} definition="Every time a website page is opened, including refreshes and repeat visits by the same person."
           change={pctChange(o.traffic.pageViews, o.previousTraffic.pageViews)} previous={fmtNum(o.previousTraffic.pageViews)} href="/analytics?tab=traffic" />
+        <KpiCard label="Engagement rate" value={o.traffic.engagementRate == null ? "Not available" : `${o.traffic.engagementRate}%`} definition="Share of browsing sessions that lasted at least 10 seconds or opened 2 or more pages."
+          change={pctChange(o.traffic.engagementRate, o.previousTraffic.engagementRate)} previous={o.previousTraffic.engagementRate == null ? null : `${o.previousTraffic.engagementRate}%`} href="/analytics?tab=traffic" />
         <KpiCard label="Average visit" value={fmtDuration(o.traffic.avgSessionMs)} definition="How long a visit lasts on average, from first to last page."
           change={pctChange(o.traffic.avgSessionMs, o.previousTraffic.avgSessionMs)} previous={fmtDuration(o.previousTraffic.avgSessionMs)} />
         {enqNow !== null ? (
@@ -158,23 +159,21 @@ export function DashboardAnalytics({ roles }: { roles: string[] }) {
         <ChartCard
           className="xl:col-span-2"
           title="Website traffic"
-          description="Page views and visitors over time, with the previous period for comparison."
-          table={{ columns: ["Period", "Page views", "Visitors"], rows: o.series.map((p, i) => [longLabels[i], p.views, p.visitors]) }}
+          description="Visits (every page load, including refreshes) over time, with the previous period for comparison."
+          table={{ columns: ["Period", "Visits"], rows: o.series.map((p, i) => [longLabels[i], p.views]) }}
         >
           <Legend items={[
-            { label: "Page views", color: SERIES[0]! },
-            { label: "Visitors", color: SERIES[1]! },
-            { label: "Page views, previous period", color: PREVIOUS_COLOR, dashed: true },
+            { label: "Visits", color: SERIES[0]! },
+            { label: "Visits, previous period", color: PREVIOUS_COLOR, dashed: true },
           ]} />
           <TimeChart
             labels={labels}
             longLabels={longLabels}
             height={260}
             series={[
-              { name: "Page views", color: SERIES[0]!, values: o.series.map((p) => p.views), area: true },
-              { name: "Visitors", color: SERIES[1]!, values: o.series.map((p) => p.visitors) },
+              { name: "Visits", color: SERIES[0]!, values: o.series.map((p) => p.views), area: true },
               ...(prevSeries.length === o.series.length
-                ? [{ name: "Page views, previous period", color: PREVIOUS_COLOR, values: prevSeries.map((p) => p.views), dashed: true }]
+                ? [{ name: "Visits, previous period", color: PREVIOUS_COLOR, values: prevSeries.map((p) => p.views), dashed: true }]
                 : []),
             ]}
           />

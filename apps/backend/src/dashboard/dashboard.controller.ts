@@ -11,7 +11,7 @@ const ACTIVITY_ROLES = ["SUPER_ADMIN", "ADMIN"] as const;
 @ApiTags("dashboard")
 @Controller("dashboard")
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles("SUPER_ADMIN", "ADMIN", "EDITOR", "FINANCE", "AUTHOR", "VIEWER")
+@Roles("SUPER_ADMIN", "ADMIN", "STAFF")
 export class DashboardController {
   constructor(private dashboard: DashboardService) {}
 
