@@ -4,9 +4,8 @@
 // ship TypeScript source as ES modules, which Node can't load directly.
 // Bundling them into dist/main.js (instead of leaving them as external
 // `require`s like the rest of node_modules) compiles them with the backend.
-const nodeExternals = require("webpack-node-externals");
-
 const path = require("path");
+const webpack = require("webpack");
 
 module.exports = (options) => {
   // Webpack emits a single bundle, so tsconfig's rootDir (src/) only gets in
@@ -25,8 +24,44 @@ module.exports = (options) => {
     }
   }
 
+  // Bundle every dependency into dist/main.js. On Vercel the function runs
+  // from a folder without the workspace's node_modules, so external
+  // `require("@nestjs/core")` calls fail there. Nest loads some optional
+  // packages lazily (microservices, websockets, ...); skip those that
+  // aren't installed instead of failing the build.
+  const optional = new Set([
+    "@nestjs/microservices",
+    "@nestjs/microservices/microservices-module",
+    "@nestjs/websockets",
+    "@nestjs/websockets/socket-module",
+    "@nestjs/platform-socket.io",
+    "@fastify/static",
+    "@fastify/view",
+    "class-transformer",
+    "class-transformer/storage",
+    "class-validator",
+    "cache-manager",
+  ]);
+  const plugins = [
+    ...(options.plugins ?? []),
+    // One file only: lazily loaded chunks might not be shipped with the function.
+    new webpack.optimize.LimitChunkCountPlugin({ maxChunks: 1 }),
+    new webpack.IgnorePlugin({
+      checkResource(resource) {
+        if (!optional.has(resource)) return false;
+        try {
+          require.resolve(resource, { paths: [__dirname] });
+          return false;
+        } catch {
+          return true;
+        }
+      },
+    }),
+  ];
+
   return {
     ...options,
-    externals: [nodeExternals({ allowlist: [/^@dbc\//] })],
+    externals: [],
+    plugins,
   };
 };
