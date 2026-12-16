@@ -84,4 +84,11 @@ async function bootstrap() {
   console.log(`API listening on http://localhost:${port}/api/v1`);
 }
 
+// A stray rejected promise (e.g. a database query that timed out after its request
+// had already failed) must not take every other request down with the process.
+process.on("unhandledRejection", (reason) => {
+  // eslint-disable-next-line no-console
+  console.error("Unhandled promise rejection:", reason);
+});
+
 void bootstrap();
