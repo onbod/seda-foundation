@@ -39,7 +39,7 @@ export class BrevoService {
       return false;
     }
     try {
-      const res: FetchResult = await fetch(`${BREVO_API}/smtp/email`, {
+      const res = (await fetch(`${BREVO_API}/smtp/email`, {
         method: "POST",
         headers: {
           "api-key": this.apiKey,
@@ -55,7 +55,7 @@ export class BrevoService {
           htmlContent: input.html,
           ...(input.replyTo ? { replyTo: { email: input.replyTo } } : {}),
         }),
-      });
+      })) as unknown as FetchResult;
       if (!res.ok) {
         this.logger.error(`Brevo send failed: ${res.status} ${await res.text()}`);
         return false;
@@ -77,7 +77,7 @@ export class BrevoService {
       return false;
     }
     try {
-      const res: FetchResult = await fetch(`${BREVO_API}/contacts`, {
+      const res = (await fetch(`${BREVO_API}/contacts`, {
         method: "POST",
         headers: {
           "api-key": this.apiKey,
@@ -90,7 +90,7 @@ export class BrevoService {
           listIds: listIds ?? this.defaultListIds,
           updateEnabled: true,
         }),
-      });
+      })) as unknown as FetchResult;
       if (!res.ok && res.status !== 204) {
         this.logger.error(`Brevo subscribe failed: ${res.status} ${await res.text()}`);
         return false;
