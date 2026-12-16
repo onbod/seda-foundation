@@ -71,6 +71,13 @@
       "when": 1797440231842,
       "tag": "0009_staff_role",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797442132694,
+      "tag": "0010_manual_donations",
+      "breakpoints": true
     }
   ]
 }

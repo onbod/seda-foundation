@@ -1,5 +1,5 @@
 import { apiFetch } from "./api";
-import type { UserDto, Paginated, PledgeDto, AdminNewsCommentDto, NewsCommentStatus } from "@dbc/types";
+import type { UserDto, Paginated, PledgeDto, DonationDto, AdminNewsCommentDto, NewsCommentStatus } from "@dbc/types";
 
 export const authApi = {
   login: (email: string, password: string) =>
@@ -98,10 +98,24 @@ export const campaignsApi = {
     apiFetch<any>(`/campaigns/updates/${updateId}`, { method: "DELETE" }),
 };
 
+export interface DonationStats {
+  received: { currency: string; total: string; count: number }[];
+  thisMonth: { currency: string; total: string; count: number }[];
+  byStatus: Record<string, number>;
+  byMethod: { method: string; count: number }[];
+  total: number;
+}
+
 export const donationsApi = {
   list: (p?: Record<string, string | number | undefined>) =>
-    apiFetch<Paginated<any>>("/donations", { params: p as never }),
-  get: (id: string) => apiFetch<any>(`/donations/${id}`),
+    apiFetch<Paginated<DonationDto>>("/donations", { params: p as never }),
+  get: (id: string) => apiFetch<DonationDto & { payments: any[] }>(`/donations/${id}`),
+  stats: () => apiFetch<DonationStats>("/donations/stats"),
+  /** Records a gift received by mobile money, bank transfer or cash. */
+  record: (data: Record<string, unknown>) => apiFetch<DonationDto>("/donations", { method: "POST", body: JSON.stringify(data) }),
+  update: (id: string, data: Record<string, unknown>) =>
+    apiFetch<DonationDto>(`/donations/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  remove: (id: string) => apiFetch<{ success: boolean }>(`/donations/${id}`, { method: "DELETE" }),
 };
 
 export const reportsApi = {

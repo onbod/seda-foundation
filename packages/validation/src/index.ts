@@ -194,16 +194,23 @@ export const supportAreaSchema = z.enum([
   "COMMUNITY_DEVELOPMENT",
 ]);
 
+/** A date (YYYY-MM-DD) or a full ISO date-time. */
+const dateOrDateTime = z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.string().datetime({ offset: true })]);
+
 export const donationQuerySchema = paginationSchema.extend({
   status: z
     .enum(["PENDING", "PROCESSING", "SUCCESSFUL", "FAILED", "CANCELLED", "REFUNDED"])
     .optional(),
   campaignId: z.string().uuid().optional(),
   currency: z.string().length(3).optional(),
-  from: z.string().datetime({ offset: true }).optional(),
-  to: z.string().datetime({ offset: true }).optional(),
+  from: dateOrDateTime.optional(),
+  to: dateOrDateTime.optional(),
+  source: z.enum(["ONLINE", "MANUAL"]).optional(),
+  paymentMethod: z.string().trim().max(40).optional(),
+  focusArea: z.string().trim().max(40).optional(),
 });
 export type DonationQueryInput = z.infer<typeof donationQuerySchema>;
+
 
 // ─── News comments & likes ───────────────────────────────────────────────────
 
@@ -270,6 +277,50 @@ export const PLEDGE_STATUSES = [
 export const PLEDGE_TYPES = ["FINANCIAL", "IN_KIND"] as const;
 export const FOCUS_AREA_SLUGS = ["agriculture", "education", "energy", "health", "social-services"] as const;
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
+
+/** How a gift recorded in the CMS was paid. */
+export const DONATION_METHODS = ["Orange Money", "Afrimoney", "Bank transfer", "Cash", "Cheque", "Other"] as const;
+/** Statuses staff can give a recorded gift: received, awaiting confirmation, returned or void. */
+export const RECORDED_DONATION_STATUSES = ["SUCCESSFUL", "PENDING", "REFUNDED", "CANCELLED"] as const;
+
+/** A donation received outside the website (mobile money, bank, cash), recorded by staff. */
+const donationRecordFields = z.object({
+    isAnonymous: z.boolean().default(false),
+    donorName: z.string().trim().max(200).optional().nullable(),
+    donorEmail: z.string().trim().email().optional().nullable().or(z.literal("")),
+    donorPhone: z.string().trim().max(50).optional().nullable(),
+    amount: z.number().positive().max(10_000_000_000),
+    currency: z.enum(["SLE", "USD"]).default("SLE"),
+    paymentMethod: z.enum(DONATION_METHODS),
+    paymentReference: z.string().trim().max(100).optional().nullable(),
+    receivedAt: isoDate,
+    focusArea: z.enum(FOCUS_AREA_SLUGS).optional().nullable(),
+    status: z.enum(RECORDED_DONATION_STATUSES).default("SUCCESSFUL"),
+    message: z.string().trim().max(2000).optional().nullable(),
+    adminNotes: z.string().trim().max(5000).optional().nullable(),
+});
+/** Allows a day's leeway for timezones. */
+const notFuture = (d: string) => d <= new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+
+export const donationRecordSchema = donationRecordFields
+  .refine((d) => d.isAnonymous || !!d.donorName?.trim(), {
+    message: "Enter the donor's name, or mark the gift as anonymous.",
+    path: ["donorName"],
+  })
+  .refine((d) => notFuture(d.receivedAt), { message: "The date received can't be in the future.", path: ["receivedAt"] });
+export type DonationRecordInput = z.infer<typeof donationRecordSchema>;
+
+/** Editing a recorded gift: any of the same fields. */
+export const donationUpdateSchema = donationRecordFields
+  .partial()
+  .refine((d) => d.receivedAt === undefined || notFuture(d.receivedAt), {
+    message: "The date received can't be in the future.",
+    path: ["receivedAt"],
+  })
+  .refine((d) => d.isAnonymous !== false || d.donorName === undefined || !!d.donorName?.trim(), {
+    message: "Enter the donor's name, or mark the gift as anonymous.",
+    path: ["donorName"],
+  });
 
 export const pledgeSchema = z.object({
   name: z.string().trim().min(1).max(200),

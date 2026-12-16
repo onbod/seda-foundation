@@ -330,7 +330,11 @@ export const donations = pgTable(
   "donations",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    reference: varchar("reference", { length: 64 }).notNull().unique(),
+    /** DON-YYYY-0001 for gifts recorded in the CMS; online gifts set their own. */
+    reference: varchar("reference", { length: 64 })
+      .notNull()
+      .unique()
+      .default(sql`('DON-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('donation_reference_seq')::text, 4, '0'))`),
     campaignId: uuid("campaign_id").references(() => campaigns.id, { onDelete: "set null" }),
     donorName: varchar("donor_name", { length: 200 }),
     donorEmail: varchar("donor_email", { length: 320 }),
@@ -345,10 +349,21 @@ export const donations = pgTable(
     supportArea: varchar("support_area", { length: 40 }),
     message: text("message"),
     receiptSentAt: timestamp("receipt_sent_at", { withTimezone: true }),
+    /** ONLINE (from a payment provider) or MANUAL (recorded by staff in the CMS). */
+    source: varchar("source", { length: 20 }).notNull().default("ONLINE"),
+    /** How the gift was paid, e.g. Orange Money, Afrimoney, Bank transfer, Cash. */
+    paymentMethod: varchar("payment_method", { length: 40 }),
+    /** The bank or mobile money transaction ID, for matching statements. */
+    paymentReference: varchar("payment_reference", { length: 100 }),
+    /** When the money arrived (manual records); online gifts use createdAt. */
+    receivedAt: timestamp("received_at", { withTimezone: true }),
+    adminNotes: text("admin_notes"),
+    recordedBy: uuid("recorded_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    index("donations_received_idx").on(t.receivedAt),
     index("donations_status_idx").on(t.status),
     index("donations_campaign_idx").on(t.campaignId),
     index("donations_created_idx").on(t.createdAt),

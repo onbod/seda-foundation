@@ -232,6 +232,14 @@ export interface DonationDto {
   donationType: DonationType;
   supportArea: string | null;
   message: string | null;
+  /** ONLINE (payment provider) or MANUAL (recorded by staff). */
+  source: "ONLINE" | "MANUAL" | string;
+  paymentMethod: string | null;
+  paymentReference: string | null;
+  /** When the money arrived; falls back to createdAt for online gifts. */
+  receivedAt: string;
+  adminNotes: string | null;
+  recordedByName?: string | null;
   createdAt: string;
   updatedAt: string;
 }

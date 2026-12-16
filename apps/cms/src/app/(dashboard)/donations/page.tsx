@@ -8,26 +8,34 @@ import { contactApi, settingsApi, type MessageCounts } from "@/lib/admin-api";
 import { useAdminUser } from "@/components/admin/shell";
 import { ADMIN_ROLES, SITE_URL, hasRole } from "@/lib/site";
 import { MessageDetail, MESSAGE_STATUS } from "@/components/admin/message-detail";
+import { RecordedDonations } from "@/components/admin/recorded-donations";
 import {
   PageTitle, Btn, IconBtn, StatGrid, StatTile, Toolbar, SearchBox, FilterSelect, PillTabs, TableCard, th, td, tr,
   Pagination, Badge, EmptyBlock, ErrorBlock, SkeletonRows, Modal, FormField, inputClass, card, useDebounced, useToast,
   errorText, fmtDate,
 } from "@/components/admin/kit";
 
-type Tab = "enquiries" | "details" | "info";
+type Tab = "recorded" | "enquiries" | "details" | "info";
 
 export default function DonationsPage() {
   const me = useAdminUser();
   const canEdit = hasRole(me?.roles, ADMIN_ROLES);
-  const [tab, setTab] = useState<Tab>("enquiries");
+  const [tab, setTab] = useState<Tab>("recorded");
+  // Dashboard links: /donations?tab=enquiries opens that tab.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "recorded" || t === "enquiries" || t === "details" || t === "info") setTab(t);
+  }, []);
   return (
     <div className="max-w-[1400px]">
-      <PageTitle title="Donations" description="Manage donation enquiries and the donation details shown on the website." />
+      <PageTitle title="Donations" description="Record donations received, answer donation enquiries and manage the payment details shown on the website." />
       <PillTabs<Tab> label="Donation sections" value={tab} onChange={setTab} tabs={[
+        { value: "recorded", label: "Recorded Donations" },
         { value: "enquiries", label: "Donation Enquiries" },
         { value: "details", label: "Mobile Money & Bank Details" },
         { value: "info", label: "Donation Information" },
       ]} />
+      {tab === "recorded" && <RecordedDonations canDelete={canEdit} />}
       {tab === "enquiries" && <Enquiries canDelete={canEdit} />}
       {tab === "details" && <PaymentDetails canEdit={canEdit} />}
       {tab === "info" && <DonationInfo canEdit={canEdit} />}

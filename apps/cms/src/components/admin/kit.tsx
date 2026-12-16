@@ -7,7 +7,7 @@
  */
 import Link from "next/link";
 import {
-  createContext, useCallback, useContext, useEffect, useId, useRef, useState,
+  createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState,
 } from "react";
 import {
   AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Inbox, Loader2, RefreshCw, Search, X, XCircle,
@@ -212,10 +212,30 @@ export function PillTabs<T extends string>({
 // ─── Tables ─────────────────────────────────────────────────────────────────
 
 /** A card holding a table that scrolls sideways on small screens instead of overflowing the page. */
+/**
+ * A card holding a table. On phones each row is shown as a card with every value
+ * labelled by its column heading (see .stack-table in globals.css), instead of a
+ * table wider than the screen; from 640px up it's a normal table that scrolls sideways
+ * if it has to.
+ */
 export function TableCard({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Copy each column's heading onto its cells (data-label) for the phone layout.
+  // Runs after every render, since rows change as data loads and filters change.
+  useLayoutEffect(() => {
+    const table = ref.current?.querySelector("table");
+    if (!table) return;
+    const heads = [...table.querySelectorAll("thead th")].map((h) => h.textContent?.trim() ?? "");
+    table.querySelectorAll("tbody tr").forEach((row) => {
+      [...row.children].forEach((cell, i) => {
+        const label = heads[i] ?? "";
+        if (cell.getAttribute("data-label") !== label) cell.setAttribute("data-label", label);
+      });
+    });
+  });
   return (
     <div className={`${card} overflow-hidden`}>
-      <div className="overflow-x-auto">{children}</div>
+      <div ref={ref} className="stack-table overflow-x-auto">{children}</div>
       {footer}
     </div>
   );

@@ -176,7 +176,7 @@ export class UsersService {
       .insert(users)
       .values({ email, name: input.name.trim(), passwordHash: await this.unusablePassword(), isActive: true })
       .returning();
-    await this.assignRoles(user.id, [input.role]);
+    await this.assignRolesOrUndo(user.id, [input.role]);
     await this.audit.log({ userId: actorId, action: "user.invited", resource: "user", resourceId: user.id, newValue: { email, roles: [input.role] } });
     return { user: this.toDto(user, [input.role]), ...(await this.sendInvite(user.id, user.name, email, actorId)) };
   }
@@ -232,7 +232,7 @@ export class UsersService {
       .values({ email, name: input.name, passwordHash, isActive: input.isActive })
       .returning();
 
-    await this.assignRoles(user.id, input.roles);
+    await this.assignRolesOrUndo(user.id, input.roles);
     await this.audit.log({
       userId: actorId,
       action: "user.created",
@@ -322,6 +322,19 @@ export class UsersService {
       resourceId: id,
     });
     return { success: true };
+  }
+
+  /**
+   * Gives a just-created account its roles; if that fails, removes the account
+   * again so no account is left without a role (and the email stays free).
+   */
+  private async assignRolesOrUndo(userId: string, roleNames: UserRole[]) {
+    try {
+      await this.assignRoles(userId, roleNames);
+    } catch (err) {
+      await this.db.delete(users).where(eq(users.id, userId));
+      throw err;
+    }
   }
 
   private async assignRoles(userId: string, roleNames: UserRole[]) {
