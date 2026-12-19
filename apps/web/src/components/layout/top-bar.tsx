@@ -1,5 +1,5 @@
 import { Facebook, Instagram, Linkedin, Mail, Phone, Youtube } from "lucide-react";
-import { CONTACT_EMAIL, CONTACT_PHONE, SOCIAL_LINKS } from "@/lib/site";
+import { CONTACT_EMAIL, CONTACT_PHONES, SOCIAL_LINKS, telHref } from "@/lib/site";
 
 function XIcon({ className }: { className?: string }) {
   return (
@@ -35,10 +35,17 @@ export function TopBar() {
             {CONTACT_EMAIL}
           </a>
           <span className="mx-6 h-6 w-px bg-white/60" aria-hidden="true" />
-          <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="flex items-center gap-2.5 transition-colors hover:text-seda-lime">
-            <Phone className="h-5 w-5 fill-current" aria-hidden="true" />
-            {CONTACT_PHONE}
-          </a>
+          <span className="flex items-center gap-2.5">
+            <Phone className="h-5 w-5 shrink-0 fill-current" aria-hidden="true" />
+            {CONTACT_PHONES.map((phone, i) => (
+              <span key={phone} className="flex items-center gap-2.5">
+                {i > 0 && <span className="text-white/60" aria-hidden="true">·</span>}
+                <a href={telHref(phone)} className="whitespace-nowrap transition-colors hover:text-seda-lime">
+                  {phone}
+                </a>
+              </span>
+            ))}
+          </span>
         </div>
 
         <div className="flex items-center">

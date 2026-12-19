@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, pageMetadata } from "@/lib/site";
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONES, pageMetadata, telHref } from "@/lib/site";
 import { SOCIALS } from "@/components/layout/top-bar";
 import { ContactForm } from "@/components/contact-form";
 import { api } from "@/lib/api";
@@ -124,11 +124,13 @@ export default async function ContactPage() {
                 ))}
               </address>
             </InfoRow>
-            {CONTACT_PHONE && (
+            {CONTACT_PHONES.length > 0 && (
               <InfoRow icon={<Phone className="h-6 w-6" />} title="Phone">
-                <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="hover:text-seda-green hover:underline">
-                  {CONTACT_PHONE}
-                </a>
+                {CONTACT_PHONES.map((phone) => (
+                  <a key={phone} href={telHref(phone)} className="block hover:text-seda-green hover:underline">
+                    {phone}
+                  </a>
+                ))}
               </InfoRow>
             )}
             {CONTACT_EMAIL && (

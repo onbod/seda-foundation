@@ -73,7 +73,12 @@ export function pageMetadata({
 /** Office address (confirmed). One line per entry. */
 export const CONTACT_ADDRESS = ["13 Walpole Street", "Freetown, Sierra Leone"] as const;
 export const CONTACT_EMAIL = "info@sedaafricafoundation.org";
-export const CONTACT_PHONE = "+27 82 690 0125";
+/** Phone numbers, shown in this order: Sierra Leone, United States, Italy. */
+export const CONTACT_PHONES = ["+232 76 920 000", "+1 914 918 5695", "+39 329 366 1921"] as const;
+/** The main (Sierra Leone) number, where only one fits. */
+export const CONTACT_PHONE = CONTACT_PHONES[0];
+/** A phone number as a tel: link. */
+export const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 export const SOCIAL_LINKS = {
   facebook: "https://facebook.com/",
   instagram: "https://instagram.com/",

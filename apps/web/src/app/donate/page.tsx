@@ -11,7 +11,7 @@ import {
   UsersRound,
   Zap,
 } from "lucide-react";
-import { CONTACT_EMAIL, CONTACT_PHONE, DONATION_DETAILS, pageMetadata } from "@/lib/site";
+import { CONTACT_EMAIL, CONTACT_PHONES, DONATION_DETAILS, pageMetadata, telHref } from "@/lib/site";
 import { apiFetch } from "@/lib/api";
 import { CopyButton } from "@/components/copy-button";
 import { PledgeButton } from "@/components/pledge-dialog";
@@ -278,8 +278,14 @@ export default async function DonatePage() {
                 <h3 className="font-serif text-xl font-extrabold text-seda-deep dark:text-white">Need Assistance?</h3>
                 <p className="mt-1 text-stone-700 dark:text-white/80">
                   For donation enquiries or support, contact us at{" "}
-                  <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-seda-deep underline-offset-2 hover:underline dark:text-white">{CONTACT_EMAIL}</a> or{" "}
-                  <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="font-semibold text-seda-deep underline-offset-2 hover:underline dark:text-white">{CONTACT_PHONE}</a>.
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-seda-deep underline-offset-2 hover:underline dark:text-white">{CONTACT_EMAIL}</a>, or call{" "}
+                  {CONTACT_PHONES.map((phone, i) => (
+                    <span key={phone}>
+                      {i > 0 && (i === CONTACT_PHONES.length - 1 ? " or " : ", ")}
+                      <a href={telHref(phone)} className="whitespace-nowrap font-semibold text-seda-deep underline-offset-2 hover:underline dark:text-white">{phone}</a>
+                    </span>
+                  ))}
+                  .
                 </p>
               </div>
             </div>

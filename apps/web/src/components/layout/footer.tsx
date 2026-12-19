@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/site";
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONES, telHref } from "@/lib/site";
 import { useState } from "react";
 import { api } from "@/lib/api";
 
@@ -77,12 +77,16 @@ export function Footer() {
                   ))}
                 </span>
               </p>
-              {CONTACT_PHONE && (
+              {CONTACT_PHONES.length > 0 && (
                 <p className="flex items-start gap-2">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-dbc-gold-300" aria-hidden="true" />
-                  <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="hover:text-white hover:underline">
-                    {CONTACT_PHONE}
-                  </a>
+                  <span>
+                    {CONTACT_PHONES.map((phone) => (
+                      <a key={phone} href={telHref(phone)} className="block hover:text-white hover:underline">
+                        {phone}
+                      </a>
+                    ))}
+                  </span>
                 </p>
               )}
               {CONTACT_EMAIL && (
