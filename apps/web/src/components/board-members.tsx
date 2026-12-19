@@ -4,9 +4,12 @@ import { getBoardMembers } from "@/lib/site-content";
 import { MemberProfileButton } from "./member-profile-dialog";
 
 const BOARD_PLACEHOLDERS = 4;
-/** Card widths: 2 per row on mobile, 4 on large screens, 5 on extra-large; a short last row is centred. */
+/**
+ * Card widths: 2 per row on mobile, 3 on large screens (a short last row is
+ * centred), and every member side by side in one row on extra-large screens.
+ */
 const CARD_WIDTH =
-  "w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.3125rem)] xl:w-[calc(20%-1.4rem)]";
+  "w-[calc(50%-0.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1.1667rem)] xl:w-auto xl:min-w-0 xl:flex-1";
 
 /**
  * Board member cards (portrait photo, name, role), shared by the About page
@@ -18,7 +21,7 @@ export async function BoardGrid({ headingLevel = "h3" }: { headingLevel?: "h3" |
   const H = headingLevel;
   return (
     <>
-      <ul className="flex flex-wrap justify-center gap-4 sm:gap-6 lg:gap-7">
+      <ul className="flex flex-wrap justify-center gap-4 sm:gap-6 lg:gap-7 xl:flex-nowrap xl:gap-5">
         {MEMBERS.length > 0
           ? MEMBERS.map((m) => (
               <li
@@ -31,7 +34,7 @@ export async function BoardGrid({ headingLevel = "h3" }: { headingLevel?: "h3" |
                       src={m.photo}
                       alt={`Portrait of ${m.name}`}
                       fill
-                      sizes="(min-width: 1280px) 240px, (min-width: 1024px) 25vw, 50vw"
+                      sizes="(min-width: 1280px) 200px, (min-width: 1024px) 33vw, 50vw"
                       className="object-cover object-[center_20%] transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     />
                   ) : (
@@ -44,7 +47,7 @@ export async function BoardGrid({ headingLevel = "h3" }: { headingLevel?: "h3" |
                   )}
                 </div>
                 <div className="flex flex-1 flex-col items-center px-4 py-5 text-center sm:px-6 sm:py-6 xl:px-4">
-                  <H className="font-serif text-lg font-extrabold leading-snug text-stone-900 sm:text-xl">{m.name}</H>
+                  <H className="font-serif text-lg font-extrabold leading-snug text-stone-900 sm:text-xl xl:text-lg">{m.name}</H>
                   <p className="mt-1.5 text-sm font-semibold text-seda-green sm:text-base">{m.role}</p>
                   {m.bio && <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-stone-700">{m.bio}</p>}
                   <MemberProfileButton member={m} />

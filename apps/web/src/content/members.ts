@@ -235,4 +235,37 @@ export const MEMBERS: Member[] = [
       ],
     },
   },
+  {
+    name: "Nicole Hardemon",
+    role: "Board Member",
+    photo: "/images/members/nicole-hardemon.jpg",
+    bio: "American international business leader and advocate for Africa's economic growth and development.",
+    profile: {
+      tagline: "International trade, business development and strategic partnerships for Africa.",
+      sections: [
+        {
+          paragraphs: [
+            "Madam Nicole Hardemon is a Board Member of the Social and Economic Development for Africa Foundation (SEDA).",
+            "Madam Nicole Hardemon is also an American citizen, international business leader and advocate for Africa's economic growth and development. She brings valuable experience in international trade, business development and strategic partnerships, with a strong commitment to supporting initiatives that promote sustainable economic opportunities across the African continent.",
+          ],
+        },
+        {
+          kicker: "Experience",
+          title: "Trade, investment and people",
+          paragraphs: [
+            "Over the years, she has contributed to various business development initiatives and worked with several institutions to advance trade, investment and strategic business interests in Africa.",
+            "Her support has also extended to youth development, particularly in education, as well as initiatives aimed at promoting women's empowerment and improving livelihoods.",
+          ],
+        },
+        {
+          kicker: "At SEDA",
+          title: "Partnership as a driver of development",
+          paragraphs: [
+            "As a Board Member of the Social and Economic Development for Africa Foundation (SEDA), Madam Hardemon brings her international experience, business connections and commitment to development to the Foundation's mission of advancing social and economic opportunities across Africa.",
+            "Her involvement reflects her belief in the importance of international collaboration, strategic partnerships and investment in people as essential drivers of Africa's development.",
+          ],
+        },
+      ],
+    },
+  },
 ];

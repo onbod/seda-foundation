@@ -1,18 +1,41 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { ServiceUnavailableException } from "@nestjs/common";
 import { del, put } from "@vercel/blob";
 
 /**
- * Storage for uploaded media.
+ * Storage for uploaded media, checked in this order:
  *
- * - On Vercel (BLOB_READ_WRITE_TOKEN set): files go to Vercel Blob, because a
- *   function's filesystem is temporary. The storageKey is the blob's URL.
+ * - Supabase Storage (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY set): files go
+ *   to the public bucket SUPABASE_STORAGE_BUCKET (default "media"). The
+ *   storageKey is the file's public URL.
+ * - With a Vercel Blob store connected (BLOB_READ_WRITE_TOKEN, or BLOB_STORE_ID
+ *   for stores connected with OIDC credentials): files go to Vercel Blob. The
+ *   storageKey is the blob's URL.
  * - Otherwise: files are written under UPLOAD_DIR (default ./uploads next to
- *   the API) and served at /uploads/... by the API itself (see main.ts).
+ *   the API) and served at /uploads/... by the API itself (see main.ts). This
+ *   only works off Vercel: a Vercel function's filesystem is read-only.
  */
 export function useBlobStorage(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
+/** Supabase Storage settings, or null when not configured. */
+function supabaseStorage() {
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) return null;
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET?.trim() || "media";
+  // Legacy service_role keys are JWTs and also go in Authorization; the newer
+  // sb_secret_... keys are sent in the apikey header only.
+  const headers: Record<string, string> = { apikey: key };
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+  return { url, bucket, headers, publicPrefix: `${url}/storage/v1/object/public/${bucket}/` };
+}
+
+export function useSupabaseStorage(): boolean {
+  return supabaseStorage() !== null;
 }
 
 export const UPLOAD_ROUTE = "/uploads/";
@@ -41,6 +64,21 @@ export async function saveFile(buffer: Buffer, mimeType: string) {
   const now = new Date();
   const dir = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
   const filename = `${randomUUID()}.${ext}`;
+  const sb = supabaseStorage();
+  if (sb) {
+    const objectPath = `uploads/${dir}/${filename}`;
+    const res = await fetch(`${sb.url}/storage/v1/object/${sb.bucket}/${objectPath}`, {
+      method: "POST",
+      headers: { ...sb.headers, "Content-Type": mimeType, "Cache-Control": "max-age=31536000", "x-upsert": "false" },
+      body: new Uint8Array(buffer),
+    });
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).slice(0, 300);
+      throw new Error(`Supabase Storage upload failed (${res.status}): ${detail}`);
+    }
+    const url = sb.publicPrefix + objectPath;
+    return { storageKey: url, filename, url };
+  }
   if (useBlobStorage()) {
     const blob = await put(`uploads/${dir}/${filename}`, buffer, {
       access: "public",
@@ -50,6 +88,11 @@ export async function saveFile(buffer: Buffer, mimeType: string) {
     });
     return { storageKey: blob.url, filename, url: blob.url };
   }
+  if (process.env.VERCEL) {
+    throw new ServiceUnavailableException(
+      "Image storage is not set up: set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for the API, then redeploy.",
+    );
+  }
   const storageKey = `${dir}/${filename}`;
   await mkdir(path.join(uploadDir(), dir), { recursive: true });
   await writeFile(path.join(uploadDir(), storageKey), buffer);
@@ -57,7 +100,16 @@ export async function saveFile(buffer: Buffer, mimeType: string) {
 }
 
 export async function deleteFile(storageKey: string) {
-  // Blob uploads store their full URL as the key.
+  // Supabase and Blob uploads store their full URL as the key.
+  const sb = supabaseStorage();
+  if (sb && storageKey.startsWith(sb.publicPrefix)) {
+    await fetch(`${sb.url}/storage/v1/object/${sb.bucket}`, {
+      method: "DELETE",
+      headers: { ...sb.headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: [storageKey.slice(sb.publicPrefix.length)] }),
+    }).catch(() => undefined);
+    return;
+  }
   if (/^https?:\/\//.test(storageKey)) {
     if (useBlobStorage()) await del(storageKey).catch(() => undefined);
     return;
